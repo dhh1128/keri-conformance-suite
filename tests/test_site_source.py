@@ -6,7 +6,7 @@ import re
 
 import pytest
 from conftest import ROOT
-from result_docs import REPRODUCED, SUBMITTED, case, record, report, result
+from result_docs import MAINTAINER_RUN, REPRODUCED, SUBMITTED, case, record, report, result
 
 from keri_conformance.errors import RunnerError
 from tools import site_source as S
@@ -15,6 +15,14 @@ from tools.results import Result, result_path
 
 def loaded(*docs):
     return [Result(result_path(doc), doc) for doc in docs]
+
+
+def plain(page: str) -> str:
+    """`page` without its tooltips and colours: abbr and span tags and link titles, which tests of
+    other things ignore."""
+    page = re.sub(r"<abbr(?: class=\"[^\"]*\")? title=\"[^\"]*\">|</abbr>", "", page)
+    page = re.sub(r"<span class=\"kcs-[^\"]*\">|</span>", "", page)
+    return re.sub(r'(\]\([^()\s]+) "[^"]*"\)', r"\1)", page)
 
 
 # --- escaping -----------------------------------------------------------------------------------
@@ -80,7 +88,8 @@ def _two_versions():
     return loaded(old, new, keri)
 
 
-def test_index_has_one_matrix_per_suite_version_newest_first():
+def test_index_has_one_matrix_per_suite_version_newest_first(monkeypatch):
+    monkeypatch.setattr(S, "CURRENT_SUITE_VERSION", "0.0.1")
     index = S.render_results(_two_versions())["results/index.md"]
     headings = re.findall(r"^## (.*)$", index, re.MULTILINE)
     assert headings == ["Suite version 0\\.1\\.0", "Current suite version (0\\.0\\.1)"]
@@ -99,7 +108,7 @@ def test_matrix_labels_provenance_on_every_row():
 
 
 def test_matrix_cells_carry_verdict_counts_and_a_link():
-    index = S.render_results(_two_versions())["results/index.md"]
+    index = plain(S.render_results(_two_versions())["results/index.md"])
     assert ("[conformant](cesrox/0.1.8-said-0.4.3/cesr-v1.0-submitted.md) "
             "· MUST 1 pass, 0 fail · SHOULD 0 pass, 0 fail") in index
     assert "[conformant](keripy/2.1.0.dev1/keri-v1.0.1-reproduced.md)" in index
@@ -108,9 +117,6 @@ def test_matrix_cells_carry_verdict_counts_and_a_link():
     assert "2026\\-10\\-09" in index
 
 
-def test_a_profile_a_row_lacks_is_marked_not_run():
-    index = S.render_results(_two_versions())["results/index.md"]
-    assert "not run" in index
 
 
 def test_detail_page_states_the_claim_and_every_case():
@@ -127,7 +133,7 @@ def test_detail_page_states_the_claim_and_every_case():
                "at_case": "CESR-0003", "exit_code": 3}
     doc = result(report([case(), failing, unsupported, agreeing], aborted=aborted), SUBMITTED)
     pages = S.render_results(loaded(doc))
-    page = pages["results/keripy/2.1.0.dev1/cesr-v1.0-submitted.md"]
+    page = plain(pages["results/keripy/2.1.0.dev1/cesr-v1.0-submitted.md"])
     assert page.startswith("# keripy 2\\.1\\.0\\.dev1, profile cesr\\-v1\\.0\n")
     assert '!!! warning "Submitted claim, not reproduced"' in page
     assert "Jane Maintainer" in page and SUBMITTED["pull_request"] in page
@@ -152,7 +158,17 @@ def test_detail_page_for_a_reproduced_result():
     assert REPRODUCED["run"] in page and "0" * 40 in page
 
 
-def test_implementation_page_lists_its_results_by_suite_version():
+def test_detail_page_for_a_maintainer_run_result():
+    pages = S.render_results(loaded(result(provenance=MAINTAINER_RUN)))
+    page = pages["results/keripy/2.1.0.dev1/cesr-v1.0-maintainer-run.md"]
+    assert '!!! info "Run by the suite maintainer"' in page
+    assert "Daniel Hardman" in page
+    assert f"{S.REPO_URL}/commit/{MAINTAINER_RUN['commit']}" in page
+    assert "`scripts/reproduce-results check`" in page
+
+
+def test_implementation_page_lists_its_results_by_suite_version(monkeypatch):
+    monkeypatch.setattr(S, "CURRENT_SUITE_VERSION", "0.0.1")
     pages = S.render_results(_two_versions())
     page = pages["results/keripy/index.md"]
     assert page.startswith("# keripy\n")
@@ -180,6 +196,8 @@ def test_output_is_deterministic():
 def test_suite_versions_sort_numerically():
     assert S.version_key("0.10.0") > S.version_key("0.9.1")
     assert S.version_key("1.0.0") > S.version_key("1.0.0rc1")
+    assert S.version_key("2026.10.1") > S.version_key("2026.10") > S.version_key("2026.9")
+    assert S.version_key("2026.10") > S.version_key("0.0.1")
 
 
 # --- assembling the site source -----------------------------------------------------------------
@@ -208,6 +226,12 @@ def test_assemble_builds_the_source_tree(repo, tmp_path):
     assert (out / "results" / "index.md").exists()
     assert (out / "results" / "keripy" / "2.1.0.dev1" / "cesr-v1.0-submitted.md").exists()
     assert (out / S.MARKER).exists()
+    # Generated pages hide the page outline, so their tables get its width; a result's JSON is
+    # left as it is, and hand-written docs keep their outline.
+    assert (out / "results" / "index.md").read_text().startswith("---\nhide:\n  - toc\n---\n\n# ")
+    assert (out / "profiles" / "index.md").read_text().startswith(S.HIDE_TOC)
+    assert not (out / "results" / "keripy" / "2.1.0.dev1" /
+                "cesr-v1.0-submitted.json").read_text().startswith("---")
 
 
 def test_assemble_replaces_its_own_previous_output(repo, tmp_path):
@@ -239,23 +263,20 @@ def test_assemble_refuses_a_docs_page_that_collides_with_the_results(repo, tmp_p
 
 # --- command line -------------------------------------------------------------------------------
 
-def test_main_assembles_from_both_result_sources(repo, tmp_path, capsys):
-    submitted = tmp_path / "submitted"
-    reproduced = tmp_path / "reproduced"
-    for root, doc in ((submitted, result(report(name="alpha"))),
-                      (reproduced, result(provenance=REPRODUCED))):
-        path = root / result_path(doc)
+def test_main_assembles_the_committed_results(repo, tmp_path, capsys):
+    committed = tmp_path / "committed"
+    for doc in (result(report(name="alpha")), result(provenance=MAINTAINER_RUN)):
+        path = committed / result_path(doc)
         path.parent.mkdir(parents=True)
         path.write_text(json.dumps(doc))
     out = tmp_path / "out"
-    assert S.main(["--repo", str(repo), "--out", str(out), "--results", str(submitted),
-                   "--reproduced", str(reproduced)]) == 0
+    assert S.main(["--repo", str(repo), "--out", str(out), "--results", str(committed)]) == 0
     index = (out / "results" / "index.md").read_text()
     assert "alpha" in index and "keripy" in index
     assert "2 results" in capsys.readouterr().out
 
 
-def test_main_without_reproduced_results(repo, tmp_path):
+def test_main_with_no_results(repo, tmp_path):
     (repo / "results").mkdir()
     assert S.main(["--repo", str(repo), "--out", str(tmp_path / "out")]) == 0
 
@@ -269,45 +290,10 @@ def test_main_refuses_a_reproduced_result_in_the_committed_tree(repo, tmp_path, 
     assert "e.rule.result.provenance.f" in capsys.readouterr().err
 
 
-def _baseline(repo, adapter, name, version, profile="cesr-v1.0"):
-    path = repo / "adapters" / adapter / f"baseline-{profile}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"implementation": {"name": name, "version": version}}))
-
-
-def test_main_refuses_a_submitted_name_that_collides_with_a_ci_baseline(repo, tmp_path, capsys):
-    """Hostile pass on #18: the Pages build adds a reproduced result for every CI baseline, so a
-    submitted name sharing a slug with one would pass the pull request and stop the deploy. The
-    pull request's build now checks submitted results against the baselines' identities."""
-    _baseline(repo, "keripy", "keripy", "2.1.0.dev1")
-    _baseline(repo, "keripy", "keripy", "1.2.14", "keripy-1x-interop")
-    doc = result(report(name="KeriPy"))
-    path = repo / "results" / result_path(doc)
-    path.parent.mkdir(parents=True)
-    path.write_text(json.dumps(doc))
-    assert S.main(["--repo", str(repo), "--out", str(tmp_path / "out")]) == 4
-    err = capsys.readouterr().err
-    assert S.E_RESULT_SLUG in err and "the CI baseline adapters/keripy/" in err
-    path.write_text(json.dumps(result(report(name="keripy"))))
-    assert S.main(["--repo", str(repo), "--out", str(tmp_path / "out")]) == 0
-
-
-def test_main_refuses_an_unreadable_ci_baseline(repo, tmp_path, capsys):
-    (repo / "results").mkdir()
-    (repo / "adapters" / "x").mkdir(parents=True)
-    (repo / "adapters" / "x" / "baseline-cesr-v1.0.json").write_text("{")
-    assert S.main(["--repo", str(repo), "--out", str(tmp_path / "out")]) == 4
-    assert "baseline-cesr-v1.0.json" in capsys.readouterr().err
-
-
-@pytest.mark.parametrize("content", [{}, [], {"implementation": {"name": "x"}},
-                                     {"implementation": {"name": "x", "version": 1}}])
-def test_main_refuses_a_ci_baseline_that_names_no_implementation(repo, tmp_path, capsys, content):
-    (repo / "results").mkdir()
-    (repo / "adapters" / "x").mkdir(parents=True)
-    (repo / "adapters" / "x" / "baseline-cesr-v1.0.json").write_text(json.dumps(content))
-    assert S.main(["--repo", str(repo), "--out", str(tmp_path / "out")]) == 4
-    assert "names no implementation" in capsys.readouterr().err
+def test_main_no_longer_reads_results_from_a_build(repo, tmp_path, capsys):
+    """The site publishes committed results only; nothing a build runs reaches it."""
+    assert S.main(["--repo", str(repo), "--reproduced", str(tmp_path)]) == 2
+    assert "e.input.format.f" in capsys.readouterr().err
 
 
 def test_main_usage_error(capsys):
@@ -339,12 +325,12 @@ def test_a_cell_gives_interop_results_and_unsupported_cases_when_there_are_any()
     unsupported = case("CESR-0002", outcome="not-supported", profile="keripy-1x-interop",
                        records=[record(level="INTEROP", outcome="not-supported")])
     doc = result(report([interop, unsupported], profile="keripy-1x-interop"), REPRODUCED)
-    index = S.render_results(loaded(doc))["results/index.md"]
+    index = plain(S.render_results(loaded(doc))["results/index.md"])
     assert ("[interoperable](keripy/2.1.0.dev1/keripy-1x-interop-reproduced.md) · MUST 0 pass, "
             "0 fail · SHOULD 0 pass, 0 fail · INTEROP 1 pass, 0 fail · 1 active case not "
             "supported |") in index
-    detail = S.render_results(loaded(doc))[
-        "results/keripy/2.1.0.dev1/keripy-1x-interop-reproduced.md"]
+    detail = plain(S.render_results(loaded(doc))[
+        "results/keripy/2.1.0.dev1/keripy-1x-interop-reproduced.md"])
     assert "| [Active INTEROP assertions](../../../reading-a-result.md#pass-and-fail-counts) | 1 passed, 0 failed (1 not\\-supported, 1 pass) |" in detail
     assert "INTEROP" not in S.render_results(loaded(result()))[
         "results/keripy/2.1.0.dev1/cesr-v1.0-submitted.md"]
@@ -356,7 +342,7 @@ def test_an_interop_verdict_beside_a_conformance_verdict_is_shown_apart_from_it(
     interop = case("CESR-0002", outcome="fail", records=[record(level="INTEROP", outcome="fail")])
     doc = result(report([must, interop]), REPRODUCED)
     assert doc["report"]["verdict"] == "conformant"
-    pages = S.render_results(loaded(doc))
+    pages = {k: plain(v) for k, v in S.render_results(loaded(doc)).items()}
     assert ("[conformant](keripy/2.1.0.dev1/cesr-v1.0-reproduced.md) · MUST 1 pass, 0 fail · "
             "SHOULD 0 pass, 0 fail · INTEROP 0 pass, 1 fail (not\\-interoperable) |"
             ) in pages["results/index.md"]
@@ -486,7 +472,7 @@ def test_case_ids_link_to_the_case_files_the_run_used():
                                           records=[record(outcome="not-supported")])])
     rep["summary"]["not_supported_active"] = ["CESR-0003"]
     reproduced = S.render_results(loaded(result(rep, REPRODUCED)))
-    page = reproduced["results/keripy/2.1.0.dev1/cesr-v1.0-reproduced.md"]
+    page = plain(reproduced["results/keripy/2.1.0.dev1/cesr-v1.0-reproduced.md"])
     at = f"{S.REPO_URL}/blob/{REPRODUCED['commit']}/cases/cesr"
     assert f"| [CESR\\-0001]({at}/CESR-0001.json) | active |" in page
     assert "| [Active cases not supported](" in page
@@ -494,6 +480,9 @@ def test_case_ids_link_to_the_case_files_the_run_used():
     submitted = S.render_results(loaded(result(rep, SUBMITTED)))
     page = submitted["results/keripy/2.1.0.dev1/cesr-v1.0-submitted.md"]
     assert f"[CESR\\-0001]({S.REPO_URL}/blob/main/cases/cesr/CESR-0001.json)" in page
+    ran = S.render_results(loaded(result(rep, MAINTAINER_RUN)))
+    page = ran["results/keripy/2.1.0.dev1/cesr-v1.0-maintainer-run.md"]
+    assert f"[CESR\\-0001]({S.REPO_URL}/blob/{MAINTAINER_RUN['commit']}/cases/cesr/" in page
 
 
 @pytest.mark.parametrize("case_id,linked", [
@@ -521,7 +510,7 @@ def test_detail_labels_link_to_their_explanations():
                           "exit_code": 3})
     page = S.render_results(loaded(result(rep, SUBMITTED)))[
         "results/keripy/2.1.0.dev1/cesr-v1.0-submitted.md"]
-    claim = page.split("## Cases")[0]
+    claim = plain(page).split("## Cases")[0]
     labels = dict(re.findall(r"^\| \[([^\]]+)\]\(([^)]+)\) \|", claim, re.MULTILINE))
     for label in ("Suite version", "Profile", "Verdict", "Active MUST assertions",
                   "Active SHOULD assertions", "Active INTEROP assertions", "Composes",
@@ -537,3 +526,53 @@ def test_detail_labels_link_to_their_explanations():
         slugs = {re.sub(r"[^a-z0-9 -]", "", h.lower()).strip().replace(" ", "-")
                  for h in re.findall(r"^#+ (.*)$", source, re.MULTILINE)}
         assert not anchor or anchor in slugs, (label, link)
+
+
+# --- why a cell is empty --------------------------------------------------------------------------
+
+
+def test_an_empty_cell_says_why():
+    # _two_versions' keripy row at 0.1.0 ran keri-v1.0.1 only, with an adapter offering cesr.parse.
+    ops = {"cesr-v1.0": frozenset({"cesr.parse", "cesr.encode"}),
+           "keri-v1.0.1": frozenset({"keri.process"})}
+    index = S.render_results(_two_versions(), profile_ops=ops)["results/index.md"]
+    assert "| not run" not in index
+    # cesrox (cesr.parse) has no keri.process, so keri-v1.0.1 does not apply to it.
+    assert "not applicable: the adapter offers no keri\\.process" in index
+    # keripy's adapter offers cesr.parse, so cesr-v1.0 applies; nobody published that run.
+    assert "no result published" in index
+    # Both reasons are greyed, so the cells with results stand out.
+    assert '<span class="kcs-absent">no result published</span>' in index
+    assert '<span class="kcs-absent">not applicable: ' in index
+
+
+def test_an_empty_cell_for_a_profile_with_unknown_operations_says_only_that_none_is_published():
+    index = S.render_results(_two_versions())["results/index.md"]
+    assert "| not run" not in index and "not applicable" not in index
+    assert "no result published" in index
+
+
+def test_profile_operations_come_from_the_profiles_cases(tmp_path):
+    (tmp_path / "profiles").mkdir()
+    (tmp_path / "cases" / "keri").mkdir(parents=True)
+    (tmp_path / "profiles" / "keri-x.json").write_text(json.dumps(
+        {"name": "keri-x", "cases": ["KERI-0001", "KERI-0002"]}))
+    (tmp_path / "profiles" / "features.json").write_text(json.dumps({"features": {}}))
+    for cid, op in (("KERI-0001", "keri.process"), ("KERI-0002", "exn.verify")):
+        (tmp_path / "cases" / "keri" / f"{cid}.json").write_text(json.dumps({"operation": op}))
+    assert S.profile_operations(tmp_path) == {"keri-x": frozenset({"keri.process", "exn.verify"})}
+
+
+def test_a_case_outside_its_prefix_directory_is_found(tmp_path):
+    (tmp_path / "profiles").mkdir()
+    (tmp_path / "cases" / "sedi").mkdir(parents=True)
+    (tmp_path / "profiles" / "sedi-x.json").write_text(json.dumps(
+        {"name": "sedi-x", "cases": ["ACDC-0201"]}))
+    (tmp_path / "cases" / "sedi" / "ACDC-0201.json").write_text(
+        json.dumps({"operation": "acdc.verify"}))
+    assert S.profile_operations(tmp_path) == {"sedi-x": frozenset({"acdc.verify"})}
+
+
+def test_the_real_profiles_have_operations():
+    ops = S.profile_operations(ROOT)
+    assert ops["cesr-v1.0"] and ops["keri-v1.0.1"] >= {"keri.process"}

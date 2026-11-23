@@ -1,4 +1,4 @@
-"""`kcs agree`: the cross-role agreement matrix (docs/profiles/sedi-test-plan.md, item 10; this.i
+"""`kcs agree`: the cross-role agreement matrix (docs/sedi/sedi-test-plan.md, item 10; this.i
 3ptj8hu9).
 
 Each adapter that declares acdc.issue or acdc.present answers every such case, graded by the

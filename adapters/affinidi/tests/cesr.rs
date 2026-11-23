@@ -2,7 +2,7 @@
 //! written out here so this crate stays self-contained.
 
 use kcs_adapter_affinidi::cesr;
-use kcs_adapter_affinidi::protocol::{OpError, handle_line};
+use kcs_adapter_affinidi::protocol::handle_line;
 use serde_json::{Value, json};
 
 /// A keripy KERI 1.0 JSON inception, 299 bytes, framed by `KERI10JSON00012b_`.
@@ -73,14 +73,40 @@ fn whitespace_affinidi_skips_between_messages_counts_as_consumed() {
     assert_eq!(parse(format!("{ICP}\n").as_bytes()), summary(300));
 }
 
+/// The same two signatures as a 2.00 `-K` group, which counts quadlets: 176 characters, 44.
+fn sigs_v2() -> String {
+    format!("-KAs{}", &SIGS[4..])
+}
+
+#[test]
+fn a_genus_version_code_is_consumed_with_the_message_after_it() {
+    let stream = format!("-_AAACAA{ICP}{}", sigs_v2());
+    assert_eq!(parse(stream.as_bytes()), summary(stream.len()));
+}
+
+#[test]
+fn a_genus_version_code_that_ends_the_stream_is_consumed_as_parse_all_skips_it() {
+    assert_eq!(parse(b"-_AAACAA"), summary(8));
+    let stream = format!("{ICP}{SIGS}-_AAACAA");
+    assert_eq!(parse(stream.as_bytes()), summary(stream.len()));
+}
+
+#[test]
+fn the_genus_a_code_sets_holds_for_later_messages_as_parse_all_holds_it() {
+    // parse_all reads the second message's -K group in genus 2.00, which the code before the first
+    // message set. Measuring each message afresh in genus 1.00 would refuse the -K group.
+    let stream = format!("-_AAACAA{ICP}{ICP}{}", sigs_v2());
+    assert_eq!(parse(stream.as_bytes()), summary(stream.len()));
+    // A later code switches back, and the 1.00 group after it is read in 1.00.
+    let back = format!("-_AAACAA{ICP}{}-_AAABAA{ICP}{SIGS}", sigs_v2());
+    assert_eq!(parse(back.as_bytes()), summary(back.len()));
+}
+
 #[test]
 fn rejections_carry_affinidis_error_class() {
-    // A genus/version code at the start of the stream: Affinidi does not read genus codes.
-    let genus = format!("-_AAACAA{ICP}");
-    assert_eq!(
-        rejection_class(&parse(genus.as_bytes())),
-        "CoreError::ParseError"
-    );
+    // A genus/version code naming a genus Affinidi has no table for.
+    let genus = format!("-_AAAJAA{ICP}");
+    assert!(rejection_class(&parse(genus.as_bytes())).starts_with("CoreError::"));
     // A body cut short of its declared size.
     assert_eq!(
         rejection_class(&parse(&ICP.as_bytes()[..200])),
@@ -150,17 +176,14 @@ fn encode_binary_returns_the_raw_encoded_bytes() {
 }
 
 #[test]
-fn encode_refusals_are_unsupported_errors_naming_affinidis_error() {
+fn encode_refusals_are_rejections_naming_affinidis_error() {
     for (code, raw) in [("D", "00"), ("~", KEY)] {
         let response = encode(code, raw, "text");
-        assert_eq!(response["error"]["kind"], "unsupported", "{response}");
-        let message = response["error"]["message"].as_str().unwrap();
-        assert!(
-            message.starts_with(cesr::E_ENCODE_REFUSED)
-                && message.contains("CesrError::")
-                && message.ends_with('.'),
-            "{message}"
-        );
+        let class = response["result"]["reject"]["class"]
+            .as_str()
+            .unwrap_or_else(|| panic!("not a rejection: {response}"));
+        assert!(class.starts_with("CesrError::"), "{response}");
+        assert_eq!(response["result"].as_object().unwrap().len(), 1);
     }
 }
 
@@ -170,8 +193,10 @@ fn the_operations_can_be_called_directly() {
         cesr::parse(b"").unwrap(),
         json!({"accepted": {"consumed": 0}})
     );
-    assert!(matches!(
-        cesr::encode("D", vec![0], false),
-        Err(OpError::Unsupported(_))
-    ));
+    assert!(
+        cesr::encode("D", vec![0], false).unwrap()["reject"]["class"]
+            .as_str()
+            .unwrap()
+            .starts_with("CesrError::")
+    );
 }

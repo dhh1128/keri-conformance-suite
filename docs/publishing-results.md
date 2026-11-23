@@ -8,6 +8,8 @@ A result is the JSON report that `kcs run --report` writes, unchanged, inside a 
 
 Each result is one implementation version run against one profile, and its place follows from its content: `results/<implementation>/<version>/<profile>.json`. The first two segments are the implementation name and version that the adapter reported in its hello, lowercased, with every run of characters other than letters, digits and `. + _ -` replaced by a hyphen, so `0.1.8 (said 0.4.3)` becomes `0.1.8-said-0.4.3`. A report is published only if it was run with `--profile`.
 
+Every report names the suite version it ran against, and the results page groups results by it, newest first, marking the matrix for the version of the suite that built the site as current. Suite versions are calendar versions, `2026.10` and then `2026.10.1` for a second release in the same month (Versioning in [the design](design.md#versioning)), so a result run against an older suite stays published under its own version rather than being compared with newer ones. The committed results of the shipped adapters are refreshed when the suite version changes, so they always appear under the current one.
+
 ## What the checks refuse
 
 Results are read through one function, `load_results` in `tools/results.py`, which treats every file as untrusted. In order, it refuses:
@@ -19,6 +21,17 @@ Results are read through one function, `load_results` in `tools/results.py`, whi
 - a report that does not agree with itself: a case outside the profile it names, a case outcome its assertions do not imply, or a summary or verdict different from the one the runner computes from its cases.
 
 CI runs the same checks on every pull request (`scripts/results check results`), so a submission that would break the site is caught before it merges. Text from a result is escaped before it reaches a page.
+
+## Results of the shipped adapters
+
+The adapters in `adapters/` have their results committed here too, labelled `maintainer-run`, one file per implementation version and profile. Nothing regenerates them at build time: the Pages workflow publishes exactly what is committed, so a push of markdown or result JSON to `main` republishes the site without running any adapter. They are kept current with one local tool. It builds every adapter it runs from that adapter's lockfile, with the command its README and CI use, so the toolchains those READMEs name must be installed:
+
+```sh
+uv run python scripts/reproduce-results check     # rerun and compare with the committed results
+uv run python scripts/reproduce-results refresh   # rerun and replace them (needs a clean tree)
+```
+
+Both take `--adapter NAME` (repeatable) to run only some of the builds: `keripy`, `keripy-1.2.14`, `keriox`, `keriox-0.18`, `affinidi`, `devrandom`, `keri-go`, `signify-ts`, `cesrixir`. `refresh` refuses a working tree with changes outside `results/` and the adapter READMEs, before and after the runs. It records the suite commit it ran from, the date, and who ran it (`--maintainer`, defaulting to `git config user.name`), removes a build's committed results for an implementation version its new run replaced, and rewrites the generated results table in each adapter's README; `scripts/reproduce-results readmes` rewrites only those tables, and CI checks them with `readmes --check`, which also refuses a `maintainer-run` result from an adapter this repository does not ship. The workflow `.github/workflows/reproduce.yml` does the same reruns in GitHub Actions when a maintainer starts it, once each, and uploads them, labelled `reproduced`, with their comparison as an artifact; it never commits or publishes them. When one adapter ships two builds (keripy and keripy 1.2.14, keriox on keri-core 0.17.13 and on 0.18.0), each build's results are attributed to it by the start of the implementation version its `hello` reports (`line` in `tools/reproduce.py`), so refreshing one build never removes the other's.
 
 ## Submitting a result
 
@@ -51,4 +64,4 @@ uv run python scripts/site-source
 uv run zensical build --clean --strict
 ```
 
-The site is then in `_site/html`. To include reproduced results in a local build, run the adapters, wrap each report with `scripts/results wrap --reproduced` into a directory of their own, and pass that directory to `scripts/site-source --reproduced`; `scripts/reproduce-results` does all of this for the adapters it finds built.
+The site is then in `_site/html`. It holds exactly the results committed under `results/`.

@@ -15,7 +15,7 @@ else is ``invalid``. The verifier's expiry is set past any stamp, so no verdict 
 clock (adapter protocol, acdc.verify). A case whose expected verdict keripy does not reach is a
 disagreement, printed and counted in the exit status.
 
-An acdc.issue case is the companion's one exception (Q-YWFX; docs/profiles/sedi.md, The 1.x
+An acdc.issue case is the companion's one exception (Q-YWFX; docs/sedi/sedi.md, The 1.x
 companion): its expected outcome is what SEDI's schema allows, not what keripy does. For it, keripy
 1.2.14's own outcome is printed beside the expected one, as ``note``, and never counted: keripy's
 ``vc.proving.credential`` builds each credential and keripy's ``Schemer`` checks it, as

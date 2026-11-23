@@ -114,6 +114,14 @@ Encode a primitive.
 
 `encoded` is the encoding as hex bytes, like every other binary value: for the text domain those are the bytes of the Base64 characters, and for the binary domain they are the raw encoded bytes.
 
+An implementation may refuse to encode: a raw value whose length does not fit the code, or a code it does not know. That refusal is a result, not an error, and has the same form as a `cesr.parse` rejection, with an informative class:
+
+```json
+{"id": 2, "result": {"reject": {"class": "InvalidSizeError"}}}
+```
+
+A case that asserts the value must be refused passes on any rejection and fails on an encoding. A case that asserts an encoding fails on a rejection. An `unsupported` error is not a refusal: it fails every assertion in the case, as every error does, so an adapter whose implementation refused the input must answer with the rejection.
+
 ## `keri.process`
 
 Deliver a sequence of messages, in order, to a fresh validator, and report what happened.
@@ -348,9 +356,12 @@ Keep it small, and keep it outside the implementation. An adapter builds against
 The adapters in this repository are working examples, each a small program in its implementation's own language:
 
 - [`adapters/keripy`](../adapters/keripy), in Python, for keripy, with a second instance for keripy 1.2.14 in [`adapters/keripy/keripy-1.2.14`](../adapters/keripy/keripy-1.2.14).
-- [`adapters/keriox`](../adapters/keriox), in Rust, for keriox.
+- [`adapters/keriox`](../adapters/keriox), in Rust, for keriox (keri-core 0.17.13), with a second build for keri-core 0.18.0 in [`adapters/keriox/keri-core-0.18`](../adapters/keriox/keri-core-0.18).
 - [`adapters/affinidi`](../adapters/affinidi), in Rust, for Affinidi's keri-core and cesr crates.
+- [`adapters/devrandom`](../adapters/devrandom), in Rust, for devrandom-labs/cesr, a sans-IO library of verdict functions; its `keri.process` composes the routing, escrow, delegation-evidence lookup and superseding rewind the library leaves to its caller.
+- [`adapters/keri-go`](../adapters/keri-go), in Go, for grapeid/keri-go, composing `keri.routing` over its whole-log validator.
 - [`adapters/signify-ts`](../adapters/signify-ts), in TypeScript, for signify-ts.
 - [`adapters/signify-keria`](../adapters/signify-keria), in TypeScript, for released signify-ts and the KERIA agent it drives, which the adapter starts in Docker.
+- [`adapters/cesrixir`](../adapters/cesrixir), in Elixir, for vLEIDA's cesrixir. It runs in a Docker container pinned by digest, behind a launcher script that the runner starts like any other adapter.
 
 Report what the implementation did, not what the case expects. An adapter must never read a case's expected value; the runner never sends it one.

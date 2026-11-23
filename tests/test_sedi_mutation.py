@@ -1,6 +1,6 @@
 """sedi-1's mutation acceptance (test-plan item 15): each choice's wrong variant of the reference
 model changes the outcome of at least one case resting on that choice, and the committed matrix
-docs/profiles/sedi-mutation.md is what the scenarios generate."""
+docs/sedi/sedi-mutation.md is what the scenarios generate."""
 
 import contextlib
 import os

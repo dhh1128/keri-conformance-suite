@@ -20,7 +20,7 @@ from . import sedi_model as sm
 from .errors import E_SCENARIO, GeneratorError, ScenarioError
 from .regenerate import SEDI_RELEASED, SEDI_SOURCE, _load_json
 
-DOC = "docs/profiles/sedi-mutation.md"
+DOC = "docs/sedi/sedi-mutation.md"
 
 
 def _dropping(*reasons):
@@ -233,7 +233,7 @@ def render(matrix: dict) -> str:
 
 
 def main(argv=None) -> int:
-    """Write docs/profiles/sedi-mutation.md, or with --check say whether it is current. Exits 0
+    """Write docs/sedi/sedi-mutation.md, or with --check say whether it is current. Exits 0
     when written or current, 1 when not current, and 3 with the coded error when the scenarios
     cannot be read, as scripts/regenerate does."""
     import argparse

@@ -1,14 +1,14 @@
 name: CI
 
-# Two of the three CI levels in docs/design.md. Job `test` is level 1 (runner tests and lint).
-# Job `keripy-adapter` is level 2 for the keripy adapter. It builds both instances at their pins
-# (Python 3.14 with keripy main; Python 3.12 with keripy 1.2.14), runs the adapter's tests in each
-# and gates their combined branch coverage at 100%, then compares five runs with the baselines
-# committed beside the adapter: cesr-v1.0, keri-v1.0.1, keri-escrow and acdc-v1.0 on keripy main, and
-# keripy-1x-interop on keripy 1.2.14, each with its baseline-<profile>.json. Level 3 (nightly runs
-# against development heads) is not built yet; its absence here is the plan, not an omission.
-# Job `keriox-adapter` is level 2 for the keriox adapter; its comment says what it compares.
-# Job `site` builds the documentation site without deploying it; pages.yml deploys it from main.
+# CI tests the suite's own correctness, never an implementation's (docs/design.md, Continuous
+# integration). Job `test` lints, regenerates the cases and the clause coverage report and compares
+# them with the committed ones, checks the committed results and the adapter READMEs' results
+# tables, and runs the runner's tests. Job `site` builds the documentation site without deploying
+# it; pages.yml deploys it from main. Each adapter job builds that adapter at its pin and runs the
+# adapter's own tests and `kcs check-adapter`, because the adapters are code in this repository.
+# No job runs a profile against an adapter: the shipped adapters' results are committed under
+# results/, refreshed and checked locally with scripts/reproduce-results, and rerun in Actions
+# only on demand (reproduce.yml).
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install uv
-        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           python-version: "3.12"
           enable-cache: true
@@ -51,20 +51,22 @@ jobs:
         env:
           KCS_REQUIRE_SPEC: "1"
         run: uv run python scripts/clause-coverage --check
-      # Submitted results under results/ are untrusted input that the Pages workflow publishes;
-      # this refuses one that would not pass that build's checks, and renders the results pages
-      # (generated at build time, never committed) so a result that breaks them fails here.
-      - name: Check the submitted results and assemble the site source
+      # The committed results under results/ are what the Pages workflow publishes, and a submitted
+      # one is untrusted input; this refuses one that would not pass that build's checks, renders
+      # the results pages (generated at build time, never committed) so a result that breaks them
+      # fails here, and fails when an adapter README's generated results table is stale. None of
+      # it runs an adapter.
+      - name: Check the committed results and assemble the site source
         run: |
           uv run python scripts/results check results
+          uv run python scripts/reproduce-results readmes --check
           uv run python scripts/site-source --out "$RUNNER_TEMP/site-src"
       - name: Run tests (100% branch coverage gate)
         env:
           KCS_REQUIRE_SPEC: "1"
         run: uv run pytest
 
-  # The documentation site, built as .github/workflows/pages.yml builds it but without the adapter
-  # runs, so a broken link or a page the pinned Zensical cannot build fails the pull request rather
+  # The documentation site, built as .github/workflows/pages.yml builds it, so a broken link or a page the pinned Zensical cannot build fails the pull request rather
   # than the deployment on main.
   site:
     runs-on: ubuntu-latest
@@ -73,7 +75,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install uv
-        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           python-version: "3.12"
           enable-cache: true
@@ -91,7 +93,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install uv
-        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           python-version: "3.14"
           enable-cache: true
@@ -131,114 +133,47 @@ jobs:
         run: |
           uv run kcs check-adapter "$PWD/adapters/keripy/.venv/bin/kcs-adapter-keripy"
           uv run kcs check-adapter "$PWD/adapters/keripy/keripy-1.2.14/.venv/bin/kcs-adapter-keripy"
-      # The verdict alone is not the gate here; the baseline is, and it records the verdict too.
-      # A run that regresses any assertion or the verdict fails, and so does one that improves,
-      # until the baseline is updated in the same change.
-      - name: Run cesr-v1.0 on keripy main and compare with its baseline
-        run: |
-          set +e
-          uv run kcs run --adapter "$PWD/adapters/keripy/.venv/bin/kcs-adapter-keripy" \
-            --profile cesr-v1.0 --report "$RUNNER_TEMP/keripy-main-cesr-v1.0.json"
-          echo "kcs run exited $?"
-          set -e
-          adapters/keripy/.venv/bin/python -m kcs_adapter_keripy.baseline compare \
-            adapters/keripy/baseline-cesr-v1.0.json "$RUNNER_TEMP/keripy-main-cesr-v1.0.json"
-      - name: Run keripy-1x-interop on keripy 1.2.14 and compare with its baseline
-        run: |
-          set +e
-          uv run kcs run --adapter "$PWD/adapters/keripy/keripy-1.2.14/.venv/bin/kcs-adapter-keripy" \
-            --profile keripy-1x-interop --report "$RUNNER_TEMP/keripy-1214-interop.json"
-          echo "kcs run exited $?"
-          set -e
-          adapters/keripy/keripy-1.2.14/.venv/bin/python -m kcs_adapter_keripy.baseline compare \
-            adapters/keripy/baseline-keripy-1x-interop.json "$RUNNER_TEMP/keripy-1214-interop.json"
-      - name: Run keri-v1.0.1 on keripy main and compare with its baseline
-        run: |
-          set +e
-          uv run kcs run --adapter "$PWD/adapters/keripy/.venv/bin/kcs-adapter-keripy" \
-            --profile keri-v1.0.1 --report "$RUNNER_TEMP/keripy-main-keri-v1.0.1.json"
-          echo "kcs run exited $?"
-          set -e
-          adapters/keripy/.venv/bin/python -m kcs_adapter_keripy.baseline compare \
-            adapters/keripy/baseline-keri-v1.0.1.json "$RUNNER_TEMP/keripy-main-keri-v1.0.1.json"
-      - name: Run keri-escrow on keripy main and compare with its baseline
-        run: |
-          set +e
-          uv run kcs run --adapter "$PWD/adapters/keripy/.venv/bin/kcs-adapter-keripy" \
-            --profile keri-escrow --report "$RUNNER_TEMP/keripy-main-keri-escrow.json"
-          echo "kcs run exited $?"
-          set -e
-          adapters/keripy/.venv/bin/python -m kcs_adapter_keripy.baseline compare \
-            adapters/keripy/baseline-keri-escrow.json "$RUNNER_TEMP/keripy-main-keri-escrow.json"
-      - name: Run acdc-v1.0 on keripy main and compare with its baseline
-        run: |
-          set +e
-          uv run kcs run --adapter "$PWD/adapters/keripy/.venv/bin/kcs-adapter-keripy" \
-            --profile acdc-v1.0 --report "$RUNNER_TEMP/keripy-main-acdc-v1.0.json"
-          echo "kcs run exited $?"
-          set -e
-          adapters/keripy/.venv/bin/python -m kcs_adapter_keripy.baseline compare \
-            adapters/keripy/baseline-acdc-v1.0.json "$RUNNER_TEMP/keripy-main-acdc-v1.0.json"
 
-  # CI level 2 for the keriox adapter (adapters/keriox): keriox's CESR layer, cesrox 0.1.8 with
-  # said 0.4.3, pinned exactly in Cargo.toml and Cargo.lock. The toolchain is pinned by
-  # adapters/keriox/rust-toolchain.toml and installed with the runner image's rustup, so no
-  # third-party action is involved. The baselines are compared with the keripy adapter's
-  # standard-library comparison tool, under the same rules as the keripy-adapter job.
+  # The keriox adapter (adapters/keriox), once per build: keri-core 0.17.13 with cesrox 0.1.8 and
+  # said 0.4.3 in adapters/keriox, and keri-core 0.18.0 with cesrox 2.0.0-beta.8 and said 0.5.4 in
+  # adapters/keriox/keri-core-0.18, each pinned exactly in its own Cargo.toml and Cargo.lock. Each
+  # build's toolchain is pinned by its rust-toolchain.toml and installed with the runner image's
+  # rustup, so no third-party action is involved.
   keriox-adapter:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build: ["adapters/keriox", "adapters/keriox/keri-core-0.18"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Install uv
-        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           python-version: "3.12"
           enable-cache: true
       - name: Sync the runner
         run: uv sync --locked
       - name: Install the pinned Rust toolchain
-        working-directory: adapters/keriox
+        working-directory: ${{ matrix.build }}
         run: |
           rustup toolchain install "$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)" --profile minimal
           rustc --version
       # --locked refuses a Cargo.lock that does not match Cargo.toml, so the build is the pin.
       - name: Build the keriox adapter at its pin
-        working-directory: adapters/keriox
+        working-directory: ${{ matrix.build }}
         run: cargo build --locked
       - name: Adapter tests
-        working-directory: adapters/keriox
+        working-directory: ${{ matrix.build }}
         run: cargo test --locked
       - name: Probe the adapter
-        run: uv run kcs check-adapter "$PWD/adapters/keriox/target/debug/kcs-adapter-keriox"
-      # cesrox 0.1.8 reads only the genus 1.00 count codes, so every cesr-v1.0 case is
-      # not-supported and the verdict is no-evidence; the baseline records that, and a change in
-      # either direction fails here until the baseline is updated in the same change.
-      - name: Run cesr-v1.0 and compare with its baseline
-        run: |
-          set +e
-          uv run kcs run --adapter "$PWD/adapters/keriox/target/debug/kcs-adapter-keriox" \
-            --profile cesr-v1.0 --report "$RUNNER_TEMP/keriox-cesr-v1.0.json"
-          echo "kcs run exited $?"
-          set -e
-          PYTHONPATH=adapters/keripy/src uv run python -m kcs_adapter_keripy.baseline compare \
-            adapters/keriox/baseline-cesr-v1.0.json "$RUNNER_TEMP/keriox-cesr-v1.0.json"
-      - name: Run keripy-1x-interop and compare with its baseline
-        run: |
-          set +e
-          uv run kcs run --adapter "$PWD/adapters/keriox/target/debug/kcs-adapter-keriox" \
-            --profile keripy-1x-interop --report "$RUNNER_TEMP/keriox-interop.json"
-          echo "kcs run exited $?"
-          set -e
-          PYTHONPATH=adapters/keripy/src uv run python -m kcs_adapter_keripy.baseline compare \
-            adapters/keriox/baseline-keripy-1x-interop.json "$RUNNER_TEMP/keriox-interop.json"
+        run: uv run kcs check-adapter "$PWD/${{ matrix.build }}/target/debug/kcs-adapter-keriox"
 
-  # Level 2 for the Affinidi adapter (adapters/affinidi/README.md). It builds the adapter against
-  # its exact crates.io pins from Cargo.lock with the toolchain rust-toolchain.toml names, runs
-  # the adapter's own lint and tests, probes it, and compares a cesr-v1.0 run and a
-  # keripy-1x-interop run with their committed baselines using the keripy adapter's baseline
-  # tool (standard library only, so it runs from source without keripy installed). rustup is preinstalled on ubuntu-latest, so no
+  # The Affinidi adapter (adapters/affinidi/README.md). It builds the adapter against its exact
+  # crates.io pins from Cargo.lock with the toolchain rust-toolchain.toml names, runs the
+  # adapter's own lint and tests, and probes it. rustup is preinstalled on ubuntu-latest, so no
   # third-party action is needed for the toolchain.
   affinidi-adapter:
     runs-on: ubuntu-latest
@@ -247,7 +182,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install uv
-        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           python-version: "3.12"
           enable-cache: true
@@ -267,32 +202,82 @@ jobs:
           cargo test --locked
       - name: Probe the adapter
         run: uv run kcs check-adapter "$PWD/adapters/affinidi/target/debug/kcs-adapter-affinidi"
-      # As for keripy: the baseline is the gate, and it records the verdict too. A regression fails,
-      # and so does an improvement until the baseline is updated in the same change.
-      - name: Run cesr-v1.0 on Affinidi and compare with its baseline
-        run: |
-          set +e
-          uv run kcs run --adapter "$PWD/adapters/affinidi/target/debug/kcs-adapter-affinidi" \
-            --profile cesr-v1.0 --report "$RUNNER_TEMP/affinidi-cesr-v1.0.json"
-          echo "kcs run exited $?"
-          set -e
-          PYTHONPATH=adapters/keripy/src uv run python -m kcs_adapter_keripy.baseline compare \
-            adapters/affinidi/baseline-cesr-v1.0.json "$RUNNER_TEMP/affinidi-cesr-v1.0.json"
-      - name: Run keripy-1x-interop on Affinidi and compare with its baseline
-        run: |
-          set +e
-          uv run kcs run --adapter "$PWD/adapters/affinidi/target/debug/kcs-adapter-affinidi" \
-            --profile keripy-1x-interop --report "$RUNNER_TEMP/affinidi-interop.json"
-          echo "kcs run exited $?"
-          set -e
-          PYTHONPATH=adapters/keripy/src uv run python -m kcs_adapter_keripy.baseline compare \
-            adapters/affinidi/baseline-keripy-1x-interop.json "$RUNNER_TEMP/affinidi-interop.json"
 
-  # Level 2 for the signify-ts adapter (adapters/signify-ts/README.md). It installs signify-ts from
-  # the git commit package-lock.json pins (npm ci refuses a lock that does not match package.json),
-  # typechecks the adapter and runs its tests with the 100% branch gate, probes it, and compares a
-  # cesr-v1.0 run and a keripy-1x-interop run with their committed baselines using the keripy
-  # adapter's standard-library baseline tool. Node 24 runs the TypeScript sources directly.
+  # The keri-go adapter (adapters/keri-go/README.md). It builds the adapter against
+  # the exact module versions go.mod requires and go.sum locks (-mod=readonly refuses any change to
+  # either), runs go vet and the adapter's tests with every statement covered, and probes it.
+  keri-go-adapter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: adapters/keri-go/go.mod
+          cache-dependency-path: adapters/keri-go/go.sum
+      - name: Sync the runner
+        run: uv sync --locked
+      - name: Build the keri-go adapter at its pin
+        working-directory: adapters/keri-go
+        run: |
+          go mod verify
+          go build -mod=readonly -o kcs-adapter-keri-go .
+      - name: Adapter vet and tests
+        working-directory: adapters/keri-go
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet -mod=readonly ./...
+          go test -mod=readonly -coverprofile="$RUNNER_TEMP/keri-go.cov" ./...
+          go tool cover -func="$RUNNER_TEMP/keri-go.cov" | tail -1 | grep -q '100.0%'
+      - name: Probe the adapter
+        run: uv run kcs check-adapter "$PWD/adapters/keri-go/kcs-adapter-keri-go"
+
+  # The devrandom adapter (adapters/devrandom/README.md). It builds the adapter against its exact
+  # crates.io pins from Cargo.lock with the toolchain rust-toolchain.toml names, runs the
+  # adapter's own lint and tests, and probes it. rustup is preinstalled on ubuntu-latest, so no
+  # third-party action is needed for the toolchain.
+  devrandom-adapter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install the pinned Rust toolchain
+        working-directory: adapters/devrandom
+        run: |
+          rustup toolchain install "$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)" \
+            --profile minimal --component clippy --component rustfmt
+      - name: Sync the runner
+        run: uv sync --locked
+      # --locked refuses a Cargo.lock that does not match Cargo.toml's exact pins.
+      - name: Build the devrandom adapter at its pins
+        working-directory: adapters/devrandom
+        run: cargo build --locked
+      - name: Adapter lint and tests
+        working-directory: adapters/devrandom
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+      - name: Probe the adapter
+        run: uv run kcs check-adapter "$PWD/adapters/devrandom/target/debug/kcs-adapter-devrandom"
+
+  # The signify-ts adapter (adapters/signify-ts/README.md). It installs signify-ts from the git
+  # commit package-lock.json pins (npm ci refuses a lock that does not match package.json),
+  # typechecks the adapter and runs its tests with the 100% branch gate, and probes it. Node 24
+  # runs the TypeScript sources directly.
   signify-ts-adapter:
     runs-on: ubuntu-latest
     steps:
@@ -300,12 +285,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Install uv
-        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           python-version: "3.12"
           enable-cache: true
       - name: Install Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: adapters/signify-ts/.node-version
       - name: Sync the runner
@@ -320,31 +305,36 @@ jobs:
           npm run coverage
       - name: Probe the adapter
         run: uv run kcs check-adapter "$PWD/adapters/signify-ts/bin/kcs-adapter-signify-ts"
-      - name: Run cesr-v1.0 and compare with its baseline
-        run: |
-          set +e
-          uv run kcs run --adapter "$PWD/adapters/signify-ts/bin/kcs-adapter-signify-ts" \
-            --profile cesr-v1.0 --report "$RUNNER_TEMP/signify-ts-cesr-v1.0.json"
-          echo "kcs run exited $?"
-          set -e
-          PYTHONPATH=adapters/keripy/src uv run python -m kcs_adapter_keripy.baseline compare \
-            adapters/signify-ts/baseline-cesr-v1.0.json "$RUNNER_TEMP/signify-ts-cesr-v1.0.json"
-      - name: Run keripy-1x-interop and compare with its baseline
-        run: |
-          set +e
-          uv run kcs run --adapter "$PWD/adapters/signify-ts/bin/kcs-adapter-signify-ts" \
-            --profile keripy-1x-interop --report "$RUNNER_TEMP/signify-ts-interop.json"
-          echo "kcs run exited $?"
-          set -e
-          PYTHONPATH=adapters/keripy/src uv run python -m kcs_adapter_keripy.baseline compare \
-            adapters/signify-ts/baseline-keripy-1x-interop.json "$RUNNER_TEMP/signify-ts-interop.json"
 
-  # Level 2 for the signify-ts and KERIA adapter (adapters/signify-keria/README.md). The adapter
-  # starts the pinned KERIA image itself, so hello can name the KERIA it runs; a service container
-  # would be a second KERIA nothing identifies. The job pulls that image first, so the pull is not
-  # counted against hello's timeout, installs signify-ts from the 0.4.1 tag package-lock.json pins,
-  # typechecks and runs the tests with the 100% branch gate and the live Docker test, probes the
-  # adapter, and compares a sedi-1x-interop run with its committed baseline.
+  # The cesrixir adapter (adapters/cesrixir/README.md). It runs in the official elixir image pinned
+  # by digest: bin/build fetches the hex packages mix.lock pins, compiles with warnings as errors,
+  # runs the adapter's tests with the 100% line gate inside the image, and builds the adapter image,
+  # which the probe then runs through its launcher with no network.
+  cesrixir-adapter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Sync the runner
+        run: uv sync --locked
+      - name: Build and test the adapter image at its pins
+        run: adapters/cesrixir/bin/build --progress plain
+      - name: Probe the adapter
+        run: uv run kcs check-adapter "$PWD/adapters/cesrixir/bin/kcs-adapter-cesrixir"
+
+  # The signify-ts and KERIA adapter (adapters/signify-keria/README.md). The adapter starts the
+  # pinned KERIA image itself, so hello can name the KERIA it runs; a service container would be a
+  # second KERIA nothing identifies. The job pulls that image first, so the pull is not counted
+  # against hello's timeout, installs signify-ts from the 0.4.1 tag package-lock.json pins,
+  # typechecks and runs the tests with the 100% branch gate and the live Docker test, and probes the
+  # adapter. Like every adapter job it runs no profile: the adapter's outcomes are its committed
+  # maintainer-run results.
   signify-keria-adapter:
     runs-on: ubuntu-latest
     steps:
@@ -352,12 +342,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Install uv
-        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           python-version: "3.12"
           enable-cache: true
       - name: Install Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: adapters/signify-keria/.node-version
       - name: Sync the runner
@@ -376,20 +366,9 @@ jobs:
           npm run coverage
       - name: Probe the adapter
         run: uv run kcs check-adapter "$PWD/adapters/signify-keria/bin/kcs-adapter-signify-keria"
-      - name: Run sedi-1x-interop and compare with its baseline
-        run: |
-          set +e
-          uv run kcs run --adapter "$PWD/adapters/signify-keria/bin/kcs-adapter-signify-keria" \
-            --profile sedi-1x-interop --report "$RUNNER_TEMP/signify-keria-sedi-1x.json"
-          echo "kcs run exited $?"
-          set -e
-          PYTHONPATH=adapters/keripy/src uv run python -m kcs_adapter_keripy.baseline compare \
-            adapters/signify-keria/baseline-sedi-1x-interop.json "$RUNNER_TEMP/signify-keria-sedi-1x.json"
-      - name: Show what the adapter wrote, if anything failed
+      - name: Show any KERIA container, if anything failed
         if: failure()
         run: |
-          python3 -c 'import json, sys; r = json.load(open(sys.argv[1])); print(r.get("session_stderr")); [print(json.dumps(c)[:4000]) for c in r["cases"] if c.get("outcome") != "pass"]' \
-            "$RUNNER_TEMP/signify-keria-sedi-1x.json" || true
           for c in $(docker ps -aq --filter label=kcs.adapter=signify-keria); do docker inspect --format '{{.State.Status}} {{.State.ExitCode}}' "$c"; docker logs --tail 60 "$c" 2>&1; done
       - name: No KERIA container is left behind
         if: always()

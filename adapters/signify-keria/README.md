@@ -83,11 +83,16 @@ Not declared: any ACDC 2.00 feature, because KERIA 0.4.1 issues and holds 1.x cr
 
 `hello` negotiates from the request's `supported` list (or `[protocol]` when the list is absent) and answers with protocol 1, or with an `unsupported` error when the number 1 is not offered. Request fields the adapter does not know are ignored. A request line may be at most 64 MiB; a longer one gets an error whose `id` is null (`e.input.range.request-size.f`). A line that is blank, not UTF-8, not a JSON object, or has no usable `id` gets an error whose `id` is null (`e.input.format.request.f`), and so does a malformed `acdc.verify` or `acdc.issue` field, with the request's `id`. Operations the adapter does not declare get an `unsupported` error (`e.feature.unsupported.undeclared-op.f`). A failure inside KERIA or the schema server while judging or issuing is a harness error, `e.env.dependency.keria.t`, never a verdict, and so is any call to KERIA that has not answered within 10 seconds. Any other exception becomes a harness error (`e.self.unknown.exception.f`). `tests/schema.test.ts` checks every kind of response against `schema/adapter-protocol.schema.json`.
 
-## The baseline
+## Results
 
-`baseline-sedi-1x-interop.json` is the committed result of `sedi-1x-interop`, written with the keripy adapter's standard-library comparison tool. All seven verification cases, ACDC-0201 to ACDC-0207, pass: KERIA saves the credentials keripy 1.2.14 finds valid and refuses ACDC-0202 (a 1.x credential under SEDI's published 2.0 schema shape), ACDC-0203 (an `a.dt` that SEDI core's closed attribute section forbids) and ACDC-0205 (an edge section with its own `u`). Of the two issuance cases, ACDC-0283 (SX-09) passes, and ACDC-0282 (SX-08) fails, as the case intends: signify-ts adds `a.dt` to SEDI core, whose schema forbids it, and KERIA refuses the credential signify-ts built (docs/profiles/sedi.md, The 1.x companion).
+<!-- BEGIN generated results: scripts/reproduce-results writes this table from results/; do not edit it -->
+<!-- END generated results -->
+
+The table is generated from this adapter's committed maintainer-run results, `results/<implementation>/<version>/<profile>.json`, for `acdc-v1.0`, `sedi-1` and `sedi-1x-interop`, the profiles whose cases use an operation it offers. CI builds and tests the adapter and probes it with `kcs check-adapter`, but runs no profile; the suite's maintainer refreshes and checks the results locally (`docs/design.md`, Continuous integration):
 
 ```sh
-uv run kcs run --adapter "$PWD/adapters/signify-keria/bin/kcs-adapter-signify-keria" --profile sedi-1x-interop --report /tmp/s.json
-PYTHONPATH=adapters/keripy/src uv run python -m kcs_adapter_keripy.baseline write adapters/signify-keria/baseline-sedi-1x-interop.json /tmp/s.json
+uv run python scripts/reproduce-results check --adapter signify-keria
+uv run python scripts/reproduce-results refresh --adapter signify-keria
 ```
+
+On `sedi-1x-interop`, when it was last recorded as a baseline (before committed results replaced baselines), all seven verification cases, ACDC-0201 to ACDC-0207, passed: KERIA saves the credentials keripy 1.2.14 finds valid and refuses ACDC-0202 (a 1.x credential under SEDI's published 2.0 schema shape), ACDC-0203 (an `a.dt` that SEDI core's closed attribute section forbids) and ACDC-0205 (an edge section with its own `u`). Of the two issuance cases, ACDC-0283 (SX-09) passed, and ACDC-0282 (SX-08) failed, as the case intends: signify-ts adds `a.dt` to SEDI core, whose schema forbids it, and KERIA refuses the credential signify-ts built (docs/sedi/sedi.md, The 1.x companion). The committed result is the current record.

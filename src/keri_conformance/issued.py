@@ -25,7 +25,7 @@ What legitimately varies is never compared: SAIDs, salts, nonces, stamps, prefix
 checked for what they must be, not for what they are. Every check that fails is reported, and a
 result passes only when none does.
 
-Every count and size is bounded before anything is hashed or verified (docs/profiles/sedi-test-
+Every count and size is bounded before anything is hashed or verified (docs/sedi/sedi-test-
 plan.md, item 13), so the work is bounded by the bounds, not by what an adapter returned.
 """
 

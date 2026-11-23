@@ -16,7 +16,7 @@ as an edge.
 A case with ``"operation": "acdc.issue"`` asks an issuer for its fixture's credentials, each in a
 1.x registry of its own (registry kind ptel-1x), instead of presenting what the suite built, and
 expects ``issued`` or ``refused``. Its expected value is the one exception to the rule above (Q-YWFX,
-2026-10-25; docs/profiles/sedi.md, The 1.x companion): it is what the credential's SEDI schema
+2026-10-25; docs/sedi/sedi.md, The 1.x companion): it is what the credential's SEDI schema
 allows, not what keripy 1.2.14 does, because keripy 1.x's issuer adds ``a.dt`` to every credential
 (interop/two-wallets/INCOMPATIBILITIES.md entry 8), and a case that took keripy's behaviour as its
 answer would grade that defect as correct. Each attribute is asked for as the fixture gives it,
@@ -44,7 +44,7 @@ ISSUE_FIELDS = CASE_FIELDS - {"presented"} | {"operation"}
 ISSUE_REQUIRED = ISSUE_FIELDS - {"pair"}
 ONE_X = "ptel-1x"
 SCHEMA_BASIS = ("SEDI core's 1.x schema, not keripy 1.2.14's behaviour (the companion's one "
-                "exception; docs/profiles/sedi.md, The 1.x companion)")
+                "exception; docs/sedi/sedi.md, The 1.x companion)")
 
 
 def two_x(schema: dict) -> dict:

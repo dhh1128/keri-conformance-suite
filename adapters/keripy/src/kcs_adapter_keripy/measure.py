@@ -192,15 +192,18 @@ class Recorder:
     def post_extraction(self, exc, root):
         """True when keripy raised only after it had consumed a whole message and its
         attachments: keripy 1.x dispatches the message to its KERI processors inside
-        msgParsator, and with none attached that dispatch fails. Such an error is about KERI
-        processing, not framing."""
-        return (self.messages > 0 and not self.raised_in_extraction
-                and not isinstance(exc, kering.ExtractionError)
+        msgParsator, and with none attached that dispatch fails with a ValidationError. Such an
+        error is about KERI processing, not framing. keripy main's msgParsator only frames, so
+        every error it raises is a rejection, including one raised while framing attachments
+        after the message (a TypeError for -J inside -C)."""
+        return (self.keripy.dispatches and isinstance(exc, kering.ValidationError)
+                and self.messages > 0 and not self.raised_in_extraction
                 and (not root or self.keripy.sniff(bytearray(root)) == kering.Colds.msg))
 
 
-def instrumented_parser(keripy, recorder):
-    """A fresh subclass instance of keripy's Parser that reports to recorder."""
+def instrumented_parser(keripy, recorder, **kwargs):
+    """A fresh subclass instance of keripy's Parser that reports to recorder, constructed with
+    kwargs (keripy_api parser_kwargs)."""
     base = keripy.Parser
 
     class Instrumented(base):
@@ -234,7 +237,7 @@ def instrumented_parser(keripy, recorder):
 
     for name in keripy.GROUP_METHODS:
         setattr(Instrumented, name, _wrap(base, name, recorder))
-    return Instrumented()
+    return Instrumented(**kwargs)
 
 
 def _wrap(base, name, recorder):
@@ -259,7 +262,7 @@ def _wrap(base, name, recorder):
 def parse(keripy, stream):
     """Items for stream, as measured from keripy's parser, or a Rejection."""
     recorder = Recorder(keripy)
-    parser = instrumented_parser(keripy, recorder)
+    parser = instrumented_parser(keripy, recorder, **keripy.parser_kwargs(stream))
     root = Tracked(stream, 0, recorder)
     while root:
         recorder.begin_round()

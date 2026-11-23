@@ -27,20 +27,24 @@ nav = [
     { "Results" = "results/index.md" },
     { "Reading a result" = "reading-a-result.md" },
     { "Verdicts" = "verdicts.md" },
+    { "Profiles" = "profiles/index.md" },
     { "Publishing a result" = "publishing-results.md" },
   ] },
-  { "Design" = "design.md" },
-  { "Adapter protocol" = "adapter-protocol.md" },
-  { "SEDI profile" = [
-    { "sedi-1" = "profiles/sedi.md" },
-    { "Mutation acceptance" = "profiles/sedi-mutation.md" },
-    { "Test plan" = "profiles/sedi-test-plan.md" },
-  ] },
-  { "Clause coverage" = [
-    { "Overview" = "coverage/README.md" },
-    { "CESR" = "coverage/cesr.md" },
-    { "KERI" = "coverage/keri.md" },
-    { "Assessment, October 2026" = "coverage/assessment-2026-10.md" },
+  { "Suite" = [
+    { "Design" = "design.md" },
+    { "Adapter protocol" = "adapter-protocol.md" },
+    { "SEDI profile" = [
+      { "sedi-1" = "sedi/sedi.md" },
+      { "Mutation acceptance" = "sedi/sedi-mutation.md" },
+      { "Test plan" = "sedi/sedi-test-plan.md" },
+    ] },
+    { "Clause coverage" = [
+      { "Overview" = "coverage/README.md" },
+      { "CESR clauses" = "coverage/cesr.md" },
+      { "KERI clauses" = "coverage/keri.md" },
+      { "ACDC clauses" = "coverage/acdc.md" },
+    ] },
+    { "Self-assessment" = "coverage/assessment-2026-10-16.md" },
   ] },
 ]
 
@@ -55,6 +59,7 @@ invalid_link_anchors = false
 language = "en"
 features = [
   "content.code.copy",
+  "content.tooltips",
   "navigation.footer",
   "navigation.indexes",
   "navigation.path",

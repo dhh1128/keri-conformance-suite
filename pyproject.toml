@@ -1,6 +1,6 @@
 [project]
 name = "keri-conformance-suite"
-version = "0.0.1"
+version = "2026.10"
 description = "Conformance suite for CESR, KERI, ACDC and IPEX implementations: cases, a runner, and adapters."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -24,7 +24,7 @@ dev = [
 # The documentation site's generator, kept out of the runner's dependencies (it has none) and out
 # of dev. Zensical is pre-1.0, so it is pinned exactly; see zensical.toml.
 site = [
-    "zensical==0.0.69",
+    "zensical==0.1.1",
 ]
 
 [build-system]

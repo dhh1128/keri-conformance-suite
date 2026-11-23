@@ -11,7 +11,7 @@ composes them (``base``, ``replace``, ``patch``, ``remove``, ``append``). Each c
 - ``choices``: the sedi-1 choices its verdict rests on, which the profile's choice-to-case
   matrix counts on the side the verdict falls (sedi_profile);
 - ``triage``: the security consequence of an implementation getting it wrong, or why there is
-  none, which the embargo gate reads before the case is published (docs/profiles/sedi-test-plan.md,
+  none, which the embargo gate reads before the case is published (docs/sedi/sedi-test-plan.md,
   Embargo);
 - ``pair``, for a case whose verdict is not valid: the key of a valid case that differs from it
   only in the defect.

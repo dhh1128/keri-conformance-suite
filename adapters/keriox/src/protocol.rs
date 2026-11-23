@@ -1,26 +1,33 @@
 //! Adapter protocol v1 over stdio: one JSON request per line in, one JSON response per line out.
 //!
 //! `handle_line` never panics and always returns exactly one response line. Operations that call
-//! into cesrox or said run on a worker thread (see `isolate`), so a panic inside them becomes a
+//! into keri-core, cesrox or said run on a worker thread (see `isolate`), so a panic inside them becomes a
 //! `harness` error for that request and the adapter answers the next one.
+//!
+//! This file is shared by every keriox build (the crate here and the keri-core 0.18 crate beside
+//! it), because it touches no keriox API. What a build offers is its own `line` module: the
+//! operations, the features, and the `keri.process` it runs, if any. Each build's `cesr` module
+//! supplies `parse` and `encode`.
 
 use std::io::{self, BufRead, Write};
 use std::panic::{self, AssertUnwindSafe};
 
 use serde_json::{json, Map, Value};
 
-use crate::cesr::{self, OpError};
+use crate::cesr;
+use crate::line;
+pub use crate::line::{FEATURES, OPERATIONS};
+
+/// Why an operation produced no result: a `harness` or an `unsupported` error response.
+#[derive(Debug, Clone, PartialEq)]
+pub enum OpError {
+    Harness(String),
+    Unsupported(String),
+}
 
 pub const PROTOCOL: u64 = 1;
 pub const ADAPTER_NAME: &str = "kcs-adapter-keriox";
 pub const ADAPTER_VERSION: &str = env!("CARGO_PKG_VERSION");
-pub const OPERATIONS: [&str; 2] = ["cesr.parse", "cesr.encode"];
-/// Drawn from profiles/features.json; README.md says why each is or is not declared.
-pub const FEATURES: [&str; 3] = [
-    "cesr.genus-1.00",
-    "cesr.serialization.json",
-    "keri.version-1.x",
-];
 
 /// The longest request line the adapter reads, in bytes, not counting its newline. A longer line
 /// is answered with an error whose id is null and skipped without being held in memory.
@@ -34,6 +41,7 @@ pub const E_OVERSIZE: &str = "e.input.range.request-size.f";
 pub const E_MALFORMED: &str = "e.input.format.request.f";
 pub const E_UNKNOWN_OP: &str = "e.input.range.unknown-op.f";
 pub const E_UNDECLARED_OP: &str = "e.feature.unsupported.undeclared-op.f";
+pub const E_PERSPECTIVE: &str = "e.feature.unsupported.perspective.f";
 pub const E_VERSION: &str = "e.feature.unsupported.protocol-version.f";
 pub const E_PANIC: &str = "e.self.unknown.panic.f";
 pub const E_WORKER: &str = "e.self.resource.worker-thread.r";
@@ -51,9 +59,19 @@ fn from_op_error(id: Value, err: OpError) -> Value {
 
 fn implementation() -> Value {
     json!({
-        "name": "cesrox",
-        "version": format!("{} (said {})", env!("KCS_CESROX_VERSION"), env!("KCS_SAID_VERSION")),
-        "commit": format!("{} (said {})", env!("KCS_CESROX_COMMIT"), env!("KCS_SAID_COMMIT")),
+        "name": "keri-core",
+        "version": format!(
+            "{} (cesrox {}, said {})",
+            env!("KCS_KERI_CORE_VERSION"),
+            env!("KCS_CESROX_VERSION"),
+            env!("KCS_SAID_VERSION")
+        ),
+        "commit": format!(
+            "{} (cesrox {}, said {})",
+            env!("KCS_KERI_CORE_COMMIT"),
+            env!("KCS_CESROX_COMMIT"),
+            env!("KCS_SAID_COMMIT")
+        ),
     })
 }
 
@@ -139,6 +157,41 @@ fn encode_op(request: &Map<String, Value>) -> Result<Value, OpError> {
     isolate(move || cesr::encode(&code, &raw, &domain))
 }
 
+fn process_op(request: &Map<String, Value>, process: line::Process) -> Result<Value, OpError> {
+    match request.get("perspective") {
+        Some(Value::Object(p)) if p.get("role") == Some(&Value::from("validator")) => {}
+        Some(Value::Object(p)) => {
+            return Err(OpError::Unsupported(format!(
+                "{E_PERSPECTIVE}: This adapter reports only an ordinary validator's \
+                 perspective, not {}.",
+                p.get("role").unwrap_or(&Value::Null)
+            )))
+        }
+        _ => {
+            return Err(OpError::Harness(format!(
+                "{E_MALFORMED}: \"perspective\" must be an object."
+            )))
+        }
+    }
+    let streams = match request.get("messages") {
+        Some(Value::Array(messages)) => messages
+            .iter()
+            .map(|m| match m {
+                Value::Object(m) => hex_field(m, "stream"),
+                _ => Err(OpError::Harness(format!(
+                    "{E_MALFORMED}: \"messages\" must be a list of objects."
+                ))),
+            })
+            .collect::<Result<Vec<_>, _>>()?,
+        _ => {
+            return Err(OpError::Harness(format!(
+                "{E_MALFORMED}: \"messages\" must be a list of objects."
+            )))
+        }
+    };
+    isolate(move || process(streams))
+}
+
 /// Run one operation on a fresh worker thread and turn a panic into a harness error. The panic's
 /// own message also reaches standard error through Rust's default panic hook.
 pub(crate) fn isolate<F>(work: F) -> Result<Value, OpError>
@@ -174,6 +227,12 @@ where
     }
 }
 
+fn undeclared(op: &str) -> OpError {
+    OpError::Unsupported(format!(
+        "{E_UNDECLARED_OP}: This adapter does not implement {op} and did not declare it in hello."
+    ))
+}
+
 fn handle(id: Value, request: &Map<String, Value>) -> Value {
     let op = match request.get("op") {
         Some(Value::String(op)) => op.as_str(),
@@ -189,10 +248,11 @@ fn handle(id: Value, request: &Map<String, Value>) -> Value {
         "hello" => hello(request),
         "cesr.parse" => parse_op(request),
         "cesr.encode" => encode_op(request),
-        "keri.process" | "keri.emit" => Err(OpError::Unsupported(format!(
-            "{E_UNDECLARED_OP}: This adapter does not implement {op} and did not declare it in \
-             hello."
-        ))),
+        "keri.process" => match line::PROCESS {
+            Some(process) => process_op(request, process),
+            None => Err(undeclared(op)),
+        },
+        "keri.emit" => Err(undeclared(op)),
         _ => Err(OpError::Harness(format!(
             "{E_UNKNOWN_OP}: {} is not an operation of adapter protocol version {PROTOCOL}.",
             Value::String(op.into())
@@ -314,6 +374,14 @@ mod tests {
         }
         let second = isolate(|| Ok(json!({"items": []})));
         assert_eq!(second, Ok(json!({"items": []})));
+    }
+
+    #[test]
+    fn keri_process_is_declared_exactly_when_the_build_runs_one() {
+        assert_eq!(
+            OPERATIONS.contains(&"keri.process"),
+            line::PROCESS.is_some()
+        );
     }
 
     #[test]

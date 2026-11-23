@@ -1,4 +1,4 @@
-"""The always-X self-test (docs/profiles/sedi-test-plan.md, item 8): a verifier that answers one
+"""The always-X self-test (docs/sedi/sedi-test-plan.md, item 8): a verifier that answers one
 verdict to every acdc.verify case, whatever the bundle, fails sedi-1, while acdc-v1.0 passes the
 two that never answer valid at MUST. The difference is the point of sedi-1's grading: acdc-v1.0
 grades accepting a valid ACDC only as an inferred SHOULD, so refusing everything conforms there,

@@ -1,4 +1,4 @@
-"""docs/profiles/sedi.md, the prose profile (test-plan item 14), states every sedi-1 choice as the
+"""docs/sedi/sedi.md, the prose profile (test-plan item 14), states every sedi-1 choice as the
 profile source reads it, and the things item 14 says it must say."""
 
 import json

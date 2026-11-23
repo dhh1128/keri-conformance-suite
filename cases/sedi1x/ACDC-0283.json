@@ -1,7 +1,7 @@
 {
   "assertions": [
     {
-      "basis": "SEDI core's 1.x schema, not keripy 1.2.14's behaviour (the companion's one exception; docs/profiles/sedi.md, The 1.x companion): an issuer issues the attributes asked for, a.dt among them, which this schema names.",
+      "basis": "SEDI core's 1.x schema, not keripy 1.2.14's behaviour (the companion's one exception; docs/sedi/sedi.md, The 1.x companion): an issuer issues the attributes asked for, a.dt among them, which this schema names.",
       "check": "issued",
       "id": "a1",
       "level": "INTEROP"
