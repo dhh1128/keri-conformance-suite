@@ -5,7 +5,7 @@ import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DOC = (ROOT / "docs" / "profiles" / "sedi.md").read_text(encoding="utf-8")
+DOC = (ROOT / "docs" / "sedi" / "sedi.md").read_text(encoding="utf-8")
 SOURCE = json.loads((ROOT / "scenarios" / "sedi" / "profile.json").read_text(encoding="utf-8"))
 
 
