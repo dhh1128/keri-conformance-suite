@@ -3,8 +3,8 @@
   "provenance": {
     "kind": "maintainer-run",
     "maintainer": "Daniel Hardman",
-    "commit": "819ecdd4f8d246330b12cd86faefc6627559c177",
-    "date": "2026-10-16"
+    "commit": "4de860184eb1d5806f6e37724241214ad03c1426",
+    "date": "2026-11-23"
   },
   "report": {
     "report_version": 1,
@@ -28,7 +28,9 @@
       },
       "operations": [
         "cesr.parse",
-        "cesr.encode"
+        "cesr.encode",
+        "acdc.verify",
+        "acdc.issue"
       ],
       "features": [
         "cesr.domain.binary",
@@ -36,7 +38,11 @@
         "cesr.serialization.cbor",
         "cesr.serialization.json",
         "cesr.serialization.mgpk",
-        "keri.version-1.x"
+        "keri.version-1.x",
+        "acdc.keripy-1x",
+        "acdc.ptel-1x",
+        "crypto.ed25519",
+        "kel.basic"
       ],
       "composes": []
     },
@@ -46,7 +52,11 @@
       "cesr.serialization.cbor",
       "cesr.serialization.json",
       "cesr.serialization.mgpk",
-      "keri.version-1.x"
+      "keri.version-1.x",
+      "acdc.keripy-1x",
+      "acdc.ptel-1x",
+      "crypto.ed25519",
+      "kel.basic"
     ],
     "composes": [],
     "filters": {

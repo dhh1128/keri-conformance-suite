@@ -1,0 +1,333 @@
+{
+  "result_version": 1,
+  "provenance": {
+    "kind": "maintainer-run",
+    "maintainer": "Daniel Hardman",
+    "commit": "4de860184eb1d5806f6e37724241214ad03c1426",
+    "date": "2026-11-23"
+  },
+  "report": {
+    "report_version": 1,
+    "runner_version": "2026.10",
+    "suite_version": "2026.10",
+    "protocol_version": 1,
+    "supported_protocols": [
+      1
+    ],
+    "negotiated_protocol": 1,
+    "hello": {
+      "protocol": 1,
+      "adapter": {
+        "name": "kcs-adapter-keripy",
+        "version": "0.1.0"
+      },
+      "implementation": {
+        "name": "keripy",
+        "version": "2.1.0.dev1",
+        "commit": "9a8b7aa70960f16fe7acffd8cf7901941ac912a1"
+      },
+      "operations": [
+        "cesr.parse",
+        "cesr.encode",
+        "keri.process",
+        "acdc.verify",
+        "exn.verify"
+      ],
+      "features": [
+        "cesr.domain.binary",
+        "cesr.genus-1.00",
+        "cesr.genus-2.00",
+        "cesr.item-extents",
+        "cesr.serialization.cbor",
+        "cesr.serialization.json",
+        "cesr.serialization.mgpk",
+        "keri.version-1.x",
+        "keri.version-2.x",
+        "crypto.ed25519",
+        "kel.basic",
+        "kel.delegation",
+        "kel.multisig.numeric",
+        "kel.multisig.weighted",
+        "kel.nontransferable",
+        "kel.partial-rotation",
+        "kel.recovery",
+        "kel.witness",
+        "keri.duplicity",
+        "keri.escrow",
+        "keri.routing"
+      ],
+      "composes": []
+    },
+    "declared_features": [
+      "cesr.domain.binary",
+      "cesr.genus-1.00",
+      "cesr.genus-2.00",
+      "cesr.item-extents",
+      "cesr.serialization.cbor",
+      "cesr.serialization.json",
+      "cesr.serialization.mgpk",
+      "keri.version-1.x",
+      "keri.version-2.x",
+      "crypto.ed25519",
+      "kel.basic",
+      "kel.delegation",
+      "kel.multisig.numeric",
+      "kel.multisig.weighted",
+      "kel.nontransferable",
+      "kel.partial-rotation",
+      "kel.recovery",
+      "kel.witness",
+      "keri.duplicity",
+      "keri.escrow",
+      "keri.routing"
+    ],
+    "composes": [],
+    "filters": {
+      "profile": "sedi-1x-interop",
+      "cases_dir": "cases"
+    },
+    "session_stderr": "",
+    "verdict": "no-evidence",
+    "aborted": null,
+    "probes": {
+      "statelessness": "not-yet-available"
+    },
+    "summary": {
+      "counts": {
+        "draft": {
+          "INTEROP": {
+            "not-supported": 9
+          }
+        }
+      },
+      "should": {},
+      "should_failed": 0,
+      "interop": {},
+      "interop_verdict": null,
+      "should_warning": null,
+      "not_supported_active": [],
+      "self_agreement_passes": 0
+    },
+    "cases": [
+      {
+        "id": "ACDC-0201",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.keripy-1x",
+          "acdc.ptel-1x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0202",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.keripy-1x",
+          "acdc.ptel-1x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "invalid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0203",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.keripy-1x",
+          "acdc.ptel-1x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "invalid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0204",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.keripy-1x",
+          "acdc.ptel-1x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0205",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.keripy-1x",
+          "acdc.ptel-1x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "invalid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0206",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.keripy-1x",
+          "acdc.ptel-1x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0207",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.keripy-1x",
+          "acdc.ptel-1x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0282",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.issue",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_operation": "acdc.issue",
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "issued",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": null,
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0283",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.issue",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_operation": "acdc.issue",
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "issued",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": null,
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      }
+    ]
+  }
+}

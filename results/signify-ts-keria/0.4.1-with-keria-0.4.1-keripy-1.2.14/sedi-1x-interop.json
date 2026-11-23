@@ -1,0 +1,281 @@
+{
+  "result_version": 1,
+  "provenance": {
+    "kind": "maintainer-run",
+    "maintainer": "Daniel Hardman",
+    "commit": "4de860184eb1d5806f6e37724241214ad03c1426",
+    "date": "2026-11-23"
+  },
+  "report": {
+    "report_version": 1,
+    "runner_version": "2026.10",
+    "suite_version": "2026.10",
+    "protocol_version": 1,
+    "supported_protocols": [
+      1
+    ],
+    "negotiated_protocol": 1,
+    "hello": {
+      "protocol": 1,
+      "adapter": {
+        "name": "kcs-adapter-signify-keria",
+        "version": "0.1.0"
+      },
+      "implementation": {
+        "name": "signify-ts-keria",
+        "version": "0.4.1 with KERIA 0.4.1 (keripy 1.2.14)",
+        "commit": "5a174b5456c2d256493f9991ac4ae73857ff4fce"
+      },
+      "operations": [
+        "acdc.verify",
+        "acdc.issue"
+      ],
+      "features": [
+        "acdc.keripy-1x",
+        "acdc.ptel-1x",
+        "cesr.genus-1.00",
+        "cesr.serialization.json",
+        "crypto.ed25519",
+        "kel.basic",
+        "keri.version-1.x"
+      ],
+      "composes": []
+    },
+    "declared_features": [
+      "acdc.keripy-1x",
+      "acdc.ptel-1x",
+      "cesr.genus-1.00",
+      "cesr.serialization.json",
+      "crypto.ed25519",
+      "kel.basic",
+      "keri.version-1.x"
+    ],
+    "composes": [],
+    "filters": {
+      "profile": "sedi-1x-interop",
+      "cases_dir": "cases"
+    },
+    "session_stderr": "kcs-adapter-signify-keria: started weboftrust/keria@sha256:4f728aed7e608cb5fae778682d8286a02353f310c628e145a36c31cefb1c9faf as container b0050caf5159a2ec983aec7c0340498037dfb728c2fa6010188d1a1649ee0f36\n",
+    "verdict": "no-evidence",
+    "aborted": null,
+    "probes": {
+      "statelessness": "not-yet-available"
+    },
+    "summary": {
+      "counts": {
+        "draft": {
+          "INTEROP": {
+            "pass": 8,
+            "fail": 1
+          }
+        }
+      },
+      "should": {},
+      "should_failed": 0,
+      "interop": {},
+      "interop_verdict": null,
+      "should_warning": null,
+      "not_supported_active": [],
+      "self_agreement_passes": 0
+    },
+    "cases": [
+      {
+        "id": "ACDC-0201",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "pass",
+            "expected": "valid",
+            "actual": "valid",
+            "detail": null,
+            "self_agreement": false
+          }
+        ],
+        "outcome": "pass"
+      },
+      {
+        "id": "ACDC-0202",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "pass",
+            "expected": "invalid",
+            "actual": "invalid",
+            "detail": null,
+            "self_agreement": false
+          }
+        ],
+        "outcome": "pass"
+      },
+      {
+        "id": "ACDC-0203",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "pass",
+            "expected": "invalid",
+            "actual": "invalid",
+            "detail": null,
+            "self_agreement": false
+          }
+        ],
+        "outcome": "pass"
+      },
+      {
+        "id": "ACDC-0204",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "pass",
+            "expected": "valid",
+            "actual": "valid",
+            "detail": null,
+            "self_agreement": false
+          }
+        ],
+        "outcome": "pass"
+      },
+      {
+        "id": "ACDC-0205",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "pass",
+            "expected": "invalid",
+            "actual": "invalid",
+            "detail": null,
+            "self_agreement": false
+          }
+        ],
+        "outcome": "pass"
+      },
+      {
+        "id": "ACDC-0206",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "pass",
+            "expected": "valid",
+            "actual": "valid",
+            "detail": null,
+            "self_agreement": false
+          }
+        ],
+        "outcome": "pass"
+      },
+      {
+        "id": "ACDC-0207",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "pass",
+            "expected": "valid",
+            "actual": "valid",
+            "detail": null,
+            "self_agreement": false
+          }
+        ],
+        "outcome": "pass"
+      },
+      {
+        "id": "ACDC-0282",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.issue",
+        "failure": null,
+        "stderr": "",
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "issued",
+            "level": "INTEROP",
+            "outcome": "fail",
+            "expected": null,
+            "actual": {
+              "refused": {
+                "reason": "KERIA refuses the credential signify-ts built: Credential schema validation failed for EOxXITVJRQhLTd8O5mnYStjHe-7cow3LD52RdeXjjKzt: Credential validation exception: Additional properties are not allowed ('dt' was unexpected)"
+              }
+            },
+            "detail": "The issuer refused to issue what it must issue.",
+            "self_agreement": false
+          }
+        ],
+        "outcome": "fail"
+      },
+      {
+        "id": "ACDC-0283",
+        "status": "draft",
+        "profile": "sedi-1x-interop",
+        "operation": "acdc.issue",
+        "failure": null,
+        "stderr": "",
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "issued",
+            "level": "INTEROP",
+            "outcome": "pass",
+            "expected": null,
+            "actual": {
+              "credentials": [
+                "core"
+              ]
+            },
+            "detail": null,
+            "self_agreement": false
+          }
+        ],
+        "outcome": "pass"
+      }
+    ]
+  }
+}

@@ -86,6 +86,13 @@ Not declared: any ACDC 2.00 feature, because KERIA 0.4.1 issues and holds 1.x cr
 ## Results
 
 <!-- BEGIN generated results: scripts/reproduce-results writes this table from results/; do not edit it -->
+
+| Implementation | Profile | Verdict | Active MUST pass / fail | Active SHOULD pass / fail | Active INTEROP pass / fail | Active cases not supported | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| signify-ts-keria 0.4.1 with KERIA 0.4.1 (keripy 1.2.14) | `acdc-v1.0` | no-evidence | 0 / 0 | 0 / 0 | 0 / 0 | 0 | [2026-11-23, suite 4de86018](../../results/signify-ts-keria/0.4.1-with-keria-0.4.1-keripy-1.2.14/acdc-v1.0.json) |
+| signify-ts-keria 0.4.1 with KERIA 0.4.1 (keripy 1.2.14) | `sedi-1` | not-interoperable | 0 / 0 | 0 / 0 | 0 / 0 | 156 | [2026-11-23, suite 4de86018](../../results/signify-ts-keria/0.4.1-with-keria-0.4.1-keripy-1.2.14/sedi-1.json) |
+| signify-ts-keria 0.4.1 with KERIA 0.4.1 (keripy 1.2.14) | `sedi-1x-interop` | no-evidence | 0 / 0 | 0 / 0 | 0 / 0 | 0 | [2026-11-23, suite 4de86018](../../results/signify-ts-keria/0.4.1-with-keria-0.4.1-keripy-1.2.14/sedi-1x-interop.json) |
+
 <!-- END generated results -->
 
 The table is generated from this adapter's committed maintainer-run results, `results/<implementation>/<version>/<profile>.json`, for `acdc-v1.0`, `sedi-1` and `sedi-1x-interop`, the profiles whose cases use an operation it offers. CI builds and tests the adapter and probes it with `kcs check-adapter`, but runs no profile; the suite's maintainer refreshes and checks the results locally (`docs/design.md`, Continuous integration):
