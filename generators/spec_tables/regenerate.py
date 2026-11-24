@@ -48,7 +48,7 @@ ACDC_CASE_ID = re.compile(r"ACDC-([0-9]{4})")  # always applied with fullmatch
 SEDI_SOURCE = "scenarios/sedi/profile.json"
 VOCABULARY_FILE = "features.json"
 # Each released version of it: the suite version it was released with and the digest of what it
-# fixes (sedi_profile.FROZEN). A version is recorded here when Daniel ratifies it.
+# fixes (sedi_profile.FROZEN). A version is recorded here when it is released, through a pull request.
 SEDI_RELEASED = "scenarios/sedi/released.json"
 # sedi-1's own verifier cases: acdc.verify cases in the ACDC id sequence, graded by its model.
 SEDI_CASE_DIR = "cases/sedi"

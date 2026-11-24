@@ -22,7 +22,7 @@ Every requirement below gets a failing test before the code that satisfies it. N
 - The report prints the prerequisite verdicts and the sedi-1 verdict separately. A string test asserts that a sedi-1 verdict never prints as "conforms".
 - The report prints the profile version. Beside every `valid` SEDI verdict it also prints the registry head (`n`, `d`), because a verdict on a holder's bundle holds only as of that head.
 - A run that passes `sedi-1x-interop` but not `sedi-1` prints no sedi-1 claim, and one report never merges the two verdicts.
-- `CODEOWNERS` covers `profiles/sedi-*.json` and `docs/sedi/sedi.md`, so a version change gets Daniel's ratification through review rather than memory.
+- `CODEOWNERS` covers `profiles/sedi-*.json` and `docs/sedi/sedi.md`, so a version change is reviewed in its pull request rather than left to memory.
 
 ## 2. Profile choices and versioning
 

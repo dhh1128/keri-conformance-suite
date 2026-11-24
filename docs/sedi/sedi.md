@@ -1,6 +1,6 @@
 # sedi-1, SEDI's deployment profile
 
-sedi-1 is the State of Utah SEDI program's deployment profile for KERI, CESR and ACDC. It is a layered, non-normative profile: it adds nothing to the normative profiles it sits on (`cesr-v1.0`, `keri-v1.0.1`, `acdc-v1.0`), and settles each place where the specifications are silent or disagree and SEDI needs one reading in order to interoperate. Each such reading is a numbered choice, listed below with the reason for it and the specification text that would overturn it. The profile is a draft at version 1; its machine-readable source is [`scenarios/sedi/profile.json`](https://github.com/bakobo/keri-conformance-suite/blob/utah/next/scenarios/sedi/profile.json), from which `profiles/sedi-1.json` is built, and the plan it was built to is [the test plan](sedi-test-plan.md).
+sedi-1 is a deployment profile for KERI, CESR and ACDC, written for the State of Utah's SEDI program. It is a layered, non-normative profile: it adds nothing to the normative profiles it sits on (`cesr-v1.0`, `keri-v1.0.1`, `acdc-v1.0`), and settles each place where the specifications are silent or disagree and SEDI needs one reading in order to interoperate. Each such reading is a numbered choice, listed below with the reason for it and the specification text that would overturn it. The profile is maintained in the KERI Foundation's keri-conformance-suite and changes through pull requests to it. It is a draft at version 1; its machine-readable source is [`scenarios/sedi/profile.json`](https://github.com/bakobo/keri-conformance-suite/blob/utah/next/scenarios/sedi/profile.json), from which `profiles/sedi-1.json` is built, and the plan it was built to is [the test plan](sedi-test-plan.md).
 
 A choice is a profile decision, not a finding about the specification. The choices that read the specification where it is silent or contradicts itself are being drafted as questions for its working group, and a different answer from the working group produces a new profile version, never an edit to this one.
 
@@ -185,7 +185,7 @@ This choice is decided in this.i `8g9vtxvc`; tracked as keri-sow tick `3nch`.
 
 An edge block must carry its own SAID in d, first in the block; an edge without d, or whose d is not the SAID of its block, is not valid.
 
-Why: ACDC line 1154 makes an edge block's d optional and, when present, the SAID of its block; Daniel's answer to the profile interview, Q2, makes it required.
+Why: ACDC line 1154 makes an edge block's d optional and, when present, the SAID of its block; sedi-1 makes it required.
 
 Overturned by: Specification text that makes an edge's d optional.
 
