@@ -10,7 +10,7 @@ Every requirement below gets a failing test before the code that satisfies it. N
 - **Grading.** sedi-1 grades `valid` at INTEROP on every positive. Otherwise an adapter that answers `incomplete` or `invalid` to everything passes, because acdc-v1.0 grades `valid` only as an inferred SHOULD.
 - **Oracles.** A case whose output is deterministic declares `oracle: bytes`, and a generator check enforces it. A case may grade by verdict only when the bytes cannot be fixed, and then the verdict comes from the suite's own model (3lq4zrr3). An issuer's output is never fixed, so issuer cases are graded by verifying it (2u2ps8mt).
 - **Determinism.** Every seed, salt, stamp and KDF parameter of a verifier or holder case is fixed in the scenario; an issuer case fixes only what it asks for (2u2ps8mt). `regenerate --check` covers the cases, the profile manifest and `generators/DISAGREEMENTS.md`.
-- **Embargo.** The suite's embargo rule (5cz9hck0) applies before anything reaches this public tree. Every sedi-1 and sedi-1x-interop case carries a triage line stating its security consequence. A case that has one is run first against every adapter in the private mirror. It moves to the public tree only when no released implementation fails it. heti counts as a released implementation, even though Bakobo builds it. The same gate covers `DISAGREEMENTS.md` entries, defect reproductions and spec-question drafts.
+- **Embargo.** The suite's embargo rule (5cz9hck0) applies before anything reaches this public tree. Every sedi-1 and sedi-1x-interop case carries a triage line stating its security consequence. A case that has one is run first against every adapter in the private mirror. It moves to the public tree only when no released implementation fails it. The same gate covers `DISAGREEMENTS.md` entries, defect reproductions and spec-question drafts.
 
 ## 1. The profile manifest and the claim
 
@@ -97,7 +97,7 @@ An issuer issues with its own keys, salts, nonces and clock, so an issuer case a
   - an adapter declaring `upd` but not `bup`, which fails the `bup` cases and is not skipped on them.
 - **Revocation** is a profile choice: revoked is `invalid`, with its pair. A revoked middle node of a two-hop chain makes the head not valid under chain-strict propagation.
 - **Seals.** Each refusal has its positive pair:
-  - a bare digest is refused. heti accepts one, so its baseline is expected to record the divergence;
+  - a bare digest is refused;
   - the `{s,d}` couple and the `{i,s,d}` event seal with `i` the registry's SAID are both accepted, which widens ACDC line 1922 (2082s6k4);
   - an `{i,s,d}` seal whose `i` is not the registry's SAID, the issuer's prefix included, is refused;
   - a seal with an extra field is refused;
@@ -178,12 +178,9 @@ For each issue vector, the evidence pack verifies adapter A's `acdc.issue` outpu
 - A cross-version revocation case covers one claim issued in both forms and revoked only in 2.00. `docs/sedi/sedi.md` states that migration requires revoking both forms, unless a 1x verifier can be expected to see the 2.00 registry.
 - A runner test asserts that a `sedi-1x-interop` failure leaves the sedi-1 verdict unchanged.
 
-## 12. The heti adapter (inline in `profile`, tick ~3c6x)
+## 12. Recording results
 
-- The adapter lives in `adapters/heti/`. It is pinned to a heti commit by full hash, with a dependency lockfile, uses heti's public API only (93t4d880), and builds in the no-secrets CI tier.
-- It implements `acdc.verify` (with the presentation context), `acdc.issue` and `acdc.present`. `kcs check-adapter` passes with the item-3 probes.
-- Its expected sedi-1 baseline is a reviewed artifact, not a snapshot. It lists the cases heti fails by design (it accepts a bare digest as a seal, and it refuses operators outside its SEDI pins with `EDGE_BEARING`; it issues only `bup`, which sedi-1 no longer counts against it, per 8dgunr0e), with a tick for each. CI fails on a change to the baseline, not on a failure the baseline already lists.
-- No baseline line or committed result is written until the embargo gate above has cleared its case, and `scripts/reproduce-results refresh` refuses to write a result that holds a case on the embargo list. (The per-adapter baseline tool this item first named was retired when committed maintainer-run results replaced baselines; `docs/design.md`, Continuous integration.)
+- No committed result is written until the embargo gate above has cleared its case, and `scripts/reproduce-results refresh` refuses to write a result that holds a case on the embargo list. (This item first planned an adapter for an implementation that is not public; it was dropped on 2026-11-24, because nobody outside its authors could build or reproduce it.)
 - A commit-range check asserts that adapter commits touch nothing under `cases/`.
 
 ## 13. Bounds

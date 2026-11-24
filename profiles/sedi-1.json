@@ -274,7 +274,7 @@
       "tick": "3nch"
     },
     {
-      "basis": "ACDC line 1922 shows the couple {s, d}; heti and keripy's SEDI tests anchor with the event seal {i, s, d}, so sedi-1 widens line 1922 to accept it (this.i 2082s6k4). heti also accepts a bare digest, which sedi-1 refuses, so heti is expected to record a divergence there.",
+      "basis": "ACDC line 1922 shows the couple {s, d}; heti and keripy's SEDI tests anchor with the event seal {i, s, d}, so sedi-1 widens line 1922 to accept it (this.i 2082s6k4).",
       "cases": {
         "negative": [
           "ACDC-0103",
