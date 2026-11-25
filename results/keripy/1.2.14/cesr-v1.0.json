@@ -3,8 +3,8 @@
   "provenance": {
     "kind": "maintainer-run",
     "maintainer": "Daniel Hardman",
-    "commit": "4de860184eb1d5806f6e37724241214ad03c1426",
-    "date": "2026-11-23"
+    "commit": "d736a64a0c1c6ba0a421c82e0b116b2e1dbf2e29",
+    "date": "2026-11-25"
   },
   "report": {
     "report_version": 1,
@@ -63,7 +63,7 @@
       "profile": "cesr-v1.0",
       "cases_dir": "cases"
     },
-    "session_stderr": "/home/daniel/code/bakobo/keri-conformance-suite/.worktrees/next-to-main/adapters/keripy/keripy-1.2.14/.venv/lib/python3.12/site-packages/keri/kering.py:47: SyntaxWarning: invalid escape sequence '\\.'\n  VEREX2 = b'(?P<proto2>[A-Z]{4})(?P<major2>[0-9A-Za-z_-])(?P<minor2>[0-9A-Za-z_-]{2})(?P<kind2>[A-Z]{4})(?P<size2>[0-9A-Za-z_-]{4})\\.'\n/home/daniel/code/bakobo/keri-conformance-suite/.worktrees/next-to-main/adapters/keripy/keripy-1.2.14/.venv/lib/python3.12/site-packages/keri/core/serdering.py:150: SyntaxWarning: invalid escape sequence '\\A'\n  Begine regex with b'^' or b'\\A' to match at start of string.\n",
+    "session_stderr": "",
     "verdict": "no-evidence",
     "aborted": null,
     "probes": {
