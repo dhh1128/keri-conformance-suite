@@ -18,7 +18,7 @@
     "edges": [],
     "root": "EFyFJd-sdQxx7CaYAzlr11UvweSgA7P2xRO3jPnSSTqH"
   },
-  "description": "SEDI core, issued to the holder in the 1.x forms under the 1.x profile of its schema (interop/two-wallets/schemas/sedi-core-1x.schema.json), with no a.dt, and in a vcp/iss registry anchored in the issuer's KEL. A keripy 1.x verifier finds it valid.",
+  "description": "SEDI core, issued to the holder in the 1.x forms under the 1.x profile of its schema (scenarios/sedi1x/schemas/sedi-core-1x.schema.json), with no a.dt, and in a vcp/iss registry anchored in the issuer's KEL. A keripy 1.x verifier finds it valid.",
   "id": "ACDC-0201",
   "input": {
     "acdcs": [],

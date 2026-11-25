@@ -188,7 +188,7 @@ PROFILES = {
     sedi1x_cases.PROFILE: {
         "about": (
             "A non-normative profile: SEDI's credentials in keripy 1.x's forms, and the "
-            "incompatibilities between 1.x wallets that SEDI met (interop/two-wallets/RESULT.md), "
+            "incompatibilities between 1.x wallets that SEDI met (docs/sedi/sedi.md), "
             "judged as keripy 1.x judges them. No specification defines the ACDC 1.x field set, "
             "its SAID or its vcp/iss/rev registry, so every assertion rests on the named "
             "implementation's behaviour (level INTEROP, with a basis) instead of a clause. It is "

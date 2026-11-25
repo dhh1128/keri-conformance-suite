@@ -65,8 +65,8 @@ ISSUE_PROBE = {"roles": ["issuer", "holder"],
                                 "schema": _PROBE_SCHEMA["$id"], "attributes": {"name": "Zoe"},
                                 "registry": "bup"}]}
 # The same issuance in keripy 1.x's forms, for an adapter that issues only into a 1.x registry. It
-# asks for a.dt, since every 1.x issuer adds one whether asked or not (interop/two-wallets/
-# INCOMPATIBILITIES.md entry 8), and the probe asks for an issuance it must make.
+# asks for a.dt, since every 1.x issuer adds one whether asked or not (incompatibility 8,
+# docs/sedi/sedi.md, The 1.x companion), and the probe asks for an issuance it must make.
 ISSUE_PROBE_1X = {**ISSUE_PROBE, "credentials": [
     {**ISSUE_PROBE["credentials"][0], "registry": issued.ONE_X,
      "attributes": {"dt": "2026-10-01T00:00:00.000000+00:00", "name": "Zoe"}}]}

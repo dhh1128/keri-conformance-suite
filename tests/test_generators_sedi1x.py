@@ -107,7 +107,7 @@ def test_a_spec_the_builder_cannot_follow_is_refused(credentials, presented, wor
 
 # -- the cases
 
-CORE = json.loads((ROOT / "interop/two-wallets/schemas/sedi-core-1x.schema.json").read_text())
+CORE = json.loads((ROOT / "scenarios/sedi1x/schemas/sedi-core-1x.schema.json").read_text())
 
 
 def test_the_2x_shape_runs_the_1x_profile_mapping_backwards():

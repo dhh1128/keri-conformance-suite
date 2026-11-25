@@ -9,7 +9,7 @@ so that it carries keripy's salts, and is checked against its schema as ``Creden
 checks it before ``kli vc create`` issues; then its ``iss`` (``vdr.eventing.issue``) is anchored
 the same way. Nothing is given that keripy does not choose for itself: keys, salts, nonces and
 the clock are keripy's, and so is ``a.dt``, which ``proving.credential`` adds whether or not it was
-asked for (interop/two-wallets/INCOMPATIBILITIES.md entry 8).
+asked for (incompatibility 8, docs/sedi/sedi.md, The 1.x companion).
 
 The result is each identifier's KEL as keripy clones it, and each credential's ACDC and registry
 events' bodies. A schema check keripy fails is answered as a refusal, with keripy's reason; a

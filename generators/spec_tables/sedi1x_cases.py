@@ -6,10 +6,10 @@ check_acdc.py confirms keripy 1.2.14 reaches it, so a disagreement is found, nev
 A scenario's fixtures are issuance specs (keripy1x_issue.Issuance). A schema in one is given
 inline, or as ``{"from": NAME}`` for an entry of the scenario's own ``schemas`` table, which holds
 each shared schema with ``copy_of``, the committed file it copies (a test holds the two equal), so
-a scenario never reads outside itself. A ``from`` may add ``"shape": "2.x"``: the KERI 2.0 shape that interop/two-wallets/INCOMPATIBILITIES.md entry 7 says
-SEDI publishes, derived from the 1.x profile by that entry's own mapping run backwards (top-level
-``ri`` back to ``rd``, ``t`` restored, and ``e`` and ``r`` required again). ``"allow_dt": true``
-names ``dt`` in the attribute section, which the SEDI profile closes without it, and
+a scenario never reads outside itself. A ``from`` may add ``"shape": "2.x"``: the KERI 2.0 shape
+that incompatibility 7 says SEDI publishes (docs/sedi/sedi.md, The 1.x companion), derived from
+the 1.x profile by that mapping run backwards (top-level ``ri`` back to ``rd``, ``t`` restored,
+and ``e`` and ``r`` required again). ``"allow_dt": true`` names ``dt`` in the attribute section, which the SEDI profile closes without it, and
 ``"edge_section_u": false`` stops requiring the edge section's own ``u``, which keripy 1.x reads
 as an edge.
 
@@ -18,7 +18,7 @@ A case with ``"operation": "acdc.issue"`` asks an issuer for its fixture's crede
 expects ``issued`` or ``refused``. Its expected value is the one exception to the rule above (Q-YWFX,
 2026-10-25; docs/sedi/sedi.md, The 1.x companion): it is what the credential's SEDI schema
 allows, not what keripy 1.2.14 does, because keripy 1.x's issuer adds ``a.dt`` to every credential
-(interop/two-wallets/INCOMPATIBILITIES.md entry 8), and a case that took keripy's behaviour as its
+(incompatibility 8, docs/sedi/sedi.md, The 1.x companion), and a case that took keripy's behaviour as its
 answer would grade that defect as correct. Each attribute is asked for as the fixture gives it,
 a nested block with its SAID, since no 1.x issuer makes nested blocks; the attribute section's own
 salt is left to the issuer, and ``a.dt`` is asked for only when the fixture gives one.
@@ -48,7 +48,7 @@ SCHEMA_BASIS = ("SEDI core's 1.x schema, not keripy 1.2.14's behaviour (the comp
 
 
 def two_x(schema: dict) -> dict:
-    """The KERI 2.0 shape of a 1.x profile schema (INCOMPATIBILITIES.md entry 7, backwards)."""
+    """The KERI 2.0 shape of a 1.x profile schema (incompatibility 7, backwards)."""
     out = copy.deepcopy(schema)
     props = out["properties"]
     rd = props.pop("ri")

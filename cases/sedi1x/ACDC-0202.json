@@ -18,7 +18,7 @@
     "edges": [],
     "root": "EM0QBzRY9eDn15tMrp6xGVUte_xoDj8RML5srZJ6adiP"
   },
-  "description": "As SX-01, but the schema is SEDI core in the KERI 2.0 shape SEDI publishes, which requires rd, e and r and defines t (G17 incompatibility 7). A 1.x body has ri and none of those, so a 1.x wallet cannot hold a SEDI credential without a 1.x profile of the schema. A keripy 1.x verifier refuses it. Its positive pair is SX-01 (ACDC-0201), which differs from it only in the defect.",
+  "description": "As SX-01, but the schema is SEDI core in the KERI 2.0 shape SEDI publishes, which requires rd, e and r and defines t (incompatibility 7, docs/sedi/sedi.md). A 1.x body has ri and none of those, so a 1.x wallet cannot hold a SEDI credential without a 1.x profile of the schema. A keripy 1.x verifier refuses it. Its positive pair is SX-01 (ACDC-0201), which differs from it only in the defect.",
   "id": "ACDC-0202",
   "input": {
     "acdcs": [],

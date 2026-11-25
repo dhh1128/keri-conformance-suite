@@ -18,7 +18,7 @@
     "edges": [],
     "root": "EAB4DaadJTOhdi3Wbr8p9IaszokoRdfgcg9XVWYXQRkp"
   },
-  "description": "As SX-03, but the schema names dt, so the credential satisfies it. With SX-01, which has no a.dt at all, it shows a 1.x verifier needs a.dt neither present nor absent: Veridian assumes every ACDC has one (G17 incompatibility 11). A keripy 1.x verifier finds it valid.",
+  "description": "As SX-03, but the schema names dt, so the credential satisfies it. With SX-01, which has no a.dt at all, it shows a 1.x verifier needs a.dt neither present nor absent: Veridian assumes every ACDC has one (incompatibility 11, docs/sedi/sedi.md). A keripy 1.x verifier finds it valid.",
   "id": "ACDC-0204",
   "input": {
     "acdcs": [],

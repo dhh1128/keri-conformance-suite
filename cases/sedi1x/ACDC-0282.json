@@ -7,7 +7,7 @@
       "level": "INTEROP"
     }
   ],
-  "description": "An issuer is asked for SEDI core under its 1.x schema, with its attributes and nothing else, in a 1.x registry of its own. SEDI core's attribute section is closed, so an issuance that adds a.dt does not satisfy the schema. keripy 1.x's issuer adds a.dt to every credential it makes, and signify-ts's issue helper inherits that (G17 incompatibility 8), so this case records the defect where it lives, on the issuer. SX-09 is the same issuance with a.dt asked for and allowed.",
+  "description": "An issuer is asked for SEDI core under its 1.x schema, with its attributes and nothing else, in a 1.x registry of its own. SEDI core's attribute section is closed, so an issuance that adds a.dt does not satisfy the schema. keripy 1.x's issuer adds a.dt to every credential it makes, and signify-ts's issue helper inherits that (incompatibility 8, docs/sedi/sedi.md), so this case records the defect where it lives, on the issuer. SX-09 is the same issuance with a.dt asked for and allowed.",
   "id": "ACDC-0282",
   "input": {
     "credentials": [
