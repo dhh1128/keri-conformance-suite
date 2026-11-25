@@ -176,7 +176,7 @@
   ],
   "choices": [
     {
-      "basis": "ACDC line 2135 says n MUST increment, which reads as plus one; line 2023 says only strictly monotonically increasing, which would allow gaps. keripy and heti both require plus one.",
+      "basis": "ACDC line 2135 says n MUST increment, which reads as plus one; line 2023 says only strictly monotonically increasing, which would allow gaps. keripy requires plus one.",
       "cases": {
         "negative": [
           "ACDC-0107",
@@ -197,7 +197,7 @@
       "tick": "57ud"
     },
     {
-      "basis": "No clause selects a registry's current event or says what two events at one n mean; heti pins this reading.",
+      "basis": "No clause selects a registry's current event or says what two events at one n mean, so sedi-1 fixes one reading rather than let verifiers differ.",
       "cases": {
         "negative": [
           "ACDC-0109"
@@ -215,7 +215,7 @@
       "tick": "5qcy"
     },
     {
-      "basis": "The text says only that the blind is derived from a shared salt and the event's sequence number (lines 2077, 2133 and 2135) and names no derivation; keripy and heti derive it this way. Line 2282 requires the shared salt to have about 128 bits of strength, and the blind's secrecy rests on that salt, not on the stretch: without the salt an observer cannot test both states, so the low stretch cost is not what protects it.",
+      "basis": "The text says only that the blind is derived from a shared salt and the event's sequence number (lines 2077, 2133 and 2135) and names no derivation; keripy's Blinder derives it this way. Line 2282 requires the shared salt to have about 128 bits of strength, and the blind's secrecy rests on that salt, not on the stretch: without the salt an observer cannot test both states, so the low stretch cost is not what protects it.",
       "cases": {
         "negative": [],
         "positive": []
@@ -274,7 +274,7 @@
       "tick": "3nch"
     },
     {
-      "basis": "ACDC line 1922 shows the couple {s, d}; heti and keripy's SEDI tests anchor with the event seal {i, s, d}, so sedi-1 widens line 1922 to accept it (this.i 2082s6k4).",
+      "basis": "ACDC line 1922 shows the couple {s, d}; keripy's SEDI tests anchor with the event seal {i, s, d}, so sedi-1 widens line 1922 to accept it (this.i 2082s6k4).",
       "cases": {
         "negative": [
           "ACDC-0103",

@@ -80,7 +80,7 @@ sedi-1 adds to its prerequisites only what SEDI's ACDC use needs. In KERI and CE
 
 A registry event's sequence number n is its predecessor's plus one, and the inception's is 0.
 
-Why: ACDC line 2135 says n MUST increment, which reads as plus one; line 2023 says only strictly monotonically increasing, which would allow gaps. keripy and heti both require plus one.
+Why: ACDC line 2135 says n MUST increment, which reads as plus one; line 2023 says only strictly monotonically increasing, which would allow gaps. keripy requires plus one.
 
 Overturned by: Specification text that allows a registry's sequence numbers to skip.
 
@@ -90,7 +90,7 @@ This choice is decided in this.i `8g9vtxvc`; tracked as keri-sow tick `57ud`.
 
 A registry's current state is its highest-n event that chain-verifies from the inception and is sealed in the issuer's KEL; two sealed events claiming one n are refused.
 
-Why: No clause selects a registry's current event or says what two events at one n mean; heti pins this reading.
+Why: No clause selects a registry's current event or says what two events at one n mean, so sedi-1 fixes one reading rather than let verifiers differ.
 
 Overturned by: A specification rule for selecting the current registry event or for duplicitous registry events.
 
@@ -132,7 +132,7 @@ A schema that merely does not list `rd` leaves its top level open and admits one
 
 A blinded state's u is keripy's Blinder derivation: Argon2id with the event's sequence number in lowercase hex without leading zeros as the password and the 128-bit shared salt as the salt, at opslimit 2 and memlimit 64 MiB, giving 32 bytes encoded with the 256-bit salt code. A salt shorter than 128 bits is refused.
 
-Why: The text says only that the blind is derived from a shared salt and the event's sequence number (lines 2077, 2133 and 2135) and names no derivation; keripy and heti derive it this way. Line 2282 requires the shared salt to have about 128 bits of strength, and the blind's secrecy rests on that salt, not on the stretch: without the salt an observer cannot test both states, so the low stretch cost is not what protects it.
+Why: The text says only that the blind is derived from a shared salt and the event's sequence number (lines 2077, 2133 and 2135) and names no derivation; keripy's Blinder derives it this way. Line 2282 requires the shared salt to have about 128 bits of strength, and the blind's secrecy rests on that salt, not on the stretch: without the salt an observer cannot test both states, so the low stretch cost is not what protects it.
 
 Overturned by: Specification text naming another derivation, path encoding or cost, or allowing a salt below 128 bits.
 
@@ -168,13 +168,13 @@ No case exercises it yet (this.i `2c8nsmr7`): its cases wait for a tagged specif
 
 A seal anchoring a registry event is the couple {s, d}, or the event seal {i, s, d} whose i is the registry's SAID; an i naming anything else, an extra field and a bare digest are refused.
 
-Why: ACDC line 1922 shows the couple {s, d}; heti and keripy's SEDI tests anchor with the event seal {i, s, d}, so sedi-1 widens line 1922 to accept it (this.i 2082s6k4).
+Why: ACDC line 1922 shows the couple {s, d}; keripy's SEDI tests anchor with the event seal {i, s, d}, so sedi-1 widens line 1922 to accept it (this.i 2082s6k4).
 
 Overturned by: Specification text that admits a bare digest as an issuance seal, or that refuses the event seal {i, s, d} in that position.
 
 This choice is decided in this.i `2082s6k4`; tracked as keri-sow tick `3nch`.
 
-This widens the ACDC specification. Line 1922 of the pinned v1.0 text says the transaction event seal's JSON representation MUST be the couple `{s, d}`; sedi-1 also accepts the event seal `{i, s, d}` when its `i` is the registry's SAID, because heti writes that shape and it names its registry where the couple cannot (this.i 2082s6k4). An implementation that refuses the event seal is stricter than sedi-1 and conforms to the text; one that accepts it conforms to sedi-1.
+This widens the ACDC specification. Line 1922 of the pinned v1.0 text says the transaction event seal's JSON representation MUST be the couple `{s, d}`; sedi-1 also accepts the event seal `{i, s, d}` when its `i` is the registry's SAID, because keripy's SEDI tests write that shape and it names its registry where the couple cannot (this.i 2082s6k4). An implementation that refuses the event seal is stricter than sedi-1 and conforms to the text; one that accepts it conforms to sedi-1.
 
 #### `seal-couple-code`
 
