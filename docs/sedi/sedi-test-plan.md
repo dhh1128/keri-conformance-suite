@@ -10,7 +10,7 @@ Every requirement below gets a failing test before the code that satisfies it. N
 - **Grading.** sedi-1 grades `valid` at INTEROP on every positive. Otherwise an adapter that answers `incomplete` or `invalid` to everything passes, because acdc-v1.0 grades `valid` only as an inferred SHOULD.
 - **Oracles.** A case whose output is deterministic declares `oracle: bytes`, and a generator check enforces it. A case may grade by verdict only when the bytes cannot be fixed, and then the verdict comes from the suite's own model (3lq4zrr3). An issuer's output is never fixed, so issuer cases are graded by verifying it (2u2ps8mt).
 - **Determinism.** Every seed, salt, stamp and KDF parameter of a verifier or holder case is fixed in the scenario; an issuer case fixes only what it asks for (2u2ps8mt). `regenerate --check` covers the cases, the profile manifest and `generators/DISAGREEMENTS.md`.
-- **Embargo.** The suite's embargo rule (5cz9hck0) applies before anything reaches this public tree. Every sedi-1 and sedi-1x-interop case carries a triage line stating its security consequence. A case that has one is run first against every adapter in the private mirror. It moves to the public tree only when no released implementation fails it. The same gate covers `DISAGREEMENTS.md` entries, defect reproductions and spec-question drafts.
+- **Embargo.** The suite's embargo rule (5cz9hck0) applies before anything reaches this public tree. Every sedi-1 and sedi-1x-interop case carries a triage line stating its security consequence. A case that has one is run first, against every adapter, in the private repository that mirrors this one and holds embargoed cases (`docs/design.md`, Security). It moves to the public tree only when no released implementation fails it. The same gate covers `DISAGREEMENTS.md` entries, defect reproductions and spec-question drafts.
 
 ## 1. The profile manifest and the claim
 
@@ -26,7 +26,7 @@ Every requirement below gets a failing test before the code that satisfies it. N
 
 ## 2. Profile choices and versioning
 
-- Every choice has an id, a reading, a basis, an overturning condition and the keri-sow tick that tracks the ambiguity.
+- Every choice has an id, a reading, a basis and an overturning condition.
 - A generator test refuses any SEDI case whose assertion rests on neither a choice nor a clause.
 - A choice-to-case matrix is generated from the scenario file. Every choice must name at least one positive case id and one negative case id. While the profile's version is draft, the generator lists every empty side; it refuses to make a version active with one (this.i 47yreej2), so the profile can land in steps without hiding the gap. The minimum per choice:
   - 57ud: n+1 accepted; a gap, a repeated n, and n+2 after a `bup`.

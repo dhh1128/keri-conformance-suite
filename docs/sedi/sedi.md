@@ -70,7 +70,7 @@ Two cases ask a 1.x issuer for SEDI core instead of presenting what the suite bu
 
 ## What sedi-1 does not add
 
-sedi-1 adds to its prerequisites only what SEDI's ACDC use needs. In KERI and CESR it adds two kinds of case: an issuer key rotation between issuance and verification, and the parse of the attachment group codes SEDI uses (seal-couple-code, blind-state-code). Everything else in KERI and CESR is graded by `keri-v1.0.1` and `cesr-v1.0`. In IPEX it adds the grant that carries a presentation and the presenter check on it; the apply, offer and agree messages are out of scope for version 1, and a grant cannot carry a revocation chain (keri-sow tick `2dxo`).
+sedi-1 adds to its prerequisites only what SEDI's ACDC use needs. In KERI and CESR it adds two kinds of case: an issuer key rotation between issuance and verification, and the parse of the attachment group codes SEDI uses (seal-couple-code, blind-state-code). Everything else in KERI and CESR is graded by `keri-v1.0.1` and `cesr-v1.0`. In IPEX it adds the grant that carries a presentation and the presenter check on it; the apply, offer and agree messages are out of scope for version 1, and a grant cannot carry a revocation chain.
 
 ## The choices
 
@@ -84,7 +84,7 @@ Why: ACDC line 2135 says n MUST increment, which reads as plus one; line 2023 sa
 
 Overturned by: Specification text that allows a registry's sequence numbers to skip.
 
-This choice is decided in this.i `8g9vtxvc`; tracked as keri-sow tick `57ud`.
+This choice is decided in this.i `8g9vtxvc`.
 
 #### `registry-head`
 
@@ -94,7 +94,7 @@ Why: No clause selects a registry's current event or says what two events at one
 
 Overturned by: A specification rule for selecting the current registry event or for duplicitous registry events.
 
-This choice is decided in this.i `8g9vtxvc`; tracked as keri-sow tick `5qcy`.
+This choice is decided in this.i `8g9vtxvc`.
 
 #### `registry-evidence`
 
@@ -136,7 +136,7 @@ Why: The text says only that the blind is derived from a shared salt and the eve
 
 Overturned by: Specification text naming another derivation, path encoding or cost, or allowing a salt below 128 bits.
 
-This choice is decided in this.i `8g9vtxvc`; tracked as keri-sow tick `3b5o`; security-relevant: getting it wrong admits what should be refused.
+This choice is decided in this.i `8g9vtxvc`; security-relevant: getting it wrong admits what should be refused.
 
 No case exercises it yet (this.i `2c8nsmr7`). Its cases wait for the answer to the spec question 3b5o tracks, and checking a blind needs Argon2id at 64 MiB, so the derivation will be checked by the generator and an optional evidence tool, never by the runner. Until then sedi-1 stays draft.
 
@@ -148,7 +148,7 @@ Why: ACDC lines 2062, 2145 and 2367 give a 9-character code, which breaks quadle
 
 Overturned by: An ACDC correction that keeps a 9-character code.
 
-This choice is decided in this.i `8g9vtxvc`; tracked as keri-sow tick `3nch`.
+This choice is decided in this.i `8g9vtxvc`.
 
 #### `bulk-defaults`
 
@@ -158,7 +158,7 @@ Why: Section 15.4 at the tag contradicts itself on the v_k path and leaves H and
 
 Overturned by: A tagged specification whose bulk issuance text differs.
 
-This choice is decided in this.i `43rj9wfc`; tracked as keri-sow tick `4xwz`.
+This choice is decided in this.i `43rj9wfc`.
 
 No case exercises it yet (this.i `2c8nsmr7`): its cases wait for a tagged specification that carries the bulk issuance text.
 
@@ -172,7 +172,7 @@ Why: ACDC line 1922 shows the couple {s, d}; keripy's SEDI tests anchor with the
 
 Overturned by: Specification text that admits a bare digest as an issuance seal, or that refuses the event seal {i, s, d} in that position.
 
-This choice is decided in this.i `2082s6k4`; tracked as keri-sow tick `3nch`.
+This choice is decided in this.i `2082s6k4`.
 
 This widens the ACDC specification. Line 1922 of the pinned v1.0 text says the transaction event seal's JSON representation MUST be the couple `{s, d}`; sedi-1 also accepts the event seal `{i, s, d}` when its `i` is the registry's SAID, because keripy's SEDI tests write that shape and it names its registry where the couple cannot (this.i 2082s6k4). An implementation that refuses the event seal is stricter than sedi-1 and conforms to the text; one that accepts it conforms to sedi-1.
 
@@ -184,7 +184,7 @@ Why: CESR lines 933 to 936 and keripy's 2.00 count-code table give -S##; ACDC li
 
 Overturned by: An ACDC correction that keeps -T##, with the CESR table changed to match.
 
-This choice is decided in this.i `8g9vtxvc`; tracked as keri-sow tick `3nch`.
+This choice is decided in this.i `8g9vtxvc`.
 
 ### Edges and operators
 
@@ -196,7 +196,7 @@ Why: ACDC line 1154 makes an edge block's d optional and, when present, the SAID
 
 Overturned by: Specification text that makes an edge's d optional.
 
-This choice is decided in this.i `8g9vtxvc`; tracked as keri-sow tick `3nch`.
+This choice is decided in this.i `8g9vtxvc`.
 
 #### `unknown-operator`
 
@@ -206,7 +206,7 @@ Why: Every unary operator narrows what satisfies an edge, so skipping an unknown
 
 Overturned by: Specification text saying a validator skips operators it does not know.
 
-This choice is decided in this.i `8g9vtxvc`; tracked as keri-sow tick `3qah`.
+This choice is decided in this.i `8g9vtxvc`.
 
 #### `default-operator`
 
@@ -216,7 +216,7 @@ Why: ACDC v1.1 (branch v1.1, spec-body.md line 1209) states this rule with E1E a
 
 Overturned by: A specification that replaces the rule, such as with per-group defaults (keripy #1556).
 
-This choice is decided in this.i `8g9vtxvc`; tracked as keri-sow tick `7kev`.
+This choice is decided in this.i `8g9vtxvc`.
 
 #### `operator-list`
 
@@ -226,7 +226,7 @@ Why: Lines 1186, 1199 and 1201 treat o as an effective list; keripy's verifier r
 
 Overturned by: Specification text restricting o to one form.
 
-This choice is decided in this.i `8g9vtxvc`; tracked as keri-sow tick `6ljr`.
+This choice is decided in this.i `8g9vtxvc`.
 
 #### `operator-shape`
 
@@ -236,7 +236,7 @@ Why: ACDC lines 1197 and 1186 settle the empty o and the conflicting list; the t
 
 Overturned by: Specification text that gives an empty edge-group or a nested operator list a meaning.
 
-This choice is decided in this.i `599d5f5f`; tracked as keri-sow tick `6ljr`.
+This choice is decided in this.i `599d5f5f`.
 
 A list of contradictory unary operators relaxes to its latest member: `[I2I, NI2I]` reads as `NI2I`, so an issuer who lists both gets the weaker rule. sedi-1 takes that reading from the specification's own wording rather than refusing the list (this.i 599d5f5f), and a verifier must not apply the stricter operator instead.
 
@@ -262,7 +262,7 @@ Why: Lines 312 and 344 make presentation by the issuee a capability, and no clau
 
 Overturned by: Specification text making presenter binding an obligation in another form.
 
-This choice is decided in this.i `09snlyre`; tracked as keri-sow tick `5u4y`; security-relevant: getting it wrong admits what should be refused.
+This choice is decided in this.i `09snlyre`; security-relevant: getting it wrong admits what should be refused.
 
 The presenter is the sender of the presentation's last exchange message, which a case delivers as a grant naming the presented ACDC (this.i 7krs5hfz). The issuer is not the issuee, so an issuer presenting its own credential to a third party is refused.
 
@@ -274,7 +274,7 @@ Why: keripy reads the issuee there (iseaid), though no builder writes it and the
 
 Overturned by: Specification text pinning, or rejecting, A[1].i as the aggregate issuee's home.
 
-This choice is decided in this.i `09snlyre`; tracked as keri-sow tick `5oo6`.
+This choice is decided in this.i `09snlyre`.
 
 #### `bearer-untargeted`
 
