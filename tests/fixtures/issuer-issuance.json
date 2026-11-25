@@ -1,5 +1,5 @@
 {
- "about": "An issuance by heti at commit f347b4f5ebffc026ec637696e44fe7eb3c6522a9 (bakobo/heti), through its public OwnFacet.issue: an issuer and a holder minted with no witnesses, one credential issued to the holder under its own blindable registry. The runner's tests check that the runner accepts what a real issuer issued (this.i 2u2ps8mt).",
+ "about": "Real issuer output, captured from an ACDC 2.00 issuer's public issuance API rather than built by the suite: an issuer and a holder minted with no witnesses, one credential issued to the holder under its own blindable registry. The runner's tests check that the runner accepts what a real issuer issued, which is the point of this.i 2u2ps8mt.",
  "request": {
   "roles": [
    "issuer",

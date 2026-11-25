@@ -2,7 +2,7 @@
 the runner's own primitives, so a test can make one thing wrong and see the runner say so.
 
 It is test scaffolding, not a second model: everything it computes, the runner recomputes from
-the bytes and must agree with, and the heti fixture (tests/fixtures/heti-issuance.json) is the
+the bytes and must agree with, and the issuer fixture (tests/fixtures/issuer-issuance.json) is the
 independent check that the runner accepts what a real issuer issues."""
 
 import hashlib

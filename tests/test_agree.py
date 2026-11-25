@@ -14,14 +14,14 @@ from keri_conformance import agree, cli, errors, issued
 from keri_conformance.session import Failure, Reply
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-HETI = json.loads((ROOT / "tests/fixtures/heti-issuance.json").read_text())
+ISSUANCE = json.loads((ROOT / "tests/fixtures/issuer-issuance.json").read_text())
 GOOD = str(ROOT / "tests/fakes/good.py")
 
 
 def issue_case(assertion="issued", **over):
     case = {"id": "ACDC-9001", "operation": "acdc.issue", "status": "draft",
             "profile": "sedi-1", "targets": {"features": ["acdc.registry.bup"]},
-            "input": copy.deepcopy(HETI["request"]),
+            "input": copy.deepcopy(ISSUANCE["request"]),
             "assertions": [{"id": "a1", "check": assertion, "level": "INTEROP"}]}
     return {**case, **over}
 
@@ -64,13 +64,13 @@ class Fake:
         return ""
 
 
-ISSUED = Reply(HETI["result"])
+ISSUED = Reply(ISSUANCE["result"])
 VALID = Reply({"verdict": "valid", "registry": None, "edges": []})
 INVALID = Reply({"verdict": "invalid", "registry": None, "edges": []})
 
 
 def test_the_disclosure_is_wrapped_with_or_without_its_group_code():
-    state = HETI["result"]["credentials"]["c"]["disclosure"]
+    state = ISSUANCE["result"]["credentials"]["c"]["disclosure"]
     bare = agree.disclosure_group(state)
     assert bare == "-CAk-aAj" + state
     assert agree.disclosure_group("-aAj" + state) == bare
@@ -79,14 +79,14 @@ def test_the_disclosure_is_wrapped_with_or_without_its_group_code():
 
 
 def test_an_issuance_becomes_one_bundle_per_credential_built_from_what_was_returned():
-    bundle = agree.issue_bundles(HETI["request"], HETI["result"])["c"]
-    out = HETI["result"]["credentials"]["c"]
+    bundle = agree.issue_bundles(ISSUANCE["request"], ISSUANCE["result"])["c"]
+    out = ISSUANCE["result"]["credentials"]["c"]
     assert bundle["presented"] == {"stream": out["acdc"]}
-    assert bundle["schemas"] == HETI["request"]["schemas"] and bundle["acdcs"] == []
+    assert bundle["schemas"] == ISSUANCE["request"]["schemas"] and bundle["acdcs"] == []
     assert [k["source"] for k in bundle["kels"]] == ["issuer", "issuer", "holder"]
     joined = b"".join(bytes.fromhex(k["stream"]).removeprefix(issued.GENUS)
                       for k in bundle["kels"][:2])
-    assert issued.GENUS + joined == bytes.fromhex(HETI["result"]["kels"]["issuer"])
+    assert issued.GENUS + joined == bytes.fromhex(ISSUANCE["result"]["kels"]["issuer"])
     head = bytes.fromhex(bundle["registry"][-1]["stream"])
     assert head.endswith(agree.disclosure_group(out["disclosure"]).encode())
     assert all(bytes.fromhex(e["stream"]).startswith(issued.GENUS) for e in bundle["registry"])
@@ -101,7 +101,7 @@ def test_a_converted_issuance_is_valid_under_the_reference_model():
         if os.environ.get("KCS_REQUIRE_SPEC") == "1":
             raise
         pytest.skip(f"a pinned specification text is unavailable: {e}")
-    bundle = agree.issue_bundles(HETI["request"], HETI["result"])["c"]
+    bundle = agree.issue_bundles(ISSUANCE["request"], ISSUANCE["result"])["c"]
     result = sm.evaluate(tables.load(text), bundle)
     assert result.verdict == sm.VALID and result.head.facts()["ts"] == "issued"
 
@@ -140,8 +140,8 @@ def test_a_clean_issuance_must_be_valid_to_every_verifier(monkeypatch):
 
 
 def test_an_issuance_that_fails_its_own_case_is_recorded_without_an_expectation():
-    issuer = Fake({"acdc.issue": Reply({**HETI["result"], "kels": {
-        "issuer": HETI["result"]["kels"]["holder"], "holder": HETI["result"]["kels"]["holder"]}}),
+    issuer = Fake({"acdc.issue": Reply({**ISSUANCE["result"], "kels": {
+        "issuer": ISSUANCE["result"]["kels"]["holder"], "holder": ISSUANCE["result"]["kels"]["holder"]}}),
         "acdc.verify": VALID})
     [cell] = agree.matrix({"a": issuer}, {"a": issuer}, [issue_case()])
     assert cell["producer_passed"] is False and cell["expected"] is None

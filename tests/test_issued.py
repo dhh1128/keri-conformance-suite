@@ -11,11 +11,11 @@ import pytest
 
 from keri_conformance import issued as iss
 
-HETI = json.loads((pathlib.Path(__file__).parent / "fixtures" / "heti-issuance.json").read_text())
+ISSUANCE = json.loads((pathlib.Path(__file__).parent / "fixtures" / "issuer-issuance.json").read_text())
 
 
 def test_a_real_issuers_issuance_verifies():
-    assert iss.grade(HETI["request"], HETI["result"]) == []
+    assert iss.grade(ISSUANCE["request"], ISSUANCE["result"]) == []
 
 
 def test_a_valid_issuance_verifies_targeted_or_not():
