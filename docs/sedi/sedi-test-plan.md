@@ -135,7 +135,7 @@ The exchange-message cases in `keri-v1.0.1` are a sedi-1 prerequisite. On top of
 - a grant of a revoked credential, which is not valid;
 - a grant whose sender is not `a.i` (5u4y, through the presentation context).
 
-The apply, offer and agree messages are out of scope for sedi-1 v1, and `docs/sedi/sedi.md` says so. The case that a grant cannot carry a revocation chain (2dxo) is recorded as a known gap, citing its tick.
+The apply, offer and agree messages are out of scope for sedi-1 v1, and `docs/sedi/sedi.md` says so. The case that a grant cannot carry a revocation chain is recorded as a known gap.
 
 ## 8. Verdict cases (the `verdict-cases` item)
 

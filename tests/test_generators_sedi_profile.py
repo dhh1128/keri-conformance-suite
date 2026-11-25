@@ -152,7 +152,7 @@ def _mutated(path, value):
     (("choices", 0, "colour"), "red", "unknown fields"),
     (("choices", 0, "reading"), "", "non-empty reading"),
     (("choices", 0, "overturn"), KeyError, "non-empty overturn"),
-    (("choices", 0, "tick"), "57UD", "not a tick id"),
+    (("choices", 0, "tick"), "57ud", "unknown fields"),
     (("choices", 0, "decided"), "x", "this.i decision"),
     (("choices", 0, "security"), False, "security only as true"),
     (("surplus",), 1, "exactly the fields"),

@@ -32,8 +32,8 @@ ABOUT = (
     "pins (the suite version and specification commits it was built against, and the main-branch "
     "commits that draft cases cite); requires (the operations and features an adapter must "
     "declare to claim it); maxima (input bounds an implementation must hold to); choices (each "
-    "with its reading, why, what would overturn it, the tick tracking the ambiguity, the this.i "
-    "decision that made it, and the cases that exercise it); cases (the case ids, in order)."
+    "with its reading, why, what would overturn it, the this.i decision that made it, and the "
+    "cases that exercise it); cases (the case ids, in order)."
 )
 
 
@@ -44,7 +44,7 @@ def _text(value) -> bool:
 def _choice_problem(choice, seen: set[str]) -> str | None:
     if not isinstance(choice, dict):
         return "a choice is not an object"
-    known = {"id", "reading", "basis", "overturn", "tick", "decided", "security"}
+    known = {"id", "reading", "basis", "overturn", "decided", "security"}
     cid = choice.get("id")
     if not isinstance(cid, str) or not CHOICE_ID.fullmatch(cid):
         return f"the choice id {cid!r} is not lowercase letters, digits and hyphens"
@@ -56,9 +56,6 @@ def _choice_problem(choice, seen: set[str]) -> str | None:
     for field in ("reading", "basis", "overturn"):
         if not _text(choice.get(field)):
             return f"the choice {cid} needs a non-empty {field}"
-    if "tick" in choice and not (isinstance(choice["tick"], str)
-                                 and re.fullmatch(r"[0-9a-z]{4}", choice["tick"])):
-        return f"the choice {cid} names the tick {choice['tick']!r}, which is not a tick id"
     if not (isinstance(choice.get("decided"), str) and NID.fullmatch(choice["decided"])):
         return f"the choice {cid} must name the this.i decision that made it"
     if "security" in choice and choice["security"] is not True:
