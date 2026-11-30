@@ -6399,15 +6399,15 @@
    "id": "ACDC-0139",
    "key": "SL-09",
    "title": "Unknown member in an operator list",
-   "description": "As SV-10, but the edge's o is [\"I2I\", \"XYZ\"], which sedi-1 cannot evaluate. A sedi-1 verifier should find it incomplete.",
+   "description": "As SV-10, but the edge's o is [\"I2I\", \"XYZ\"], which sedi-1 does not evaluate. A sedi-1 verifier should find it invalid: no evidence could make it evaluable, so it is a refusal, not a retry.",
    "base": "SL-09",
    "choices": [
     "unknown-operator",
     "operator-shape"
    ],
-   "triage": "Accepting it applies a weaker rule than the issuer wrote.",
+   "triage": "Answering incomplete tells the relying party to retry what no evidence can resolve; accepting it applies a weaker rule than the issuer wrote.",
    "expect": [
-    "N:e.le incomplete/operator-unknown"
+    "N:e.le invalid/operator-unknown"
    ],
    "pair": "SV-10"
   },
@@ -6415,15 +6415,15 @@
    "id": "ACDC-0140",
    "key": "SL-10",
    "title": "Operator list with a number",
-   "description": "As SV-10, but the edge's o is [1], which sedi-1 cannot evaluate. A sedi-1 verifier should find it incomplete.",
+   "description": "As SV-10, but the edge's o is [1], which sedi-1 does not evaluate. A sedi-1 verifier should find it invalid: no evidence could make it evaluable, so it is a refusal, not a retry.",
    "base": "SL-10",
    "choices": [
     "unknown-operator",
     "operator-shape"
    ],
-   "triage": "Accepting it applies a weaker rule than the issuer wrote.",
+   "triage": "Answering incomplete tells the relying party to retry what no evidence can resolve; accepting it applies a weaker rule than the issuer wrote.",
    "expect": [
-    "N:e.le incomplete/operator-shape"
+    "N:e.le invalid/operator-shape"
    ],
    "pair": "SV-10"
   },
@@ -6431,15 +6431,15 @@
    "id": "ACDC-0141",
    "key": "SL-11",
    "title": "Operator as an object",
-   "description": "As SV-10, but the edge's o is {\"op\": \"I2I\"}, which sedi-1 cannot evaluate. A sedi-1 verifier should find it incomplete.",
+   "description": "As SV-10, but the edge's o is {\"op\": \"I2I\"}, which sedi-1 does not evaluate. A sedi-1 verifier should find it invalid: no evidence could make it evaluable, so it is a refusal, not a retry.",
    "base": "SL-11",
    "choices": [
     "unknown-operator",
     "operator-shape"
    ],
-   "triage": "Accepting it applies a weaker rule than the issuer wrote.",
+   "triage": "Answering incomplete tells the relying party to retry what no evidence can resolve; accepting it applies a weaker rule than the issuer wrote.",
    "expect": [
-    "N:e.le incomplete/operator-shape"
+    "N:e.le invalid/operator-shape"
    ],
    "pair": "SV-10"
   },

@@ -9,7 +9,7 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 unknown-operator: An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, cannot be evaluated: the verdict is incomplete, never valid.",
+      "basis": "sedi-1 unknown-operator: An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, and an o that is not a string or a list of strings, is one sedi-1 does not evaluate, and no evidence changes that: the verdict is invalid.",
       "check": "verdict",
       "choices": [
         "unknown-operator"

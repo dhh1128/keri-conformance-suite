@@ -10,11 +10,12 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 valid-is-interop: Accepting a valid ACDC is graded at INTEROP, so an implementation that refuses everything fails the profile. sedi-1 operator-list: An edge's o is a string naming one operator or a list of them; both are evaluated as the list.",
+      "basis": "sedi-1 valid-is-interop: Accepting a valid ACDC is graded at INTEROP, so an implementation that refuses everything fails the profile. sedi-1 operator-list: An edge's o is a string naming one operator or a list of them; both are evaluated as the list. sedi-1 delegated-issuer: DI2I holds when the near node's issuer is the far node's issuee or a delegate of it at any depth: an AID whose delegated inception, and its delegator's in turn, lead back to the far issuee in the bundle's verified KELs. Without the near issuer's verified KEL its delegation chain is unknown, and the edge is incomplete.",
       "check": "verdict",
       "choices": [
         "valid-is-interop",
-        "operator-list"
+        "operator-list",
+        "delegated-issuer"
       ],
       "expected": "valid",
       "id": "a1",
@@ -127,6 +128,7 @@
       "cesr.serialization.json",
       "crypto.ed25519",
       "kel.basic",
+      "kel.delegation",
       "keri.version-2.x"
     ],
     "wire": [

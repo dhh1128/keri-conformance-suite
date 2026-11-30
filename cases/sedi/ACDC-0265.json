@@ -10,7 +10,7 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 failure-precedence: When a bundle holds both a failed check and something that cannot be evaluated, the verdict is invalid. sedi-1 unknown-operator: An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, cannot be evaluated: the verdict is incomplete, never valid. sedi-1 operator-list: An edge's o is a string naming one operator or a list of them; both are evaluated as the list.",
+      "basis": "sedi-1 failure-precedence: Edge-groups and a node's findings reduce by strong Kleene tables. AND is invalid if any member is, else incomplete if any member is, else valid; OR is valid if any member is, else incomplete if any member is, else invalid. So within an AND a failed check outranks something absent, and within an OR something absent outranks a failed check. NOT's table, which sedi-1 version 1 does not apply, swaps valid and invalid and keeps incomplete. sedi-1 unknown-operator: An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, and an o that is not a string or a list of strings, is one sedi-1 does not evaluate, and no evidence changes that: the verdict is invalid. sedi-1 operator-list: An edge's o is a string naming one operator or a list of them; both are evaluated as the list.",
       "check": "verdict",
       "choices": [
         "failure-precedence",
@@ -20,7 +20,7 @@
       "expected": "invalid",
       "id": "a1",
       "level": "INTEROP",
-      "note": "The sedi-1 model finds incomplete (operator-unknown); invalid (i2i-issuee), so the verdict is invalid."
+      "note": "The sedi-1 model finds invalid (operator-unknown); invalid (i2i-issuee), so the verdict is invalid."
     }
   ],
   "dag": {
@@ -38,7 +38,7 @@
     ],
     "root": "EMjupL1pzTP54ijawObu56gFtfnxhJK41WGe6j1j-3tA"
   },
-  "description": "As VC-60, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it invalid: neither alternative is valid, and a failure outranks something not evaluable. Its positive pair is VC-60 (ACDC-0264), which differs from it only in the defect.",
+  "description": "As VC-60, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it invalid: neither alternative is valid, and no evidence could make either one valid. Its positive pair is VC-60 (ACDC-0264), which differs from it only in the defect.",
   "id": "ACDC-0265",
   "input": {
     "acdcs": [
@@ -150,5 +150,5 @@
       "ACDCCAACAAJSON"
     ]
   },
-  "title": "Nested OR: first alternative unresolved, second invalid"
+  "title": "Nested OR: first alternative refused, second invalid"
 }

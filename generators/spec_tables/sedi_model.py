@@ -89,7 +89,7 @@ QUADRUPLES = ("-a", "--a")
 # What a sedi-1 credential may hold (choice bounds, this.i 7qx6tl5p); scenarios/sedi/profile.json
 # states the same maxima, and a test holds the two together.
 MAXIMA = {"registry_events": 64, "aggregate_blocks": 32, "edge_group_depth": 8,
-          "operator_list": 8, "attribute_bytes": 4096, "salt_chars": 44}
+          "operator_list": 8, "attribute_bytes": 4096, "salt_chars": 44, "bundle_acdcs": 15}
 
 # How acdc_model's step failures grade under sedi-1. A failure not listed here fails a check.
 INCOMPLETE_REASONS = {"schema-absent", "issuer-kel", "direct-anchor"}
@@ -186,6 +186,10 @@ def _parse(t: Tables, stream: bytes):
     """A stream as sedi-1 reads it: None when no ACDC 2.00 body frames it, else the body, its
     raw bytes and its blinded state blocks, which are None when sedi-1 cannot read the
     attachments."""
+    if stream[:1] == b"{":
+        # No leading genus-version code: sedi-1 reads the stream under the 2.00 tables, as
+        # no-1x already implies (this.i 02s54tpy).
+        stream = am.GENUS + stream
     framed = am._parse(t, stream, attachments=lambda _t, _text: [])
     if framed is None:
         return None
@@ -267,15 +271,27 @@ def _past_bounds(body: dict) -> str | None:
 
 
 def combine(grades: list[str], operator: str = "AND") -> str:
-    """The grade of a group: AND needs every member valid, OR one, and a failure outranks
-    something unevaluable either way (failure-precedence)."""
-    if operator == "OR" and VALID in grades:
-        return VALID
+    """The grade of a group by strong Kleene tables (this.i 4hk8qk32): AND is invalid if any
+    member is, else incomplete if any member is, else valid; OR is valid if any member is, else
+    incomplete if any member is, else invalid. Under AND a failure outranks an absence
+    (failure-precedence); under OR an absence outranks a failure, because the absent member
+    might be valid. So an invalid grade stays invalid however much evidence is added."""
+    if operator == "OR":
+        if VALID in grades:
+            return VALID
+        return INCOMPLETE if INCOMPLETE in grades else INVALID
     if INVALID in grades:
         return INVALID
     if INCOMPLETE in grades:
         return INCOMPLETE
     return VALID
+
+
+def negate(grade: str) -> str:
+    """NOT's table: valid and invalid swap and incomplete stays. sedi-1 states it but does not
+    evaluate NOT edges in version 1 (unknown-operator), since NOT over chain-strict would let a
+    forged far node satisfy an edge (this.i 4hk8qk32)."""
+    return {VALID: INVALID, INVALID: VALID}.get(grade, grade)
 
 
 def issuee(body: dict | None):
@@ -311,18 +327,14 @@ def forbids_rd(schema: dict) -> bool:
 
 def operators(o) -> tuple[list[str] | None, str | None]:
     """An edge's ``o`` as its list of operators, or None and the grade of a shape that cannot be
-    read: an object, or a member that is not a string, cannot be evaluated (unknown-operator); a
-    nested list is malformed (operator-shape)."""
+    read: an object, a nested list or a member that is not a string. No evidence could make one
+    evaluable, so each is a refusal (operator-shape, this.i 4hk8qk32)."""
     if o is None:
         return [], None
     if isinstance(o, str):
         return [o], None
-    if not isinstance(o, list):
-        return None, INCOMPLETE
-    if any(isinstance(m, list) for m in o):
+    if not isinstance(o, list) or any(not isinstance(m, str) for m in o):
         return None, INVALID
-    if any(not isinstance(m, str) for m in o):
-        return None, INCOMPLETE
     return list(o), None
 
 
@@ -420,7 +432,9 @@ class _SediModel(am._Model):
             return None, [(INCOMPLETE, "registry-absent")]
         body = inception[0]
         if body.get("t") != "rip":
-            return None, [(INCOMPLETE, "registry-kind")]
+            # A kind sedi-1 does not read (vcp is 1.x's, under no-1x) never becomes one it
+            # does, so it is a refusal (this.i 4hk8qk32).
+            return None, [(INVALID, "registry-kind")]
         if not self._event_said(body):
             return None, [(INVALID, "rip-said")]
         if inception[2] is None:
@@ -526,9 +540,9 @@ class _SediModel(am._Model):
         if not members:
             return INVALID, [Finding(INVALID, path, "group-empty")]
         if o not in MARY:
-            # Its members are still evaluated, so a failure among them is not hidden behind an
-            # operator nobody can evaluate (failure-precedence).
-            grades, findings = [INCOMPLETE], [Finding(INCOMPLETE, path, "group-operator")]
+            # A refusal, since no evidence makes the operator one sedi-1 evaluates; its members
+            # are still evaluated, so every failure among them is reported.
+            grades, findings = [INVALID], [Finding(INVALID, path, "group-operator")]
             o = "AND"
         else:
             grades, findings = [], []
@@ -553,15 +567,18 @@ class _SediModel(am._Model):
         """The grade of one edge: every check it can make is made, so something it cannot
         evaluate (an unknown operator, a missing schema) never hides one that fails
         (failure-precedence)."""
-        if not isinstance(block.get("d"), str):
-            return INVALID, [Finding(INVALID, path, "edge-said")]
+        if "d" in block and not isinstance(block["d"], str):
+            # d is optional (ACDC line 1154; edge-said, this.i 02s54tpy), but one that is there
+            # must be a SAID.
+            found = [Finding(INVALID, path, "edge-said")]
+            return combine([f.grade for f in found]), found
         found = []
         ops, bad = operators(block.get("o"))
         if bad:
             found.append(Finding(bad, path, "operator-shape"))
             ops = []
         elif any(op not in UNARY for op in ops):
-            found.append(Finding(INCOMPLETE, path, "operator-unknown"))
+            found.append(Finding(INVALID, path, "operator-unknown"))
         far = self.far.get(block.get("n"))
         if far is None:
             found.append(Finding(INCOMPLETE, path, "far-absent"))
@@ -587,8 +604,9 @@ class _SediModel(am._Model):
             elif mine is None or far_issuee is None or mine != far_issuee:
                 found.append(Finding(INVALID, path, "e1e-issuee"))
         grade, far_found = verdict_of(node)
-        found += far_found
-        return combine([f.grade for f in found] + [grade]), found
+        # The far node's grade already reduces its own findings, an OR among them included, so
+        # they are reported here but never combined again (this.i 4hk8qk32).
+        return combine([f.grade for f in found] + [grade]), found + far_found
 
     def _relation(self, relation, near: dict, far_issuee):
         if relation in (None, "NI2I"):
@@ -601,10 +619,27 @@ class _SediModel(am._Model):
         if issuer == far_issuee:
             return None
         if relation == "DI2I":
-            trunk = self.kels.trunks.get(issuer, [])
-            if trunk and trunk[0].get("t") == "dip" and trunk[0].get("di") == far_issuee:
+            if not self.kels.seen(issuer):
+                # Without the issuer's verified KEL its delegation chain is unknown, and adding
+                # the KEL could make the edge hold.
+                return INCOMPLETE, "di2i-chain"
+            if far_issuee in self.delegators(issuer):
                 return None
         return INVALID, f"{relation.lower()}-issuee"
+
+    def delegators(self, aid) -> list:
+        """Every AID up ``aid``'s delegation chain, nearest first, as the delegated inceptions in
+        the bundle's verified KELs show it (DI2I to any depth, this.i 9upf2c5h). A delegate's
+        KEL verifies only with its delegator's anchor, so a verified chain is complete; the walk
+        stops at a repeat, and the bundle's ACDC maximum does not bound it, the KELs do."""
+        chain, seen = [], {aid}
+        trunk = self.kels.trunks.get(aid, [])
+        while trunk and trunk[0].get("t") == "dip" and trunk[0].get("di") not in seen:
+            aid = trunk[0]["di"]
+            chain.append(aid)
+            seen.add(aid)
+            trunk = self.kels.trunks.get(aid, [])
+        return chain
 
 
 def _sn(text) -> int | None:
@@ -628,11 +663,11 @@ def evaluate(t: Tables, request: dict, trunks: am._Kels | None = None) -> Result
     model = _SediModel(t, request, trunks)
     presented, _ = model.node(bytes.fromhex(request["presented"]["stream"]))
     if presented.body is None:
-        return Result(INVALID, [Finding(INVALID, "presented", f.reason)
-                                for f in presented.failures])
+        found = [Finding(INVALID, "presented", f.reason) for f in presented.failures]
+        return Result(combine([f.grade for f in found]), found)
     past = _bundle_past_bounds(model, request, presented)
     if past:
-        return Result(INVALID, past)
+        return Result(combine([f.grade for f in past]), past)
     state: dict = {}
 
     def verdict_of(node: am.Node) -> tuple[str, list[Finding]]:
@@ -655,13 +690,18 @@ def evaluate(t: Tables, request: dict, trunks: am._Kels | None = None) -> Result
                     found.append(Finding(INVALID, said, "revoked"))
                 elif head.ts != ISSUED:
                     found.append(Finding(INCOMPLETE, said, "registry-state"))
+        grades = [f.grade for f in found]
         edges = body.get("e")
         if isinstance(edges, dict):
-            _, edge_found = model.group(body, edges, f"{said}.e", verdict_of)
+            # The edge section's grade is its own reduction; its findings are reported, never
+            # combined again, or an OR inside it would be read as an AND (this.i 4hk8qk32).
+            edge_grade, edge_found = model.group(body, edges, f"{said}.e", verdict_of)
             found += edge_found
+            grades.append(edge_grade)
         elif edges is not None:
             found.append(Finding(INCOMPLETE, said, "edge-compact"))
-        grade = combine([f.grade for f in found])
+            grades.append(INCOMPLETE)
+        grade = combine(grades)
         state[said] = (grade, found)
         return grade, found
 
@@ -700,6 +740,9 @@ def _bundle_past_bounds(model: _SediModel, request: dict, presented: am.Node) ->
             found.append(Finding(INVALID, rd, "bound-salt-chars"))
     found += [Finding(INVALID, rd, "bound-registry-events")
               for rd, n in counts.items() if n > MAXIMA["registry_events"]]
+    if 1 + len(request["acdcs"]) > MAXIMA["bundle_acdcs"]:
+        # The provenance walk is bounded by what the bundle carries (this.i 2gk7nmhm).
+        found.append(Finding(INVALID, presented.said, "bound-bundle-acdcs"))
     return list(dict.fromkeys(found))
 
 

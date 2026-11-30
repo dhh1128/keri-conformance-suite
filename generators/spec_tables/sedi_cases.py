@@ -33,6 +33,9 @@ GENERATOR_VERSION = "0.1.0"
 PROFILE = "sedi-1"
 BATCH_STATUS = "draft"
 EDGES, BUP, PRESENTATION = "acdc.edges", "acdc.registry.bup", "acdc.presentation"
+DELEGATION = "kel.delegation"
+# A delegated inception or rotation, as a KEL event's compact JSON body names its ilk.
+DELEGATED_ILKS = (b'"t":"dip"', b'"t":"drt"')
 CASE_FIELDS = {"id", "key", "title", "description", "base", "replace", "patch", "remove",
                "append", "expect", "choices", "triage", "pair", "status", "disclosure",
                "beyond_bound", "issue"}
@@ -231,12 +234,17 @@ def _features(ev: Evaluation) -> list[str]:
     acdc.registry.bup, and one with an edge section needs acdc.edges, even an empty group with
     no edge in it; sedi-1 requires both of a claimant, so neither hides a case from an adapter
     that can claim the profile. A case with a presentation context needs acdc.presentation,
-    which sedi-1 also requires."""
+    which sedi-1 also requires. A case carrying a delegated KEL needs kel.delegation."""
     features = {*ac.BASE_FEATURES, BUP}
     if ev.bundle.dag.get("edges") or any("e" in acdc for acdc in ev.bundle.expanded.values()):
         features.add(EDGES)
     if "presentation" in ev.bundle.request:
         features.add(PRESENTATION)
+    if any(ilk in bytes.fromhex(k["stream"]) for k in ev.bundle.request["kels"]
+           for ilk in DELEGATED_ILKS):
+        # A delegated KEL is read only by an adapter that reads delegation, which sedi-1 also
+        # requires (delegated-issuer, this.i 9upf2c5h).
+        features.add(DELEGATION)
     return sorted(features)
 
 
@@ -275,13 +283,12 @@ def build_sedi_case(scenario_path: str, case: dict, ev: Evaluation, pairs: dict,
         return _holder_case(scenario_path, case, ev, description, basis, wire)
     expected, beyond = verdict, case.get("beyond_bound")
     if beyond is not None:
-        # Past a maximum, refusing (invalid) and declining to evaluate (incomplete) both conform
-        # (choice bounds, this.i 7qx6tl5p), so the case asks only that it is not valid.
+        # Past a maximum the verdict is invalid (choice bounds, this.i 4hk8qk32); the marker only
+        # exempts the case from the case format's own size limits.
         if beyond not in sm.MAXIMA or verdict == sm.VALID:
             raise ScenarioError(f"{key}: beyond_bound names {beyond!r}, which is not a maximum "
                                 f"the model refuses past.")
-        expected = "not-valid"
-        note += f" It is past the maximum {beyond}, so any verdict but valid conforms."
+        note += f" It is past the maximum {beyond}."
     case_doc = {
         "schema_version": ac.SCHEMA_VERSION,
         "id": case["id"],

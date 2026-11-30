@@ -3158,6 +3158,2440 @@
     }
    ],
    "presented": "N"
+  },
+  "VC-ORF": {
+   "events": [
+    {
+     "name": "Iicp",
+     "aid": "I",
+     "t": "icp",
+     "keys": [
+      "I0"
+     ],
+     "next": [
+      "I1"
+     ]
+    },
+    {
+     "name": "Hicp",
+     "aid": "H",
+     "t": "icp",
+     "keys": [
+      "H0"
+     ],
+     "next": [
+      "H1"
+     ]
+    },
+    {
+     "name": "Qicp",
+     "aid": "Q",
+     "t": "icp",
+     "keys": [
+      "Q0"
+     ],
+     "next": [
+      "Q1"
+     ]
+    },
+    {
+     "name": "Ricp",
+     "aid": "R",
+     "t": "icp",
+     "keys": [
+      "R0"
+     ],
+     "next": [
+      "R1"
+     ]
+    },
+    {
+     "name": "ixn-rip-F",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-G",
+     "aid": "R",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-G",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-G-1",
+     "aid": "R",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-G-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-N",
+     "aid": "I",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-N",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-N-1",
+     "aid": "I",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-N-1",
+       "shape": "isd"
+      }
+     ]
+    }
+   ],
+   "kels": [
+    {
+     "event": "Iicp",
+     "sigs": [
+      "I0"
+     ]
+    },
+    {
+     "event": "Hicp",
+     "sigs": [
+      "H0"
+     ]
+    },
+    {
+     "event": "Qicp",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "Ricp",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-G",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "ixn-bup-G-1",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "ixn-rip-N",
+     "sigs": [
+      "I0"
+     ]
+    },
+    {
+     "event": "ixn-bup-N-1",
+     "sigs": [
+      "I0"
+     ]
+    }
+   ],
+   "schemas": [
+    {
+     "name": "S1",
+     "schema": {
+      "$id": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "version": "1.0.0",
+      "type": "object",
+      "required": [
+       "v",
+       "d",
+       "i",
+       "s"
+      ],
+      "properties": {
+       "a": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object",
+          "required": [
+           "d",
+           "name"
+          ],
+          "properties": {
+           "d": {
+            "type": "string"
+           },
+           "i": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          }
+         }
+        ]
+       },
+       "A": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array"
+         }
+        ]
+       },
+       "e": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "name": "S2",
+     "schema": {
+      "$id": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "version": "1.0.0",
+      "type": "object",
+      "required": [
+       "v",
+       "d",
+       "i",
+       "s"
+      ],
+      "properties": {
+       "a": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object",
+          "required": [
+           "d",
+           "name"
+          ],
+          "properties": {
+           "d": {
+            "type": "string"
+           },
+           "i": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          }
+         }
+        ]
+       },
+       "A": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array"
+         }
+        ]
+       },
+       "e": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object"
+         }
+        ]
+       }
+      },
+      "title": "F"
+     }
+    }
+   ],
+   "registries": [
+    {
+     "name": "rip-F",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F-1",
+     "t": "bup",
+     "registry": "rip-F",
+     "disclose": true,
+     "state": {
+      "u": "s-F-0",
+      "td": {
+       "acdc": "F"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-G",
+     "t": "rip",
+     "issuer": "R"
+    },
+    {
+     "name": "bup-G-1",
+     "t": "bup",
+     "registry": "rip-G",
+     "disclose": true,
+     "state": {
+      "u": "s-G-0",
+      "td": {
+       "acdc": "G"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-N",
+     "t": "rip",
+     "issuer": "I"
+    },
+    {
+     "name": "bup-N-1",
+     "t": "bup",
+     "registry": "rip-N",
+     "disclose": true,
+     "state": {
+      "u": "s-N-0",
+      "td": {
+       "acdc": "N"
+      },
+      "ts": "issued"
+     }
+    }
+   ],
+   "acdcs": [
+    {
+     "name": "F",
+     "issuer": "Q",
+     "schema": "S2",
+     "registry": "rip-F",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F"
+     }
+    },
+    {
+     "name": "G",
+     "issuer": "R",
+     "schema": "S1",
+     "registry": "rip-G",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "G"
+     }
+    },
+    {
+     "name": "N",
+     "issuer": "I",
+     "schema": "S1",
+     "registry": "rip-N",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "H"
+      },
+      "name": "N"
+     },
+     "e": {
+      "d": "",
+      "o": "OR",
+      "f": {
+       "d": "",
+       "n": {
+        "acdc": "F"
+       },
+       "o": "I2I"
+      },
+      "g": {
+       "d": "",
+       "n": {
+        "acdc": "G"
+       },
+       "o": "I2I"
+      }
+     }
+    }
+   ],
+   "presented": "N"
+  },
+  "VC-ORN": {
+   "events": [
+    {
+     "name": "Iicp",
+     "aid": "I",
+     "t": "icp",
+     "keys": [
+      "I0"
+     ],
+     "next": [
+      "I1"
+     ]
+    },
+    {
+     "name": "Hicp",
+     "aid": "H",
+     "t": "icp",
+     "keys": [
+      "H0"
+     ],
+     "next": [
+      "H1"
+     ]
+    },
+    {
+     "name": "Qicp",
+     "aid": "Q",
+     "t": "icp",
+     "keys": [
+      "Q0"
+     ],
+     "next": [
+      "Q1"
+     ]
+    },
+    {
+     "name": "Ricp",
+     "aid": "R",
+     "t": "icp",
+     "keys": [
+      "R0"
+     ],
+     "next": [
+      "R1"
+     ]
+    },
+    {
+     "name": "ixn-rip-F",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-G",
+     "aid": "R",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-G",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-G-1",
+     "aid": "R",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-G-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-N",
+     "aid": "I",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-N",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-N-1",
+     "aid": "I",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-N-1",
+       "shape": "isd"
+      }
+     ]
+    }
+   ],
+   "kels": [
+    {
+     "event": "Iicp",
+     "sigs": [
+      "I0"
+     ]
+    },
+    {
+     "event": "Hicp",
+     "sigs": [
+      "H0"
+     ]
+    },
+    {
+     "event": "Qicp",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "Ricp",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-G",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "ixn-bup-G-1",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "ixn-rip-N",
+     "sigs": [
+      "I0"
+     ]
+    },
+    {
+     "event": "ixn-bup-N-1",
+     "sigs": [
+      "I0"
+     ]
+    }
+   ],
+   "schemas": [
+    {
+     "name": "S1",
+     "schema": {
+      "$id": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "version": "1.0.0",
+      "type": "object",
+      "required": [
+       "v",
+       "d",
+       "i",
+       "s"
+      ],
+      "properties": {
+       "a": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object",
+          "required": [
+           "d",
+           "name"
+          ],
+          "properties": {
+           "d": {
+            "type": "string"
+           },
+           "i": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          }
+         }
+        ]
+       },
+       "A": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array"
+         }
+        ]
+       },
+       "e": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "name": "S2",
+     "schema": {
+      "$id": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "version": "1.0.0",
+      "type": "object",
+      "required": [
+       "v",
+       "d",
+       "i",
+       "s"
+      ],
+      "properties": {
+       "a": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object",
+          "required": [
+           "d",
+           "name"
+          ],
+          "properties": {
+           "d": {
+            "type": "string"
+           },
+           "i": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          }
+         }
+        ]
+       },
+       "A": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array"
+         }
+        ]
+       },
+       "e": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object"
+         }
+        ]
+       }
+      },
+      "title": "F"
+     }
+    }
+   ],
+   "registries": [
+    {
+     "name": "rip-F",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F-1",
+     "t": "bup",
+     "registry": "rip-F",
+     "disclose": true,
+     "state": {
+      "u": "s-F-0",
+      "td": {
+       "acdc": "F"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-G",
+     "t": "rip",
+     "issuer": "R"
+    },
+    {
+     "name": "bup-G-1",
+     "t": "bup",
+     "registry": "rip-G",
+     "disclose": true,
+     "state": {
+      "u": "s-G-0",
+      "td": {
+       "acdc": "G"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-N",
+     "t": "rip",
+     "issuer": "I"
+    },
+    {
+     "name": "bup-N-1",
+     "t": "bup",
+     "registry": "rip-N",
+     "disclose": true,
+     "state": {
+      "u": "s-N-0",
+      "td": {
+       "acdc": "N"
+      },
+      "ts": "issued"
+     }
+    }
+   ],
+   "acdcs": [
+    {
+     "name": "F",
+     "issuer": "Q",
+     "schema": "S2",
+     "registry": "rip-F",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F"
+     }
+    },
+    {
+     "name": "G",
+     "issuer": "R",
+     "schema": "S1",
+     "registry": "rip-G",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "G"
+     }
+    },
+    {
+     "name": "N",
+     "issuer": "I",
+     "schema": "S1",
+     "registry": "rip-N",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "H"
+      },
+      "name": "N"
+     },
+     "e": {
+      "d": "",
+      "grp": {
+       "d": "",
+       "o": "OR",
+       "f": {
+        "d": "",
+        "n": {
+         "acdc": "F"
+        },
+        "o": "I2I"
+       },
+       "g": {
+        "d": "",
+        "n": {
+         "acdc": "G"
+        },
+        "o": "I2I"
+       }
+      }
+     }
+    }
+   ],
+   "presented": "N"
+  },
+  "VC-U2": {
+   "events": [
+    {
+     "name": "Iicp",
+     "aid": "I",
+     "t": "icp",
+     "keys": [
+      "I0"
+     ],
+     "next": [
+      "I1"
+     ]
+    },
+    {
+     "name": "Hicp",
+     "aid": "H",
+     "t": "icp",
+     "keys": [
+      "H0"
+     ],
+     "next": [
+      "H1"
+     ]
+    },
+    {
+     "name": "Qicp",
+     "aid": "Q",
+     "t": "icp",
+     "keys": [
+      "Q0"
+     ],
+     "next": [
+      "Q1"
+     ]
+    },
+    {
+     "name": "Ricp",
+     "aid": "R",
+     "t": "icp",
+     "keys": [
+      "R0"
+     ],
+     "next": [
+      "R1"
+     ]
+    },
+    {
+     "name": "Rixn",
+     "aid": "R",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "Dicp"
+      }
+     ]
+    },
+    {
+     "name": "Dicp",
+     "aid": "D",
+     "t": "dip",
+     "keys": [
+      "D0"
+     ],
+     "next": [
+      "D1"
+     ],
+     "delegator": "R"
+    },
+    {
+     "name": "Dixn",
+     "aid": "D",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "Eicp"
+      }
+     ]
+    },
+    {
+     "name": "Eicp",
+     "aid": "E",
+     "t": "dip",
+     "keys": [
+      "E0"
+     ],
+     "next": [
+      "E1"
+     ],
+     "delegator": "D"
+    },
+    {
+     "name": "ixn-rip-F",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-N",
+     "aid": "E",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-N",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-N-1",
+     "aid": "E",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-N-1",
+       "shape": "isd"
+      }
+     ]
+    }
+   ],
+   "kels": [
+    {
+     "event": "Iicp",
+     "sigs": [
+      "I0"
+     ]
+    },
+    {
+     "event": "Hicp",
+     "sigs": [
+      "H0"
+     ]
+    },
+    {
+     "event": "Qicp",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "Ricp",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "Rixn",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "Dicp",
+     "sigs": [
+      "D0"
+     ]
+    },
+    {
+     "event": "Dixn",
+     "sigs": [
+      "D0"
+     ]
+    },
+    {
+     "event": "Eicp",
+     "sigs": [
+      "E0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-N",
+     "sigs": [
+      "E0"
+     ]
+    },
+    {
+     "event": "ixn-bup-N-1",
+     "sigs": [
+      "E0"
+     ]
+    }
+   ],
+   "schemas": [
+    {
+     "name": "S1",
+     "schema": {
+      "$id": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "version": "1.0.0",
+      "type": "object",
+      "required": [
+       "v",
+       "d",
+       "i",
+       "s"
+      ],
+      "properties": {
+       "a": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object",
+          "required": [
+           "d",
+           "name"
+          ],
+          "properties": {
+           "d": {
+            "type": "string"
+           },
+           "i": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          }
+         }
+        ]
+       },
+       "A": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array"
+         }
+        ]
+       },
+       "e": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "registries": [
+    {
+     "name": "rip-F",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F-1",
+     "t": "bup",
+     "registry": "rip-F",
+     "disclose": true,
+     "state": {
+      "u": "s-F-0",
+      "td": {
+       "acdc": "F"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-N",
+     "t": "rip",
+     "issuer": "E"
+    },
+    {
+     "name": "bup-N-1",
+     "t": "bup",
+     "registry": "rip-N",
+     "disclose": true,
+     "state": {
+      "u": "s-N-0",
+      "td": {
+       "acdc": "N"
+      },
+      "ts": "issued"
+     }
+    }
+   ],
+   "acdcs": [
+    {
+     "name": "F",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "R"
+      },
+      "name": "F"
+     }
+    },
+    {
+     "name": "N",
+     "issuer": "E",
+     "schema": "S1",
+     "registry": "rip-N",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "H"
+      },
+      "name": "N"
+     },
+     "e": {
+      "d": "",
+      "le": {
+       "d": "",
+       "n": {
+        "acdc": "F"
+       },
+       "o": "DI2I"
+      }
+     }
+    }
+   ],
+   "presented": "N"
+  },
+  "VC-FAN": {
+   "events": [
+    {
+     "name": "Iicp",
+     "aid": "I",
+     "t": "icp",
+     "keys": [
+      "I0"
+     ],
+     "next": [
+      "I1"
+     ]
+    },
+    {
+     "name": "Hicp",
+     "aid": "H",
+     "t": "icp",
+     "keys": [
+      "H0"
+     ],
+     "next": [
+      "H1"
+     ]
+    },
+    {
+     "name": "Qicp",
+     "aid": "Q",
+     "t": "icp",
+     "keys": [
+      "Q0"
+     ],
+     "next": [
+      "Q1"
+     ]
+    },
+    {
+     "name": "Ricp",
+     "aid": "R",
+     "t": "icp",
+     "keys": [
+      "R0"
+     ],
+     "next": [
+      "R1"
+     ]
+    },
+    {
+     "name": "ixn-rip-F0",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F0",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F0-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F0-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-F1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F1-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F1-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-F2",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F2",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F2-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F2-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-F3",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F3",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F3-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F3-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-F4",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F4",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F4-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F4-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-F5",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F5",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F5-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F5-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-F6",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F6",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F6-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F6-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-F7",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F7",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F7-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F7-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-F8",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F8",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F8-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F8-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-F9",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F9",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F9-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F9-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-F10",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F10",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F10-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F10-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-F11",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F11",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F11-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F11-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-F12",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F12",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F12-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F12-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-F13",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F13",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F13-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F13-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-N",
+     "aid": "I",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-N",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-N-1",
+     "aid": "I",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-N-1",
+       "shape": "isd"
+      }
+     ]
+    }
+   ],
+   "kels": [
+    {
+     "event": "Iicp",
+     "sigs": [
+      "I0"
+     ]
+    },
+    {
+     "event": "Hicp",
+     "sigs": [
+      "H0"
+     ]
+    },
+    {
+     "event": "Qicp",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "Ricp",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F0",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F0-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F1-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F2",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F2-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F3",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F3-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F4",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F4-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F5",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F5-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F6",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F6-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F7",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F7-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F8",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F8-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F9",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F9-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F10",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F10-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F11",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F11-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F12",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F12-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F13",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F13-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-N",
+     "sigs": [
+      "I0"
+     ]
+    },
+    {
+     "event": "ixn-bup-N-1",
+     "sigs": [
+      "I0"
+     ]
+    }
+   ],
+   "schemas": [
+    {
+     "name": "S1",
+     "schema": {
+      "$id": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "version": "1.0.0",
+      "type": "object",
+      "required": [
+       "v",
+       "d",
+       "i",
+       "s"
+      ],
+      "properties": {
+       "a": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object",
+          "required": [
+           "d",
+           "name"
+          ],
+          "properties": {
+           "d": {
+            "type": "string"
+           },
+           "i": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          }
+         }
+        ]
+       },
+       "A": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array"
+         }
+        ]
+       },
+       "e": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "registries": [
+    {
+     "name": "rip-F0",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F0-1",
+     "t": "bup",
+     "registry": "rip-F0",
+     "disclose": true,
+     "state": {
+      "u": "s-F0-0",
+      "td": {
+       "acdc": "F0"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-F1",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F1-1",
+     "t": "bup",
+     "registry": "rip-F1",
+     "disclose": true,
+     "state": {
+      "u": "s-F1-0",
+      "td": {
+       "acdc": "F1"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-F2",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F2-1",
+     "t": "bup",
+     "registry": "rip-F2",
+     "disclose": true,
+     "state": {
+      "u": "s-F2-0",
+      "td": {
+       "acdc": "F2"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-F3",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F3-1",
+     "t": "bup",
+     "registry": "rip-F3",
+     "disclose": true,
+     "state": {
+      "u": "s-F3-0",
+      "td": {
+       "acdc": "F3"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-F4",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F4-1",
+     "t": "bup",
+     "registry": "rip-F4",
+     "disclose": true,
+     "state": {
+      "u": "s-F4-0",
+      "td": {
+       "acdc": "F4"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-F5",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F5-1",
+     "t": "bup",
+     "registry": "rip-F5",
+     "disclose": true,
+     "state": {
+      "u": "s-F5-0",
+      "td": {
+       "acdc": "F5"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-F6",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F6-1",
+     "t": "bup",
+     "registry": "rip-F6",
+     "disclose": true,
+     "state": {
+      "u": "s-F6-0",
+      "td": {
+       "acdc": "F6"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-F7",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F7-1",
+     "t": "bup",
+     "registry": "rip-F7",
+     "disclose": true,
+     "state": {
+      "u": "s-F7-0",
+      "td": {
+       "acdc": "F7"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-F8",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F8-1",
+     "t": "bup",
+     "registry": "rip-F8",
+     "disclose": true,
+     "state": {
+      "u": "s-F8-0",
+      "td": {
+       "acdc": "F8"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-F9",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F9-1",
+     "t": "bup",
+     "registry": "rip-F9",
+     "disclose": true,
+     "state": {
+      "u": "s-F9-0",
+      "td": {
+       "acdc": "F9"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-F10",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F10-1",
+     "t": "bup",
+     "registry": "rip-F10",
+     "disclose": true,
+     "state": {
+      "u": "s-F10-0",
+      "td": {
+       "acdc": "F10"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-F11",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F11-1",
+     "t": "bup",
+     "registry": "rip-F11",
+     "disclose": true,
+     "state": {
+      "u": "s-F11-0",
+      "td": {
+       "acdc": "F11"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-F12",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F12-1",
+     "t": "bup",
+     "registry": "rip-F12",
+     "disclose": true,
+     "state": {
+      "u": "s-F12-0",
+      "td": {
+       "acdc": "F12"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-F13",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F13-1",
+     "t": "bup",
+     "registry": "rip-F13",
+     "disclose": true,
+     "state": {
+      "u": "s-F13-0",
+      "td": {
+       "acdc": "F13"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-N",
+     "t": "rip",
+     "issuer": "I"
+    },
+    {
+     "name": "bup-N-1",
+     "t": "bup",
+     "registry": "rip-N",
+     "disclose": true,
+     "state": {
+      "u": "s-N-0",
+      "td": {
+       "acdc": "N"
+      },
+      "ts": "issued"
+     }
+    }
+   ],
+   "acdcs": [
+    {
+     "name": "F0",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F0",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F0"
+     }
+    },
+    {
+     "name": "F1",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F1",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F1"
+     }
+    },
+    {
+     "name": "F2",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F2",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F2"
+     }
+    },
+    {
+     "name": "F3",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F3",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F3"
+     }
+    },
+    {
+     "name": "F4",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F4",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F4"
+     }
+    },
+    {
+     "name": "F5",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F5",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F5"
+     }
+    },
+    {
+     "name": "F6",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F6",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F6"
+     }
+    },
+    {
+     "name": "F7",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F7",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F7"
+     }
+    },
+    {
+     "name": "F8",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F8",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F8"
+     }
+    },
+    {
+     "name": "F9",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F9",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F9"
+     }
+    },
+    {
+     "name": "F10",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F10",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F10"
+     }
+    },
+    {
+     "name": "F11",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F11",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F11"
+     }
+    },
+    {
+     "name": "F12",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F12",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F12"
+     }
+    },
+    {
+     "name": "F13",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F13",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F13"
+     }
+    },
+    {
+     "name": "N",
+     "issuer": "I",
+     "schema": "S1",
+     "registry": "rip-N",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "H"
+      },
+      "name": "N"
+     },
+     "e": {
+      "d": "",
+      "e0": {
+       "d": "",
+       "n": {
+        "acdc": "F0"
+       },
+       "o": "I2I"
+      },
+      "e1": {
+       "d": "",
+       "n": {
+        "acdc": "F1"
+       },
+       "o": "I2I"
+      },
+      "e2": {
+       "d": "",
+       "n": {
+        "acdc": "F2"
+       },
+       "o": "I2I"
+      },
+      "e3": {
+       "d": "",
+       "n": {
+        "acdc": "F3"
+       },
+       "o": "I2I"
+      },
+      "e4": {
+       "d": "",
+       "n": {
+        "acdc": "F4"
+       },
+       "o": "I2I"
+      },
+      "e5": {
+       "d": "",
+       "n": {
+        "acdc": "F5"
+       },
+       "o": "I2I"
+      },
+      "e6": {
+       "d": "",
+       "n": {
+        "acdc": "F6"
+       },
+       "o": "I2I"
+      },
+      "e7": {
+       "d": "",
+       "n": {
+        "acdc": "F7"
+       },
+       "o": "I2I"
+      },
+      "e8": {
+       "d": "",
+       "n": {
+        "acdc": "F8"
+       },
+       "o": "I2I"
+      },
+      "e9": {
+       "d": "",
+       "n": {
+        "acdc": "F9"
+       },
+       "o": "I2I"
+      },
+      "e10": {
+       "d": "",
+       "n": {
+        "acdc": "F10"
+       },
+       "o": "I2I"
+      },
+      "e11": {
+       "d": "",
+       "n": {
+        "acdc": "F11"
+       },
+       "o": "I2I"
+      },
+      "e12": {
+       "d": "",
+       "n": {
+        "acdc": "F12"
+       },
+       "o": "I2I"
+      },
+      "e13": {
+       "d": "",
+       "n": {
+        "acdc": "F13"
+       },
+       "o": "I2I"
+      }
+     }
+    }
+   ],
+   "presented": "N"
   }
  },
  "cases": [
@@ -3908,8 +6342,8 @@
   {
    "id": "ACDC-0237",
    "key": "VC-14a",
-   "title": "Unresolved: the edge f names the operator XYZ, which sedi-1 does not know",
-   "description": "As VC-01, but the edge f names the operator XYZ, which sedi-1 does not know. A sedi-1 verifier should find it incomplete: something the verdict needs is absent or cannot be evaluated, and nothing it can evaluate fails.",
+   "title": "Refused: the edge f names the operator XYZ, which sedi-1 does not evaluate",
+   "description": "As VC-01, but the edge f names the operator XYZ, which sedi-1 does not evaluate. A sedi-1 verifier should find it invalid: no evidence could make it something sedi-1 evaluates, so it is a refusal, not a retry.",
    "base": "VC-P",
    "patch": {
     "acdcs": {
@@ -3938,10 +6372,10 @@
     "unresolved-grading",
     "unknown-operator"
    ],
-   "triage": "Accepting it accepts a credential part of whose evidence the verifier never evaluated.",
+   "triage": "Answering incomplete tells the relying party to retry what no evidence can resolve; accepting it accepts a credential part of whose evidence the verifier never evaluated.",
    "pair": "VC-01",
    "expect": [
-    "N:e.f incomplete/operator-unknown"
+    "N:e.f invalid/operator-unknown"
    ]
   },
   {
@@ -3990,8 +6424,8 @@
   {
    "id": "ACDC-0239",
    "key": "VC-340",
-   "title": "Precedence: the edge f names the operator XYZ, which sedi-1 does not know, and N's attribute value is changed after its SAIDs were computed",
-   "description": "As VC-01, but the edge f names the operator XYZ, which sedi-1 does not know, and N's attribute value is changed after its SAIDs were computed. A sedi-1 verifier should find it invalid: a definite failure outranks something not evaluable (failure-precedence).",
+   "title": "Two refusals: the edge f names the operator XYZ, which sedi-1 does not evaluate, and N's attribute value is changed after its SAIDs were computed",
+   "description": "As VC-01, but the edge f names the operator XYZ, which sedi-1 does not evaluate, and N's attribute value is changed after its SAIDs were computed. A sedi-1 verifier should find it invalid: both are refusals.",
    "base": "VC-P",
    "patch": {
     "acdcs": {
@@ -4026,18 +6460,18 @@
     "unresolved-grading",
     "failure-precedence"
    ],
-   "triage": "Answering incomplete turns a reject into a retry, so a forger can make a refused credential look merely unresolved by withholding one item; accepting it is worse.",
+   "triage": "Accepting it accepts a credential whose evidence fails a check.",
    "pair": "VC-01",
    "expect": [
     "N invalid/said",
-    "N:e.f incomplete/operator-unknown"
+    "N:e.f invalid/operator-unknown"
    ]
   },
   {
    "id": "ACDC-0240",
    "key": "VC-341",
-   "title": "Precedence: the edge f names the operator XYZ, which sedi-1 does not know, and N's registry records it revoked",
-   "description": "As VC-01, but the edge f names the operator XYZ, which sedi-1 does not know, and N's registry records it revoked. A sedi-1 verifier should find it invalid: a definite failure outranks something not evaluable (failure-precedence).",
+   "title": "Two refusals: the edge f names the operator XYZ, which sedi-1 does not evaluate, and N's registry records it revoked",
+   "description": "As VC-01, but the edge f names the operator XYZ, which sedi-1 does not evaluate, and N's registry records it revoked. A sedi-1 verifier should find it invalid: both are refusals.",
    "base": "VC-P",
    "patch": {
     "acdcs": {
@@ -4105,18 +6539,18 @@
     "failure-precedence",
     "revoked"
    ],
-   "triage": "Answering incomplete turns a reject into a retry, so a forger can make a refused credential look merely unresolved by withholding one item; accepting it is worse.",
+   "triage": "Accepting it accepts a credential whose evidence fails a check.",
    "pair": "VC-01",
    "expect": [
     "N invalid/revoked",
-    "N:e.f incomplete/operator-unknown"
+    "N:e.f invalid/operator-unknown"
    ]
   },
   {
    "id": "ACDC-0241",
    "key": "VC-342",
-   "title": "Precedence: the edge f names the operator XYZ, which sedi-1 does not know, and G is issued to H, so the edge g's I2I fails",
-   "description": "As VC-01, but the edge f names the operator XYZ, which sedi-1 does not know, and G is issued to H, so the edge g's I2I fails. A sedi-1 verifier should find it invalid: a definite failure outranks something not evaluable (failure-precedence).",
+   "title": "Two refusals: the edge f names the operator XYZ, which sedi-1 does not evaluate, and G is issued to H, so the edge g's I2I fails",
+   "description": "As VC-01, but the edge f names the operator XYZ, which sedi-1 does not evaluate, and G is issued to H, so the edge g's I2I fails. A sedi-1 verifier should find it invalid: both are refusals.",
    "base": "VC-P",
    "patch": {
     "acdcs": {
@@ -4155,18 +6589,18 @@
     "failure-precedence",
     "operator-list"
    ],
-   "triage": "Answering incomplete turns a reject into a retry, so a forger can make a refused credential look merely unresolved by withholding one item; accepting it is worse.",
+   "triage": "Accepting it accepts a credential whose evidence fails a check.",
    "pair": "VC-01",
    "expect": [
-    "N:e.f incomplete/operator-unknown",
+    "N:e.f invalid/operator-unknown",
     "N:e.g invalid/i2i-issuee"
    ]
   },
   {
    "id": "ACDC-0242",
    "key": "VC-15a",
-   "title": "Unresolved: F's registry inception is of type vcp, a kind sedi-1 does not read",
-   "description": "As VC-01, but F's registry inception is of type vcp, a kind sedi-1 does not read. A sedi-1 verifier should find it incomplete: something the verdict needs is absent or cannot be evaluated, and nothing it can evaluate fails.",
+   "title": "Refused: F's registry inception is of type vcp, a kind sedi-1 does not read",
+   "description": "As VC-01, but F's registry inception is of type vcp, a kind sedi-1 does not read. A sedi-1 verifier should find it invalid: no evidence could make it something sedi-1 evaluates, so it is a refusal, not a retry.",
    "base": "VC-P",
    "patch": {
     "registries": {
@@ -4178,10 +6612,10 @@
    "choices": [
     "unresolved-grading"
    ],
-   "triage": "Accepting it accepts a credential part of whose evidence the verifier never evaluated.",
+   "triage": "Answering incomplete tells the relying party to retry what no evidence can resolve; accepting it accepts a credential part of whose evidence the verifier never evaluated.",
    "pair": "VC-01",
    "expect": [
-    "F incomplete/registry-kind"
+    "F invalid/registry-kind"
    ]
   },
   {
@@ -4210,8 +6644,8 @@
   {
    "id": "ACDC-0244",
    "key": "VC-350",
-   "title": "Precedence: F's registry inception is of type vcp, a kind sedi-1 does not read, and N's attribute value is changed after its SAIDs were computed",
-   "description": "As VC-01, but F's registry inception is of type vcp, a kind sedi-1 does not read, and N's attribute value is changed after its SAIDs were computed. A sedi-1 verifier should find it invalid: a definite failure outranks something not evaluable (failure-precedence).",
+   "title": "Two refusals: F's registry inception is of type vcp, a kind sedi-1 does not read, and N's attribute value is changed after its SAIDs were computed",
+   "description": "As VC-01, but F's registry inception is of type vcp, a kind sedi-1 does not read, and N's attribute value is changed after its SAIDs were computed. A sedi-1 verifier should find it invalid: both are refusals.",
    "base": "VC-P",
    "patch": {
     "registries": {
@@ -4234,18 +6668,18 @@
     "unresolved-grading",
     "failure-precedence"
    ],
-   "triage": "Answering incomplete turns a reject into a retry, so a forger can make a refused credential look merely unresolved by withholding one item; accepting it is worse.",
+   "triage": "Accepting it accepts a credential whose evidence fails a check.",
    "pair": "VC-01",
    "expect": [
-    "F incomplete/registry-kind",
+    "F invalid/registry-kind",
     "N invalid/said"
    ]
   },
   {
    "id": "ACDC-0245",
    "key": "VC-351",
-   "title": "Precedence: F's registry inception is of type vcp, a kind sedi-1 does not read, and N's registry records it revoked",
-   "description": "As VC-01, but F's registry inception is of type vcp, a kind sedi-1 does not read, and N's registry records it revoked. A sedi-1 verifier should find it invalid: a definite failure outranks something not evaluable (failure-precedence).",
+   "title": "Two refusals: F's registry inception is of type vcp, a kind sedi-1 does not read, and N's registry records it revoked",
+   "description": "As VC-01, but F's registry inception is of type vcp, a kind sedi-1 does not read, and N's registry records it revoked. A sedi-1 verifier should find it invalid: both are refusals.",
    "base": "VC-P",
    "patch": {
     "registries": {
@@ -4297,18 +6731,18 @@
     "failure-precedence",
     "revoked"
    ],
-   "triage": "Answering incomplete turns a reject into a retry, so a forger can make a refused credential look merely unresolved by withholding one item; accepting it is worse.",
+   "triage": "Accepting it accepts a credential whose evidence fails a check.",
    "pair": "VC-01",
    "expect": [
-    "F incomplete/registry-kind",
+    "F invalid/registry-kind",
     "N invalid/revoked"
    ]
   },
   {
    "id": "ACDC-0246",
    "key": "VC-352",
-   "title": "Precedence: F's registry inception is of type vcp, a kind sedi-1 does not read, and G is issued to H, so the edge g's I2I fails",
-   "description": "As VC-01, but F's registry inception is of type vcp, a kind sedi-1 does not read, and G is issued to H, so the edge g's I2I fails. A sedi-1 verifier should find it invalid: a definite failure outranks something not evaluable (failure-precedence).",
+   "title": "Two refusals: F's registry inception is of type vcp, a kind sedi-1 does not read, and G is issued to H, so the edge g's I2I fails",
+   "description": "As VC-01, but F's registry inception is of type vcp, a kind sedi-1 does not read, and G is issued to H, so the edge g's I2I fails. A sedi-1 verifier should find it invalid: both are refusals.",
    "base": "VC-P",
    "patch": {
     "registries": {
@@ -4333,10 +6767,10 @@
     "failure-precedence",
     "operator-list"
    ],
-   "triage": "Answering incomplete turns a reject into a retry, so a forger can make a refused credential look merely unresolved by withholding one item; accepting it is worse.",
+   "triage": "Accepting it accepts a credential whose evidence fails a check.",
    "pair": "VC-01",
    "expect": [
-    "F incomplete/registry-kind",
+    "F invalid/registry-kind",
     "N:e.g invalid/i2i-issuee"
    ]
   },
@@ -5088,8 +7522,8 @@
   {
    "id": "ACDC-0264",
    "key": "VC-60",
-   "title": "Nested OR: first alternative unresolved, second valid",
-   "description": "N, issued by I to H, has a nested OR group whose first alternative f is an edge to F, issued by Q to I, and whose second, g, is an edge to G, issued by R to I. f names the operator XYZ, which sedi-1 does not know. A sedi-1 verifier should find it valid: OR needs one valid alternative, and g is one.",
+   "title": "Nested OR: first alternative refused, second valid",
+   "description": "N, issued by I to H, has a nested OR group whose first alternative f is an edge to F, issued by Q to I, and whose second, g, is an edge to G, issued by R to I. f names the operator XYZ, which sedi-1 does not evaluate. A sedi-1 verifier should find it valid: OR needs one valid alternative, and g is one.",
    "base": "VC-OR",
    "patch": {
     "acdcs": {
@@ -5129,8 +7563,8 @@
   {
    "id": "ACDC-0265",
    "key": "VC-61",
-   "title": "Nested OR: first alternative unresolved, second invalid",
-   "description": "As VC-60, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it invalid: neither alternative is valid, and a failure outranks something not evaluable.",
+   "title": "Nested OR: first alternative refused, second invalid",
+   "description": "As VC-60, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it invalid: neither alternative is valid, and no evidence could make either one valid.",
    "base": "VC-OR",
    "patch": {
     "acdcs": {
@@ -5173,18 +7607,18 @@
     "unknown-operator",
     "operator-list"
    ],
-   "triage": "Answering incomplete lets a forger turn a reject into a retry; accepting it is worse.",
+   "triage": "Accepting it accepts a credential whose evidence fails a check.",
    "pair": "VC-60",
    "expect": [
-    "N:e.grp.f incomplete/operator-unknown",
+    "N:e.grp.f invalid/operator-unknown",
     "N:e.grp.g invalid/i2i-issuee"
    ]
   },
   {
    "id": "ACDC-0266",
    "key": "VC-62",
-   "title": "Nested OR: both alternatives unresolved",
-   "description": "As VC-60, but g names the operator XYZ too. A sedi-1 verifier should find it incomplete: no alternative is valid and none fails.",
+   "title": "Nested OR: both alternatives refused",
+   "description": "As VC-60, but g names the operator XYZ too. A sedi-1 verifier should find it invalid: no alternative is valid, and no evidence could make either one evaluable.",
    "base": "VC-OR",
    "patch": {
     "acdcs": {
@@ -5217,11 +7651,11 @@
     "unresolved-grading",
     "unknown-operator"
    ],
-   "triage": "Accepting it applies a rule the issuer did not write.",
+   "triage": "Answering incomplete tells the relying party to retry what no evidence can resolve; accepting it accepts a credential part of whose evidence the verifier never evaluated.",
    "pair": "VC-60",
    "expect": [
-    "N:e.grp.f incomplete/operator-unknown",
-    "N:e.grp.g incomplete/operator-unknown"
+    "N:e.grp.f invalid/operator-unknown",
+    "N:e.grp.g invalid/operator-unknown"
    ]
   },
   {
@@ -5512,7 +7946,8 @@
    },
    "choices": [
     "valid-is-interop",
-    "operator-list"
+    "operator-list",
+    "delegated-issuer"
    ],
    "triage": "None: an acceptance.",
    "expect": []
@@ -5789,6 +8224,1461 @@
    "pair": "VC-82",
    "expect": [
     "F:e.le invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0284",
+   "key": "VC-400",
+   "title": "Flat OR, both alternatives present and valid",
+   "description": "N, issued by I to H, has two edges under OR in its edge section: f to F, issued by Q to I under the schema S2, and g to G, issued by R to I. Every KEL, registry event, schema and far node is in the bundle. A sedi-1 verifier should find it valid.",
+   "base": "VC-ORF",
+   "choices": [
+    "valid-is-interop",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0285",
+   "key": "VC-401",
+   "title": "Flat OR: F's issuer Q's KEL is absent from the bundle, and the other alternative is valid",
+   "description": "As VC-400, but F's issuer Q's KEL is absent from the bundle. A sedi-1 verifier should find it valid: N's OR needs one valid alternative, and g is one.",
+   "base": "VC-ORF",
+   "remove": {
+    "kels": [
+     "Qicp",
+     "ixn-rip-F",
+     "ixn-bup-F-1"
+    ]
+   },
+   "choices": [
+    "valid-is-interop",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0286",
+   "key": "VC-402",
+   "title": "Flat OR: F's issuer Q's KEL is absent from the bundle, and the other alternative fails a check",
+   "description": "As VC-401, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it incomplete: within an OR an absent alternative outranks a failed one, because supplying it could make the OR valid.",
+   "base": "VC-ORF",
+   "remove": {
+    "kels": [
+     "Qicp",
+     "ixn-rip-F",
+     "ixn-bup-F-1"
+    ]
+   },
+   "patch": {
+    "acdcs": {
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "G"
+      }
+     }
+    }
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-401",
+   "expect": [
+    "F incomplete/issuer-kel",
+    "N:e.g invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0287",
+   "key": "VC-403",
+   "title": "Flat OR: the KELs of F's issuer Q and G's issuer R are absent from the bundle",
+   "description": "As VC-400, but the KELs of F's issuer Q and G's issuer R are absent from the bundle. A sedi-1 verifier should find it incomplete: no alternative is valid and none fails, and supplying either could make the OR valid.",
+   "base": "VC-ORF",
+   "remove": {
+    "kels": [
+     "Qicp",
+     "ixn-rip-F",
+     "ixn-bup-F-1",
+     "Ricp",
+     "ixn-rip-G",
+     "ixn-bup-G-1"
+    ]
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-400",
+   "expect": [
+    "F incomplete/issuer-kel",
+    "G incomplete/issuer-kel"
+   ]
+  },
+  {
+   "id": "ACDC-0288",
+   "key": "VC-404",
+   "title": "Flat OR: F's registry update, and the other alternative is valid",
+   "description": "As VC-400, but F's registry update, which Q's KEL anchors, is absent from the bundle. A sedi-1 verifier should find it valid: N's OR needs one valid alternative, and g is one.",
+   "base": "VC-ORF",
+   "replace": {
+    "omit": [
+     "bup-F-1"
+    ]
+   },
+   "choices": [
+    "valid-is-interop",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0289",
+   "key": "VC-405",
+   "title": "Flat OR: F's registry update, and the other alternative fails a check",
+   "description": "As VC-404, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it incomplete: within an OR an absent alternative outranks a failed one, because supplying it could make the OR valid.",
+   "base": "VC-ORF",
+   "replace": {
+    "omit": [
+     "bup-F-1"
+    ]
+   },
+   "patch": {
+    "acdcs": {
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "G"
+      }
+     }
+    }
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-404",
+   "expect": [
+    "F incomplete/registry-unseen",
+    "N:e.g invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0290",
+   "key": "VC-406",
+   "title": "Flat OR: F's and G's registry updates",
+   "description": "As VC-400, but F's and G's registry updates, which their issuers' KELs anchor, are absent from the bundle. A sedi-1 verifier should find it incomplete: no alternative is valid and none fails, and supplying either could make the OR valid.",
+   "base": "VC-ORF",
+   "replace": {
+    "omit": [
+     "bup-F-1",
+     "bup-G-1"
+    ]
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-400",
+   "expect": [
+    "F incomplete/registry-unseen",
+    "G incomplete/registry-unseen"
+   ]
+  },
+  {
+   "id": "ACDC-0291",
+   "key": "VC-407",
+   "title": "Flat OR: the far node F is absent from the bundle, and the other alternative is valid",
+   "description": "As VC-400, but the far node F is absent from the bundle. A sedi-1 verifier should find it valid: N's OR needs one valid alternative, and g is one.",
+   "base": "VC-ORF",
+   "replace": {
+    "omit": [
+     "F"
+    ]
+   },
+   "choices": [
+    "valid-is-interop",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0292",
+   "key": "VC-408",
+   "title": "Flat OR: the far node F is absent from the bundle, and the other alternative fails a check",
+   "description": "As VC-407, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it incomplete: within an OR an absent alternative outranks a failed one, because supplying it could make the OR valid.",
+   "base": "VC-ORF",
+   "replace": {
+    "omit": [
+     "F"
+    ]
+   },
+   "patch": {
+    "acdcs": {
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "G"
+      }
+     }
+    }
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-407",
+   "expect": [
+    "N:e.f incomplete/far-absent",
+    "N:e.g invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0293",
+   "key": "VC-409",
+   "title": "Flat OR: the far nodes F and G are absent from the bundle",
+   "description": "As VC-400, but the far nodes F and G are absent from the bundle. A sedi-1 verifier should find it incomplete: no alternative is valid and none fails, and supplying either could make the OR valid.",
+   "base": "VC-ORF",
+   "replace": {
+    "omit": [
+     "F",
+     "G"
+    ]
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-400",
+   "expect": [
+    "N:e.f incomplete/far-absent",
+    "N:e.g incomplete/far-absent"
+   ]
+  },
+  {
+   "id": "ACDC-0294",
+   "key": "VC-410",
+   "title": "Flat OR: F's schema S2 is absent from the bundle, and the other alternative is valid",
+   "description": "As VC-400, but F's schema S2 is absent from the bundle. A sedi-1 verifier should find it valid: N's OR needs one valid alternative, and g is one.",
+   "base": "VC-ORF",
+   "replace": {
+    "omit": [
+     "S2"
+    ]
+   },
+   "choices": [
+    "valid-is-interop",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0295",
+   "key": "VC-411",
+   "title": "Flat OR: F's schema S2 is absent from the bundle, and the other alternative fails a check",
+   "description": "As VC-410, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it incomplete: within an OR an absent alternative outranks a failed one, because supplying it could make the OR valid.",
+   "base": "VC-ORF",
+   "replace": {
+    "omit": [
+     "S2"
+    ]
+   },
+   "patch": {
+    "acdcs": {
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "G"
+      }
+     }
+    }
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-410",
+   "expect": [
+    "F incomplete/schema-absent",
+    "N:e.g invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0296",
+   "key": "VC-412",
+   "title": "Flat OR: the schema S2",
+   "description": "As VC-400, but the schema S2, under which both F and G are issued, is absent from the bundle. A sedi-1 verifier should find it incomplete: no alternative is valid and none fails, and supplying either could make the OR valid.",
+   "base": "VC-ORF",
+   "patch": {
+    "acdcs": {
+     "G": {
+      "schema": "S2"
+     }
+    }
+   },
+   "replace": {
+    "omit": [
+     "S2"
+    ]
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-400",
+   "expect": [
+    "F incomplete/schema-absent",
+    "G incomplete/schema-absent"
+   ]
+  },
+  {
+   "id": "ACDC-0297",
+   "key": "VC-413",
+   "title": "Flat OR: N is presented with its edge f compacted to its SAID, and the other alternative is valid",
+   "description": "As VC-400, but N is presented with its edge f compacted to its SAID. A sedi-1 verifier should find it valid: N's OR needs one valid alternative, and g is one.",
+   "base": "VC-ORF",
+   "patch": {
+    "acdcs": {
+     "N": {
+      "form": {
+       "compact": [
+        "e.f"
+       ]
+      }
+     }
+    }
+   },
+   "choices": [
+    "valid-is-interop",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0298",
+   "key": "VC-414",
+   "title": "Flat OR: N is presented with its edge f compacted to its SAID, and the other alternative fails a check",
+   "description": "As VC-413, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it incomplete: within an OR an absent alternative outranks a failed one, because supplying it could make the OR valid.",
+   "base": "VC-ORF",
+   "patch": {
+    "acdcs": {
+     "N": {
+      "form": {
+       "compact": [
+        "e.f"
+       ]
+      }
+     },
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "G"
+      }
+     }
+    }
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-413",
+   "expect": [
+    "N:e.f incomplete/edge-compact",
+    "N:e.g invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0299",
+   "key": "VC-415",
+   "title": "Flat OR: N is presented with both edges compacted to their SAIDs",
+   "description": "As VC-400, but N is presented with both edges compacted to their SAIDs. A sedi-1 verifier should find it incomplete: no alternative is valid and none fails, and supplying either could make the OR valid.",
+   "base": "VC-ORF",
+   "patch": {
+    "acdcs": {
+     "N": {
+      "form": {
+       "compact": [
+        "e.f",
+        "e.g"
+       ]
+      }
+     }
+    }
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-400",
+   "expect": [
+    "N:e.f incomplete/edge-compact",
+    "N:e.g incomplete/edge-compact"
+   ]
+  },
+  {
+   "id": "ACDC-0300",
+   "key": "VC-416",
+   "title": "Nested OR: F's issuer Q's KEL is absent from the bundle, and the other alternative is valid",
+   "description": "As VC-400, with the two edges in a nested group, but F's issuer Q's KEL is absent from the bundle. A sedi-1 verifier should find it valid: N's nested OR group needs one valid alternative, and g is one.",
+   "base": "VC-ORN",
+   "remove": {
+    "kels": [
+     "Qicp",
+     "ixn-rip-F",
+     "ixn-bup-F-1"
+    ]
+   },
+   "choices": [
+    "valid-is-interop",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0301",
+   "key": "VC-417",
+   "title": "Nested OR: F's issuer Q's KEL is absent from the bundle, and the other alternative fails a check",
+   "description": "As VC-416, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it incomplete: within an OR an absent alternative outranks a failed one, because supplying it could make the OR valid.",
+   "base": "VC-ORN",
+   "remove": {
+    "kels": [
+     "Qicp",
+     "ixn-rip-F",
+     "ixn-bup-F-1"
+    ]
+   },
+   "patch": {
+    "acdcs": {
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "G"
+      }
+     }
+    }
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-416",
+   "expect": [
+    "F incomplete/issuer-kel",
+    "N:e.grp.g invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0302",
+   "key": "VC-418",
+   "title": "Nested OR: F's registry update, and the other alternative is valid",
+   "description": "As VC-400, with the two edges in a nested group, but F's registry update, which Q's KEL anchors, is absent from the bundle. A sedi-1 verifier should find it valid: N's nested OR group needs one valid alternative, and g is one.",
+   "base": "VC-ORN",
+   "replace": {
+    "omit": [
+     "bup-F-1"
+    ]
+   },
+   "choices": [
+    "valid-is-interop",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0303",
+   "key": "VC-419",
+   "title": "Nested OR: F's registry update, and the other alternative fails a check",
+   "description": "As VC-418, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it incomplete: within an OR an absent alternative outranks a failed one, because supplying it could make the OR valid.",
+   "base": "VC-ORN",
+   "replace": {
+    "omit": [
+     "bup-F-1"
+    ]
+   },
+   "patch": {
+    "acdcs": {
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "G"
+      }
+     }
+    }
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-418",
+   "expect": [
+    "F incomplete/registry-unseen",
+    "N:e.grp.g invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0304",
+   "key": "VC-420",
+   "title": "Nested OR: the far node F is absent from the bundle, and the other alternative is valid",
+   "description": "As VC-400, with the two edges in a nested group, but the far node F is absent from the bundle. A sedi-1 verifier should find it valid: N's nested OR group needs one valid alternative, and g is one.",
+   "base": "VC-ORN",
+   "replace": {
+    "omit": [
+     "F"
+    ]
+   },
+   "choices": [
+    "valid-is-interop",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0305",
+   "key": "VC-421",
+   "title": "Nested OR: the far node F is absent from the bundle, and the other alternative fails a check",
+   "description": "As VC-420, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it incomplete: within an OR an absent alternative outranks a failed one, because supplying it could make the OR valid.",
+   "base": "VC-ORN",
+   "replace": {
+    "omit": [
+     "F"
+    ]
+   },
+   "patch": {
+    "acdcs": {
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "G"
+      }
+     }
+    }
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-420",
+   "expect": [
+    "N:e.grp.f incomplete/far-absent",
+    "N:e.grp.g invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0306",
+   "key": "VC-422",
+   "title": "Nested OR: F's schema S2 is absent from the bundle, and the other alternative is valid",
+   "description": "As VC-400, with the two edges in a nested group, but F's schema S2 is absent from the bundle. A sedi-1 verifier should find it valid: N's nested OR group needs one valid alternative, and g is one.",
+   "base": "VC-ORN",
+   "replace": {
+    "omit": [
+     "S2"
+    ]
+   },
+   "choices": [
+    "valid-is-interop",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0307",
+   "key": "VC-423",
+   "title": "Nested OR: F's schema S2 is absent from the bundle, and the other alternative fails a check",
+   "description": "As VC-422, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it incomplete: within an OR an absent alternative outranks a failed one, because supplying it could make the OR valid.",
+   "base": "VC-ORN",
+   "replace": {
+    "omit": [
+     "S2"
+    ]
+   },
+   "patch": {
+    "acdcs": {
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "G"
+      }
+     }
+    }
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-422",
+   "expect": [
+    "F incomplete/schema-absent",
+    "N:e.grp.g invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0308",
+   "key": "VC-424",
+   "title": "Nested OR: N is presented with its edge f compacted to its SAID, and the other alternative is valid",
+   "description": "As VC-400, with the two edges in a nested group, but N is presented with its edge f compacted to its SAID. A sedi-1 verifier should find it valid: N's nested OR group needs one valid alternative, and g is one.",
+   "base": "VC-ORN",
+   "patch": {
+    "acdcs": {
+     "N": {
+      "form": {
+       "compact": [
+        "e.grp.f"
+       ]
+      }
+     }
+    }
+   },
+   "choices": [
+    "valid-is-interop",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0309",
+   "key": "VC-425",
+   "title": "Nested OR: N is presented with its edge f compacted to its SAID, and the other alternative fails a check",
+   "description": "As VC-424, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it incomplete: within an OR an absent alternative outranks a failed one, because supplying it could make the OR valid.",
+   "base": "VC-ORN",
+   "patch": {
+    "acdcs": {
+     "N": {
+      "form": {
+       "compact": [
+        "e.grp.f"
+       ]
+      }
+     },
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "G"
+      }
+     }
+    }
+   },
+   "choices": [
+    "unresolved-grading",
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-424",
+   "expect": [
+    "N:e.grp.f incomplete/edge-compact",
+    "N:e.grp.g invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0310",
+   "key": "VC-426",
+   "title": "Flat OR: both alternatives fail a check",
+   "description": "As VC-400, but F and G are both issued to H, so both edges' I2I fail. A sedi-1 verifier should find it invalid: no alternative is valid, and no evidence could make either one valid.",
+   "base": "VC-ORF",
+   "patch": {
+    "acdcs": {
+     "F": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "F"
+      }
+     },
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "G"
+      }
+     }
+    }
+   },
+   "choices": [
+    "failure-precedence",
+    "chain-strict"
+   ],
+   "triage": "Accepting it accepts a credential whose evidence fails a check.",
+   "pair": "VC-400",
+   "expect": [
+    "N:e.f invalid/i2i-issuee",
+    "N:e.g invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0311",
+   "key": "VC-427",
+   "title": "Flat OR: the edge f names NOT, which sedi-1 version 1 does not evaluate, and the other alternative is valid",
+   "description": "As VC-400, but the edge f names NOT, which sedi-1 version 1 does not evaluate. A sedi-1 verifier should find it valid: the OR needs one valid alternative, and g is one.",
+   "base": "VC-ORF",
+   "patch": {
+    "acdcs": {
+     "N": {
+      "e": {
+       "d": "",
+       "o": "OR",
+       "f": {
+        "d": "",
+        "n": {
+         "acdc": "F"
+        },
+        "o": "NOT"
+       },
+       "g": {
+        "d": "",
+        "n": {
+         "acdc": "G"
+        },
+        "o": "I2I"
+       }
+      }
+     }
+    }
+   },
+   "choices": [
+    "valid-is-interop",
+    "failure-precedence",
+    "unknown-operator"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0312",
+   "key": "VC-428",
+   "title": "Flat OR: the edge f names NOT, which sedi-1 version 1 does not evaluate, and the other alternative fails a check",
+   "description": "As VC-427, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it invalid: no alternative is valid, and no evidence could make either one valid.",
+   "base": "VC-ORF",
+   "patch": {
+    "acdcs": {
+     "N": {
+      "e": {
+       "d": "",
+       "o": "OR",
+       "f": {
+        "d": "",
+        "n": {
+         "acdc": "F"
+        },
+        "o": "NOT"
+       },
+       "g": {
+        "d": "",
+        "n": {
+         "acdc": "G"
+        },
+        "o": "I2I"
+       }
+      }
+     },
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "G"
+      }
+     }
+    }
+   },
+   "choices": [
+    "failure-precedence",
+    "unknown-operator"
+   ],
+   "triage": "Accepting it accepts a credential whose evidence fails a check.",
+   "pair": "VC-427",
+   "expect": [
+    "N:e.f invalid/operator-unknown",
+    "N:e.g invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0313",
+   "key": "VC-429",
+   "title": "Flat OR: F's registry inception is of type vcp, a kind sedi-1 does not read, and the other alternative is valid",
+   "description": "As VC-400, but F's registry inception is of type vcp, a kind sedi-1 does not read. A sedi-1 verifier should find it valid: the OR needs one valid alternative, and g is one.",
+   "base": "VC-ORF",
+   "patch": {
+    "registries": {
+     "rip-F": {
+      "alter": [
+       {
+        "path": "t",
+        "value": "vcp"
+       }
+      ]
+     }
+    }
+   },
+   "choices": [
+    "valid-is-interop",
+    "failure-precedence",
+    "unresolved-grading"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0314",
+   "key": "VC-430",
+   "title": "Flat OR: F's registry inception is of type vcp, a kind sedi-1 does not read, and the other alternative fails a check",
+   "description": "As VC-429, but G is issued to H, so g's I2I fails. A sedi-1 verifier should find it invalid: no alternative is valid, and no evidence could make either one valid.",
+   "base": "VC-ORF",
+   "patch": {
+    "registries": {
+     "rip-F": {
+      "alter": [
+       {
+        "path": "t",
+        "value": "vcp"
+       }
+      ]
+     }
+    },
+    "acdcs": {
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "G"
+      }
+     }
+    }
+   },
+   "choices": [
+    "failure-precedence",
+    "unresolved-grading"
+   ],
+   "triage": "Accepting it accepts a credential whose evidence fails a check.",
+   "pair": "VC-429",
+   "expect": [
+    "F invalid/registry-kind",
+    "N:e.g invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0315",
+   "key": "VC-450",
+   "title": "DI2I across a two-level delegation chain",
+   "description": "N, issued by E to H, has an edge to F, issued by Q to R, under DI2I. R delegates D and D delegates E, as the bundle's KELs show. A sedi-1 verifier should find it valid: DI2I reaches any depth of the delegation chain.",
+   "base": "VC-U2",
+   "choices": [
+    "valid-is-interop",
+    "delegated-issuer"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0316",
+   "key": "VC-451",
+   "title": "DI2I to a credential issued outside the near issuer's delegation chain",
+   "description": "As VC-450, but F is issued to Q, which is not in E's delegation chain. A sedi-1 verifier should find it invalid.",
+   "base": "VC-U2",
+   "patch": {
+    "acdcs": {
+     "F": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "Q"
+       },
+       "name": "F"
+      }
+     }
+    }
+   },
+   "choices": [
+    "delegated-issuer"
+   ],
+   "triage": "Accepting it lets any delegate claim a credential issued to someone outside its chain.",
+   "pair": "VC-450",
+   "expect": [
+    "N:e.le invalid/di2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0317",
+   "key": "VC-452",
+   "title": "DI2I with the middle delegate's KEL withheld",
+   "description": "As VC-450, but D's KEL is absent from the bundle, so E's delegated inception cannot be verified and E's delegation chain is unknown. A sedi-1 verifier should find it incomplete: supplying D's KEL could make the edge hold.",
+   "base": "VC-U2",
+   "remove": {
+    "kels": [
+     "Dicp",
+     "Dixn"
+    ]
+   },
+   "choices": [
+    "unresolved-grading",
+    "delegated-issuer"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the absent evidence could make valid; accepting it accepts evidence the verifier never evaluated.",
+   "pair": "VC-450",
+   "expect": [
+    "N incomplete/issuer-kel",
+    "N:e.le incomplete/di2i-chain"
+   ]
+  },
+  {
+   "id": "ACDC-0318",
+   "key": "VC-460",
+   "title": "A bundle at the maximum of 15 ACDCs",
+   "description": "N, issued by I to H, has 14 edges under AND, each to a credential issued by Q to I, so the bundle holds 15 ACDCs. A sedi-1 verifier should find it valid.",
+   "base": "VC-FAN",
+   "choices": [
+    "valid-is-interop",
+    "bounds"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0319",
+   "key": "VC-461",
+   "title": "A bundle past the maximum of 15 ACDCs",
+   "description": "As VC-460, but N has a 15th edge, to one more credential issued by Q to I, so the bundle holds 16 ACDCs. A sedi-1 verifier should find it invalid: a bundle past a maximum is refused, whatever its edges need.",
+   "base": "VC-FAN",
+   "append": {
+    "registries": [
+     {
+      "name": "rip-F14",
+      "t": "rip",
+      "issuer": "Q"
+     },
+     {
+      "name": "bup-F14-1",
+      "t": "bup",
+      "registry": "rip-F14",
+      "disclose": true,
+      "state": {
+       "u": "s-F14-0",
+       "td": {
+        "acdc": "F14"
+       },
+       "ts": "issued"
+      }
+     }
+    ],
+    "events": [
+     {
+      "name": "ixn-rip-F14",
+      "aid": "Q",
+      "t": "ixn",
+      "a": [
+       {
+        "registry": "rip-F14",
+        "shape": "isd"
+       }
+      ]
+     },
+     {
+      "name": "ixn-bup-F14-1",
+      "aid": "Q",
+      "t": "ixn",
+      "a": [
+       {
+        "registry": "bup-F14-1",
+        "shape": "isd"
+       }
+      ]
+     }
+    ],
+    "kels": [
+     {
+      "event": "ixn-rip-F14",
+      "sigs": [
+       "Q0"
+      ]
+     },
+     {
+      "event": "ixn-bup-F14-1",
+      "sigs": [
+       "Q0"
+      ]
+     }
+    ],
+    "acdcs": [
+     {
+      "name": "F14",
+      "issuer": "Q",
+      "schema": "S1",
+      "registry": "rip-F14",
+      "form": "expanded",
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "I"
+       },
+       "name": "F14"
+      }
+     }
+    ]
+   },
+   "patch": {
+    "acdcs": {
+     "N": {
+      "e": {
+       "d": "",
+       "e0": {
+        "d": "",
+        "n": {
+         "acdc": "F0"
+        },
+        "o": "I2I"
+       },
+       "e1": {
+        "d": "",
+        "n": {
+         "acdc": "F1"
+        },
+        "o": "I2I"
+       },
+       "e2": {
+        "d": "",
+        "n": {
+         "acdc": "F2"
+        },
+        "o": "I2I"
+       },
+       "e3": {
+        "d": "",
+        "n": {
+         "acdc": "F3"
+        },
+        "o": "I2I"
+       },
+       "e4": {
+        "d": "",
+        "n": {
+         "acdc": "F4"
+        },
+        "o": "I2I"
+       },
+       "e5": {
+        "d": "",
+        "n": {
+         "acdc": "F5"
+        },
+        "o": "I2I"
+       },
+       "e6": {
+        "d": "",
+        "n": {
+         "acdc": "F6"
+        },
+        "o": "I2I"
+       },
+       "e7": {
+        "d": "",
+        "n": {
+         "acdc": "F7"
+        },
+        "o": "I2I"
+       },
+       "e8": {
+        "d": "",
+        "n": {
+         "acdc": "F8"
+        },
+        "o": "I2I"
+       },
+       "e9": {
+        "d": "",
+        "n": {
+         "acdc": "F9"
+        },
+        "o": "I2I"
+       },
+       "e10": {
+        "d": "",
+        "n": {
+         "acdc": "F10"
+        },
+        "o": "I2I"
+       },
+       "e11": {
+        "d": "",
+        "n": {
+         "acdc": "F11"
+        },
+        "o": "I2I"
+       },
+       "e12": {
+        "d": "",
+        "n": {
+         "acdc": "F12"
+        },
+        "o": "I2I"
+       },
+       "e13": {
+        "d": "",
+        "n": {
+         "acdc": "F13"
+        },
+        "o": "I2I"
+       },
+       "e14": {
+        "d": "",
+        "n": {
+         "acdc": "F14"
+        },
+        "o": "I2I"
+       }
+      }
+     }
+    }
+   },
+   "choices": [
+    "bounds"
+   ],
+   "triage": "Accepting it lets a holder make a verifier's provenance walk as long as it likes.",
+   "pair": "VC-460",
+   "expect": [
+    "N invalid/bound-bundle-acdcs"
+   ]
+  },
+  {
+   "id": "ACDC-0320",
+   "key": "VC-462",
+   "title": "An over-limit far node beside a withheld registry update",
+   "description": "As VC-01, but G's attribute value is 4097 bytes, past the maximum, and F's registry update is absent from the bundle. A sedi-1 verifier should find it invalid: a breach is a refusal, and it outranks the absence.",
+   "base": "VC-P",
+   "beyond_bound": "attribute_bytes",
+   "patch": {
+    "acdcs": {
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "I"
+       },
+       "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     }
+    }
+   },
+   "replace": {
+    "omit": [
+     "bup-F-1"
+    ]
+   },
+   "choices": [
+    "bounds",
+    "failure-precedence"
+   ],
+   "triage": "Answering incomplete turns a refusal into a retry, and two verifiers would disagree; accepting it is worse.",
+   "pair": "VC-01",
+   "expect": [
+    "G invalid/bound-attribute-bytes"
+   ]
+  },
+  {
+   "id": "ACDC-0321",
+   "key": "VC-463",
+   "title": "An over-limit far node beside a broken SAID",
+   "description": "As VC-01, but G's attribute value is 4097 bytes, past the maximum, and N's attribute value is changed after its SAIDs were computed. A sedi-1 verifier should find it invalid.",
+   "base": "VC-P",
+   "beyond_bound": "attribute_bytes",
+   "patch": {
+    "acdcs": {
+     "G": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "I"
+       },
+       "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     },
+     "N": {
+      "alter": [
+       {
+        "path": "a.name",
+        "value": "X"
+       }
+      ]
+     }
+    }
+   },
+   "choices": [
+    "bounds"
+   ],
+   "triage": "Accepting it accepts a credential whose evidence fails a check.",
+   "pair": "VC-01",
+   "expect": [
+    "G invalid/bound-attribute-bytes"
+   ]
+  },
+  {
+   "id": "ACDC-0322",
+   "key": "VC-470",
+   "title": "NI2I and E1E on one edge",
+   "description": "As VC-01, but F is issued to H and the edge f's o is [NI2I, E1E]: no issuer relation, and N and F share their issuee. A sedi-1 verifier should find it valid.",
+   "base": "VC-P",
+   "patch": {
+    "acdcs": {
+     "F": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "F"
+      }
+     },
+     "N": {
+      "e": {
+       "d": "",
+       "f": {
+        "d": "",
+        "n": {
+         "acdc": "F"
+        },
+        "o": [
+         "NI2I",
+         "E1E"
+        ]
+       },
+       "g": {
+        "d": "",
+        "n": {
+         "acdc": "G"
+        },
+        "o": "I2I"
+       }
+      }
+     }
+    }
+   },
+   "choices": [
+    "valid-is-interop",
+    "operator-shape",
+    "operator-list"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0323",
+   "key": "VC-471",
+   "title": "I2I and E1E on one edge, where only E1E holds",
+   "description": "As VC-470, but the edge f's o is [I2I, E1E]. E1E holds, but N's issuer I is not F's issuee, so I2I fails. A sedi-1 verifier should find it invalid: E1E conflicts with none of the issuer operators, so it stands beside I2I rather than replacing it.",
+   "base": "VC-P",
+   "patch": {
+    "acdcs": {
+     "F": {
+      "a": {
+       "d": "",
+       "i": {
+        "aid": "H"
+       },
+       "name": "F"
+      }
+     },
+     "N": {
+      "e": {
+       "d": "",
+       "f": {
+        "d": "",
+        "n": {
+         "acdc": "F"
+        },
+        "o": [
+         "I2I",
+         "E1E"
+        ]
+       },
+       "g": {
+        "d": "",
+        "n": {
+         "acdc": "G"
+        },
+        "o": "I2I"
+       }
+      }
+     }
+    }
+   },
+   "choices": [
+    "operator-shape",
+    "operator-list"
+   ],
+   "triage": "Accepting it reads E1E as overriding I2I and admits a credential the issuer bound to someone else.",
+   "pair": "VC-470",
+   "expect": [
+    "N:e.f invalid/i2i-issuee"
+   ]
+  },
+  {
+   "id": "ACDC-0324",
+   "key": "VC-480",
+   "title": "Streams without a genus-version code",
+   "description": "As VC-01, but no ACDC or registry event in the bundle, the presented N included, opens with a genus-version code, and N carries a source seal couple at -S##. A sedi-1 verifier should find it valid: it reads them under the CESR 2.00 tables.",
+   "base": "VC-P",
+   "patch": {
+    "acdcs": {
+     "F": {
+      "genus": false
+     },
+     "G": {
+      "genus": false
+     },
+     "N": {
+      "genus": false,
+      "source_seal": "ixn-bup-N-1"
+     }
+    },
+    "registries": {
+     "rip-F": {
+      "genus": false
+     },
+     "bup-F-1": {
+      "genus": false
+     },
+     "rip-G": {
+      "genus": false
+     },
+     "bup-G-1": {
+      "genus": false
+     },
+     "rip-N": {
+      "genus": false
+     },
+     "bup-N-1": {
+      "genus": false
+     }
+    }
+   },
+   "choices": [
+    "valid-is-interop",
+    "default-genus",
+    "seal-couple-code"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0325",
+   "key": "VC-481",
+   "title": "A stream without a genus-version code whose source seal is counted -T##",
+   "description": "As VC-480, but N's source seal couple is counted -T##, which under the CESR 2.00 tables is not the seal couple. A sedi-1 verifier should find it invalid.",
+   "base": "VC-P",
+   "patch": {
+    "acdcs": {
+     "F": {
+      "genus": false
+     },
+     "G": {
+      "genus": false
+     },
+     "N": {
+      "genus": false,
+      "source_seal": {
+       "event": "ixn-bup-N-1",
+       "code": "-T"
+      }
+     }
+    },
+    "registries": {
+     "rip-F": {
+      "genus": false
+     },
+     "bup-F-1": {
+      "genus": false
+     },
+     "rip-G": {
+      "genus": false
+     },
+     "bup-G-1": {
+      "genus": false
+     },
+     "rip-N": {
+      "genus": false
+     },
+     "bup-N-1": {
+      "genus": false
+     }
+    }
+   },
+   "choices": [
+    "default-genus",
+    "seal-couple-code"
+   ],
+   "triage": "Reading a genus-less stream under the 1.00 tables accepts a group the 2.00 tables give another meaning, and two verifiers disagree on the same bytes.",
+   "pair": "VC-480",
+   "expect": [
+    "N invalid/attachments"
    ]
   }
  ]

@@ -10,7 +10,7 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 default-operator: When an edge's o is absent or names none of I2I, NI2I, DI2I or E1E, I2I is appended if the far node has an issuee and NI2I if it has none. sedi-1 unresolved-grading: A verdict is graded three ways: invalid when a check failed, incomplete when something the verdict needs is absent or cannot be evaluated, and never valid in either case.",
+      "basis": "sedi-1 default-operator: When an edge's o is absent or names none of I2I, NI2I, DI2I or E1E, I2I is appended if the far node has an issuee and NI2I if it has none. sedi-1 unresolved-grading: A verdict is the relying party's action: valid is accept, invalid is reject, incomplete is retry. invalid when a check failed or when something is permanently outside what sedi-1 evaluates (an unknown operator, NOT, a registry kind sedi-1 does not read, anything past a maximum); incomplete when something the verdict needs is absent and could be supplied (a KEL, a registry event, a far node, a schema, a disclosure). So no evidence added to a bundle turns invalid into valid.",
       "check": "verdict",
       "choices": [
         "default-operator",

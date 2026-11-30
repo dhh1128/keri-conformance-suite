@@ -222,8 +222,8 @@ CASE = obj(
         "superseded_by": string(CASE_ID),
         "dag": DAG,
         "as_of": AS_OF,
-        # A layered profile's case past one of its maxima (this.i 7qx6tl5p): its verdicts ask
-        # only that it is not valid.
+        # A layered profile's case past one of its maxima (this.i 7qx6tl5p): its verdicts never
+        # ask for valid, and sedi-1's ask for invalid (this.i 4hk8qk32).
         "beyond_bound": string("^[a-z][a-z0-9_]*$"),
     },
 )
@@ -255,10 +255,10 @@ def _cross_field_problem(case: dict) -> str | None:
     if "beyond_bound" in case:
         if not acdc:
             return 'only an acdc.verify case carries "beyond_bound"'
-        if any(a["check"] != "verdict" or a["expected"] != "not-valid"
+        if any(a["check"] != "verdict" or a["expected"] == "valid"
                for a in case["assertions"]):
-            return ('a case past a maximum ("beyond_bound") asks only that it is not valid: '
-                    'every assertion is a verdict of not-valid')
+            return ('a case past a maximum ("beyond_bound") asks that it is not valid: every '
+                    'assertion is a verdict other than valid')
     checks = OPERATION_CHECKS[case["operation"]]
     for n, assertion in enumerate(case["assertions"]):
         if assertion["check"] not in checks:

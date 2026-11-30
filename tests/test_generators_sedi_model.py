@@ -162,7 +162,7 @@ def test_the_registry_inception():
     assert reasons(run(frag)[0]) == ["incomplete/registry-absent"]
     frag = world({"A": cred("I")}, "A")
     frag["registries"][0]["alter"] = [{"path": "t", "value": "vcp"}]
-    assert reasons(run(frag)[0]) == ["incomplete/registry-kind"]
+    assert reasons(run(frag)[0]) == ["invalid/registry-kind"]
 
 
 def test_revocation_and_the_head():
@@ -265,11 +265,12 @@ def test_a_valid_one_hop_chain():
     ("NI2I", "valid", []),
     ("DI2I", "valid", []),
     (["NI2I", "I2I"], "valid", []),
-    ("XYZ", "incomplete", ["incomplete/operator-unknown"]),
-    (["I2I", "XYZ"], "incomplete", ["incomplete/operator-unknown"]),
-    ("NOT", "incomplete", ["incomplete/operator-unknown"]),
-    ([1], "incomplete", ["incomplete/operator-shape"]),
-    ({"x": "I2I"}, "incomplete", ["incomplete/operator-shape"]),
+    # An operator sedi-1 does not evaluate is permanent, so it is a refusal (this.i 4hk8qk32).
+    ("XYZ", "invalid", ["invalid/operator-unknown"]),
+    (["I2I", "XYZ"], "invalid", ["invalid/operator-unknown"]),
+    ("NOT", "invalid", ["invalid/operator-unknown"]),
+    ([1], "invalid", ["invalid/operator-shape"]),
+    ({"x": "I2I"}, "invalid", ["invalid/operator-shape"]),
     ([["I2I"]], "invalid", ["invalid/operator-shape"]),
 ])
 def test_unary_operator_shapes(o, verdict, found):
@@ -355,9 +356,14 @@ def test_a_far_attribute_block_presented_compact_hides_the_issuee(o, far_issuee)
     assert reasons(run(frag)[0]) == ["incomplete/e1e-hidden"]
 
 
-def test_edge_blocks_carry_their_own_said():
-    frag = world(single(d=None), "N")
-    assert reasons(run(frag)[0]) == ["invalid/edge-said"]
+def test_an_edge_blocks_said_is_optional_but_checked_when_present():
+    """edge-said (this.i 02s54tpy): ACDC line 1154 makes d optional, and sedi-1 no longer
+    requires it; a d that is there must still be its block's SAID."""
+    assert run(world(single(d=None), "N"))[0].verdict == sm.VALID
+    frag = world(single(), "N")
+    near = next(a for a in frag["acdcs"] if a["name"] == "N")
+    near["e"]["le"]["d"] = 7
+    assert "invalid/edge-said" in reasons(run(frag)[0])
 
 
 def test_a_far_node_that_is_absent_fails_or_is_revoked():
@@ -393,23 +399,40 @@ def test_groups_and_or():
     assert reasons(run(world(creds, "N"))[0]) == ["invalid/revoked"]
     del creds["N"]["e"]["o"]
     assert reasons(run(world(creds, "N"))[0]) == ["invalid/revoked"]
-    # OR: an unresolved alternative and a valid one is valid; a failed and an unresolved one is
-    # invalid (failure-precedence).
+    # OR: an unknown operator is a refusal, so beside a revoked alternative both are refused,
+    # and beside a valid one the OR holds.
     creds["N"]["e"] = {"d": "", "o": "OR", "f": edge("F", "XYZ"), "g": edge("G")}
-    assert reasons(run(world(creds, "N"))[0]) == ["incomplete/operator-unknown",
-                                                  "invalid/revoked"]
+    assert reasons(run(world(creds, "N"))[0]) == ["invalid/operator-unknown", "invalid/revoked"]
     assert run(world(creds, "N"))[0].verdict == sm.INVALID
     creds["G"]["states"] = ("issued",)
     assert run(world(creds, "N"))[0].verdict == sm.VALID
     del creds["G"]
     creds["N"]["e"] = {"d": "", "o": "OR", "f": edge("F", "XYZ")}
-    assert run(world(creds, "N"))[0].verdict == sm.INCOMPLETE
+    assert run(world(creds, "N"))[0].verdict == sm.INVALID
+
+
+def test_under_or_an_absent_alternative_outranks_a_failed_one():
+    """Strong Kleene OR (this.i 4hk8qk32): the absent alternative might be valid, so the OR is
+    incomplete, and supplying it makes the OR valid; invalid is never cured by evidence."""
+    creds = {"F": cred("Q", "I"), "G": cred("R", "I", states=("issued", "revoked")),
+             "N": cred("I", "H", e={"d": "", "o": "OR", "f": edge("F"), "g": edge("G")})}
+    frag = world(creds, "N")
+    frag["omit"] = ["F"]
+    result, _ = run(frag)
+    assert result.verdict == sm.INCOMPLETE
+    assert reasons(result) == ["incomplete/far-absent", "invalid/revoked"]
+    assert run(world(creds, "N"))[0].verdict == sm.VALID
+    # Under AND the failure still outranks the absence.
+    creds["N"]["e"]["o"] = "AND"
+    frag = world(creds, "N")
+    frag["omit"] = ["F"]
+    assert run(frag)[0].verdict == sm.INVALID
 
 
 @pytest.mark.parametrize("e,found", [
     ({"d": "", "o": "OR"}, ["invalid/group-empty"]),
     ({"d": ""}, ["invalid/group-empty"]),
-    ({"d": "", "o": "NAND", "f": edge("F")}, ["incomplete/group-operator"]),
+    ({"d": "", "o": "NAND", "f": edge("F")}, ["invalid/group-operator"]),
     ({"d": "", "grp": {"d": "", "o": "AND"}}, ["invalid/group-empty"]),
     ({"d": "", "grp": {"d": "", "o": "OR", "f": edge("F")}}, []),
 ])
@@ -456,7 +479,7 @@ def test_presented_bytes_that_do_not_frame():
 def test_helpers():
     assert sm.combine([]) == sm.VALID
     assert sm.combine([sm.INCOMPLETE, sm.VALID], "OR") == sm.VALID
-    assert sm.combine([sm.INCOMPLETE, sm.INVALID], "OR") == sm.INVALID
+    assert sm.combine([sm.INCOMPLETE, sm.INVALID], "OR") == sm.INCOMPLETE
     assert sm.combine([sm.INCOMPLETE], "OR") == sm.INCOMPLETE
     assert sm.issuee(None) is None and sm.issuee({"a": "Ecompact"}) is ...
     assert sm.issuee({"A": ["agid"]}) is None and sm.issuee({"A": ["agid", "Eblock"]}) is ...
@@ -562,7 +585,7 @@ def test_an_unknown_group_operator_does_not_hide_a_failure_inside_it():
              "N": cred("I", "H", e={"d": "", "g": {"d": "", "o": "XOR", "le": edge("F")}})}
     result, _ = run(world(creds, "N"))
     assert result.verdict == sm.INVALID
-    assert reasons(result) == ["incomplete/group-operator", "invalid/revoked"]
+    assert reasons(result) == ["invalid/group-operator", "invalid/revoked"]
 
 
 def test_a_node_reached_by_two_paths_reports_once():
@@ -590,15 +613,15 @@ def test_an_unevaluable_operator_never_hides_a_failure_beside_it():
     creds["F"] = cred("Q", "I", states=("issued", "revoked"))
     result, _ = run(world(creds, "N"))
     assert result.verdict == sm.INVALID
-    assert reasons(result) == ["incomplete/operator-unknown", "invalid/revoked"]
+    assert reasons(result) == ["invalid/operator-unknown", "invalid/revoked"]
     creds = single(o=["XYZ", "I2I"])
     creds["F"] = cred("Q", "R")
-    assert reasons(run(world(creds, "N"))[0]) == ["incomplete/operator-unknown",
-                                                  "invalid/i2i-issuee"]
+    assert reasons(run(world(creds, "N"))[0]) == ["invalid/i2i-issuee",
+                                                  "invalid/operator-unknown"]
     creds = single(o=[1])
     creds["F"] = cred("Q", "R")
-    assert reasons(run(world(creds, "N"))[0]) == ["incomplete/operator-shape",
-                                                  "invalid/i2i-issuee"]
+    assert reasons(run(world(creds, "N"))[0]) == ["invalid/i2i-issuee",
+                                                  "invalid/operator-shape"]
 
 
 def test_an_edge_schema_absent_from_the_bundle_cannot_be_evaluated():
@@ -906,3 +929,81 @@ def test_the_bundle_check_passes_over_a_registry_stream_it_cannot_read():
     _, b = run(world({"A": cred("I")}, "A"))
     request = {**b.request, "registry": b.request["registry"] + [{"stream": "00"}]}
     assert sm.evaluate(T, request).verdict == sm.VALID
+
+
+@pytest.mark.parametrize("operator", ["AND", "OR"])
+def test_the_reduction_is_the_published_kleene_table(operator):
+    """Every multiset of verdicts up to three members reduces as docs/sedi/sedi.md's table says
+    (this.i 4hk8qk32): AND takes a failure first, OR a valid member first, and either takes an
+    absence before the remaining outcome."""
+    import itertools
+    values = (sm.VALID, sm.INVALID, sm.INCOMPLETE)
+    first, last = ((sm.INVALID, sm.VALID) if operator == "AND" else (sm.VALID, sm.INVALID))
+    for size in range(1, 4):
+        for grades in itertools.combinations_with_replacement(values, size):
+            want = (first if first in grades
+                    else sm.INCOMPLETE if sm.INCOMPLETE in grades else last)
+            assert sm.combine(list(grades), operator) == want, grades
+
+
+def test_not_has_a_table_though_sedi_1_does_not_evaluate_it():
+    assert [sm.negate(g) for g in (sm.VALID, sm.INVALID, sm.INCOMPLETE)] == [
+        sm.INVALID, sm.VALID, sm.INCOMPLETE]
+
+
+def _delegation(*links):
+    """KEL events by which each (delegator, delegate) in ``links`` incepts the delegate."""
+    events = []
+    for delegator, delegate in links:
+        events += [{"name": f"{delegator}ixn-{delegate}", "aid": delegator, "t": "ixn",
+                    "a": [{"event": f"{delegate}icp"}], "sigs": [f"{delegator}0"]},
+                   {"name": f"{delegate}icp", "aid": delegate, "t": "dip",
+                    "keys": [f"{delegate}0"], "next": [f"{delegate}1"],
+                    "delegator": delegator, "sigs": [f"{delegate}0"]}]
+    return events
+
+
+def test_di2i_follows_the_delegation_chain_to_any_depth():
+    """DI2I (this.i 9upf2c5h): R delegates D1, D1 delegates D2, and D2 issues N with a DI2I edge
+    to F, which is issued to R; the edge holds. A delegate whose chain does not reach R fails."""
+    creds = {"F": cred("Q", "R"), "N": cred("D2", "H", e={"d": "", "le": edge("F", "DI2I")})}
+    result, _ = run(world(creds, "N", extra_aids=_delegation(("R", "D1"), ("D1", "D2"))))
+    assert result.verdict == sm.VALID, result.tags()
+    creds["F"] = cred("Q", "Q")
+    result, _ = run(world(creds, "N", extra_aids=_delegation(("R", "D1"), ("D1", "D2"))))
+    assert reasons(result) == ["invalid/di2i-issuee"]
+
+
+def test_a_delegation_chain_with_a_missing_link_is_incomplete():
+    """The middle delegate's KEL is withheld, so the chain cannot be followed back to R; more
+    evidence could complete it, so the edge is incomplete, not invalid."""
+    creds = {"F": cred("Q", "R"), "N": cred("D2", "H", e={"d": "", "le": edge("F", "DI2I")})}
+    frag = world(creds, "N", extra_aids=_delegation(("R", "D1"), ("D1", "D2")))
+    frag["kels"] = [k for k in frag["kels"] if k["event"] != "D1icp"]
+    assert reasons(run(frag)[0]) == ["incomplete/di2i-chain", "incomplete/issuer-kel"]
+
+
+def test_a_stream_without_a_genus_code_is_read_under_the_2_00_tables():
+    """CSR-F1 (this.i 02s54tpy): no leading genus-version code means genus 2.00."""
+    frag = world(single(), "N")
+    for item in frag["acdcs"] + frag["registries"]:
+        item["genus"] = False
+    result, b = run(frag)
+    assert result.verdict == sm.VALID, result.tags()
+    genus = am.GENUS.hex()
+    assert not any(e["stream"].startswith(genus)
+                   for e in [b.request["presented"], *b.request["acdcs"], *b.request["registry"]])
+
+
+def test_a_bundle_holds_at_most_the_maximum_number_of_acdcs():
+    """KRT-F5 (this.i 2gk7nmhm): the provenance walk is bounded by the ACDCs a bundle carries,
+    the presented one included, whatever the edges reach."""
+    limit = sm.MAXIMA["bundle_acdcs"]
+    def fan(total):
+        creds = {f"F{k}": cred("Q", "I") for k in range(total - 1)}
+        creds["N"] = cred("I", "H", e={"d": "", **{f"le{k}": edge(f"F{k}")
+                                                   for k in range(total - 1)}})
+        return world(creds, "N")
+    assert run(fan(limit))[0].verdict == sm.VALID
+    result, _ = run(fan(limit + 1))
+    assert result.verdict == sm.INVALID and reasons(result) == ["invalid/bound-bundle-acdcs"]

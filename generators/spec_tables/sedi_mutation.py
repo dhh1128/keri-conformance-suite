@@ -10,6 +10,7 @@ answer; the rest replace one function the model reads with a wrong one. A choice
 yet (a draft's open side) has no mutant run against it and is listed as such.
 """
 
+import contextlib
 import copy
 import pathlib
 from unittest import mock
@@ -23,16 +24,29 @@ from .regenerate import SEDI_RELEASED, SEDI_SOURCE, _load_json
 DOC = "docs/sedi/sedi-mutation.md"
 
 
-def _dropping(*reasons):
-    """A verifier that never makes the checks whose findings carry ``reasons``."""
-    evaluate = sm.evaluate
+@contextlib.contextmanager
+def _ignoring(ignored):
+    """A verifier for which every finding ``ignored(finding)`` names is made and then passes, so
+    the model's own tables combine what is left; recombining the remaining findings afterwards
+    would read every OR as an AND (this.i 4hk8qk32)."""
+    finding, evaluate = sm.Finding, sm.evaluate
+
+    def made(grade, where, reason):
+        f = finding(grade, where, reason)
+        return finding(sm.VALID, where, reason) if ignored(f) else f
 
     def wrong(t, request, trunks=None):
         result = evaluate(t, request, trunks)
-        kept = [f for f in result.findings if f.reason not in reasons]
-        return sm.Result(sm.combine([f.grade for f in kept]), kept, result.head)
+        return sm.Result(result.verdict, [f for f in result.findings if f.grade != sm.VALID],
+                         result.head)
 
-    return mock.patch.object(sm, "evaluate", wrong)
+    with mock.patch.object(sm, "Finding", made), mock.patch.object(sm, "evaluate", wrong):
+        yield
+
+
+def _dropping(*reasons):
+    """A verifier that never makes the checks whose findings carry ``reasons``."""
+    return _ignoring(lambda f: f.reason in reasons)
 
 
 def _grading(change):
@@ -46,29 +60,50 @@ def _grading(change):
     return mock.patch.object(sm, "evaluate", wrong)
 
 
+@contextlib.contextmanager
 def _near_only():
     """A verifier that judges the presented ACDC and its own edges' checks, but never lets a far
     node's own verdict reach it: the opposite of chain-strict."""
-    evaluate = sm.evaluate
+    evaluate, presented = sm.evaluate, set()
 
     def wrong(t, request, trunks=None):
-        result = evaluate(t, request, trunks)
         parsed = sm._parse(t, bytes.fromhex(request["presented"]["stream"]))
-        said = parsed[0].get("d") if parsed and isinstance(parsed[0], dict) else None
-        kept = [f for f in result.findings if f.where.split(".")[0] in (said, "presented")]
-        return sm.Result(sm.combine([f.grade for f in kept]), kept, result.head)
+        presented.clear()
+        presented.add(parsed[0].get("d") if parsed and isinstance(parsed[0], dict) else None)
+        return evaluate(t, request, trunks)
 
-    return mock.patch.object(sm, "evaluate", wrong)
+    with (_ignoring(lambda f: f.where.split(".")[0] not in (*presented, "presented")),
+          mock.patch.object(sm, "evaluate", wrong)):
+        yield
 
 
-def _unresolved_first(grades, operator="AND"):
-    """combine with something unevaluable outranking a failure."""
+def _precedence_reversed(grades, operator="AND"):
+    """combine with each table's middle step reversed: under AND something absent outranks a
+    failure, and under OR a failure outranks something absent, as the model did before
+    this.i 4hk8qk32."""
     if operator == "OR" and sm.VALID in grades:
         return sm.VALID
-    for grade in (sm.INCOMPLETE, sm.INVALID):
+    for grade in ((sm.INVALID, sm.INCOMPLETE) if operator == "OR"
+                  else (sm.INCOMPLETE, sm.INVALID)):
         if grade in grades:
             return grade
     return sm.VALID
+
+
+def _one_step(model, aid):
+    """DI2I that follows only a direct delegation."""
+    return _DELEGATORS(model, aid)[:1]
+
+
+_DELEGATORS = sm._SediModel.delegators
+
+
+def _genus_required(t, stream):
+    """A reader that refuses a stream opening with no genus-version code."""
+    return None if stream[:1] == b"{" else _PARSE(t, stream)
+
+
+_PARSE = sm._parse
 
 
 def _operators(change):
@@ -77,7 +112,7 @@ def _operators(change):
 
 
 def _scalar_only(o, operators):
-    return (None, sm.INCOMPLETE) if isinstance(o, list) else operators(o)
+    return (None, sm.INVALID) if isinstance(o, list) else operators(o)
 
 
 def _earliest_wins(o, operators):
@@ -125,7 +160,11 @@ MUTANTS = {
                          lambda: _dropping("bup-attachments", "rip-attachments", "attachments")),
     "blind-state-code": ("reads attachments it should refuse",
                          lambda: _dropping("bup-attachments", "rip-attachments", "attachments")),
-    "edge-said": ("does not require an edge's own SAID", lambda: _dropping("edge-said", "said")),
+    "edge-said": ("accepts an edge whose d is not its SAID", lambda: _dropping("edge-said", "said")),
+    "delegated-issuer": ("follows only a direct delegation for DI2I",
+                         lambda: mock.patch.object(sm._SediModel, "delegators", _one_step)),
+    "default-genus": ("refuses a stream with no genus-version code",
+                      lambda: mock.patch.object(sm, "_parse", _genus_required)),
     "unknown-operator": ("evaluates past an operator it does not know",
                          lambda: _dropping("operator-unknown")),
     "default-operator": ("never applies the default operator",
@@ -148,12 +187,11 @@ MUTANTS = {
     "unresolved-grading": ("accepts what it cannot evaluate",
                            lambda: _grading(lambda v: sm.VALID if v == sm.INCOMPLETE else v)),
     "valid-is-interop": ("refuses everything", lambda: _grading(lambda v: sm.INVALID)),
-    "failure-precedence": ("lets something it cannot evaluate outrank a failure",
-                           lambda: mock.patch.object(sm, "combine", _unresolved_first)),
+    "failure-precedence": (("reverses the tables' precedence: an absence outranks a failure "
+                            "under AND, and a failure outranks an absence under OR"),
+                           lambda: mock.patch.object(sm, "combine", _precedence_reversed)),
     "bounds": ("holds to no maxima",
-               lambda: _dropping("bound-registry-events", "bound-aggregate-blocks",
-                                 "bound-edge-group-depth", "bound-operator-list",
-                                 "bound-attribute-bytes", "bound-salt-chars")),
+               lambda: mock.patch.dict(sm.MAXIMA, {k: 10 ** 9 for k in sm.MAXIMA})),
     "no-1x": ("accepts the 1.x forms",
               lambda: _dropping("unframeable", "field-order", "no-registry")),
 }

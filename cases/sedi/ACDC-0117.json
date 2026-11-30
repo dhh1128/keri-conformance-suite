@@ -9,15 +9,15 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 edge-said: An edge block must carry its own SAID in d, first in the block; an edge without d, or whose d is not the SAID of its block, is not valid.",
+      "basis": "sedi-1 edge-said: An edge block's d is optional; when it is present it must be first in the block and the SAID of its block, and an edge whose d is not is not valid.",
       "check": "verdict",
       "choices": [
         "edge-said"
       ],
-      "expected": "invalid",
+      "expected": "valid",
       "id": "a1",
       "level": "INTEROP",
-      "note": "The sedi-1 model finds invalid (edge-said), so the verdict is invalid."
+      "note": "The sedi-1 model finds nothing that keeps the ACDC from valid."
     }
   ],
   "dag": {
@@ -30,7 +30,7 @@
     ],
     "root": "ENK2-JHSqpOIi2P3Fe5tPrKszpu30v9Kn5cQp7fThhO_"
   },
-  "description": "As SV-10, but the edge block carries no d. sedi-1 requires every edge to carry its own SAID. A sedi-1 verifier should find it invalid. Its positive pair is SV-10 (ACDC-0110), which differs from it only in the defect.",
+  "description": "As SV-10, but the edge block carries no d, which ACDC line 1154 makes optional and sedi-1 no longer requires. A sedi-1 verifier should find it valid.",
   "id": "ACDC-0117",
   "input": {
     "acdcs": [

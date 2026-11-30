@@ -139,8 +139,8 @@ The apply, offer and agree messages are out of scope for sedi-1 v1, and `docs/se
 
 ## 8. Verdict cases (the `verdict-cases` item)
 
-- **Triples.** Each unresolved cause gets three cases: the complete bundle (`valid`), the same bundle with the one item removed (`incomplete`), and the same bundle with the item present but corrupted (`invalid`). The causes are a missing KEL, registry event, far node or schema; an unknown operator; an unsupported registry kind; and an undecidable edge.
-- **Precedence**, per 3g4le6js. Each `incomplete` cause is combined with a broken SAID, a revocation and a failed `I2I`, and each combination expects `invalid`.
+- **Triples.** Each unresolved cause gets three cases: the complete bundle (`valid`), the same bundle with the one item removed (`incomplete`), and the same bundle with the item present but corrupted (`invalid`). The causes are a missing KEL, registry event, far node or schema; an unknown operator; an unsupported registry kind; and an undecidable edge. Since 4hk8qk32 an unknown operator and an unsupported registry kind are permanent, so their removed-item case expects `invalid` as well.
+- **Precedence**, per 3g4le6js as 4hk8qk32 revises it. Each cause is combined under `AND` with a broken SAID, a revocation and a failed `I2I`, and each combination expects `invalid`; the `OR` side is item 16.
 - **KEL state.** A KEL with a gap, a stale KEL (evaluation point before the anchor), and an absent KEL each map to their stated verdicts.
 - **Always-X self-tests.** Three adapters, always-valid, always-invalid and always-incomplete, each fail sedi-1. The same test asserts that acdc-v1.0 passes always-invalid and always-incomplete at MUST, so the difference between the two profiles stays visible.
 - **Nested-edge defects** are enumerated, each with its own case id and positive twin:
@@ -192,7 +192,7 @@ For each issue vector, the evidence pack verifies adapter A's `acdc.issue` outpu
   - edge-group nesting depth;
   - `o` list length;
   - attribute value and salt size.
-  Cases sit at each maximum and just above it. The just-above cases are marked beyond-bound under a case-schema exemption that applies only to them. They expect `invalid` (4hk8qk32) and never a hang, and the anything-but-an-answer rule already fails a hang. The provenance DAG has a maximum too, the number of distinct ACDCs reachable from the presented one (2gk7nmhm), with a case at it and one past it.
+  Cases sit at each maximum and just above it. The just-above cases are marked beyond-bound under a case-schema exemption that applies only to them. They expect `invalid` (4hk8qk32) and never a hang, and the anything-but-an-answer rule already fails a hang. The bundle has a maximum too, 15 ACDCs counting the presented one, which bounds the provenance walk (2gk7nmhm), with a case at it and one past it.
 
 ## 14. The prose profile
 

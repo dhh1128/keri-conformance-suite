@@ -4507,14 +4507,14 @@
    "id": "ACDC-0113",
    "key": "SV-13",
    "title": "Unknown operator",
-   "description": "As SV-10, but the edge's operator is XYZ, which sedi-1 does not know. A sedi-1 verifier should find it incomplete.",
+   "description": "As SV-10, but the edge's operator is XYZ, which sedi-1 does not evaluate. A sedi-1 verifier should find it invalid: no evidence could make it evaluable, so it is a refusal, not a retry.",
    "base": "SV-13",
    "choices": [
     "unknown-operator"
    ],
-   "triage": "Accepting it applies a weaker rule than the issuer wrote.",
+   "triage": "Answering incomplete tells the relying party to retry what no evidence can resolve; accepting it applies a weaker rule than the issuer wrote.",
    "expect": [
-    "N:e.le incomplete/operator-unknown"
+    "N:e.le invalid/operator-unknown"
    ],
    "pair": "SV-10"
   },
@@ -4561,16 +4561,12 @@
    "id": "ACDC-0117",
    "key": "SV-17",
    "title": "Edge without its own SAID",
-   "description": "As SV-10, but the edge block carries no d. sedi-1 requires every edge to carry its own SAID. A sedi-1 verifier should find it invalid.",
+   "description": "As SV-10, but the edge block carries no d, which ACDC line 1154 makes optional and sedi-1 no longer requires. A sedi-1 verifier should find it valid.",
    "base": "SV-17",
    "choices": [
     "edge-said"
    ],
-   "triage": "Accepting it accepts an edge that commits to nothing.",
-   "expect": [
-    "N:e.le invalid/edge-said"
-   ],
-   "pair": "SV-10"
+   "triage": "None: an acceptance."
   }
  ]
 }

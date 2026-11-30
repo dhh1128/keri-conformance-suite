@@ -1,28 +1,37 @@
 # sedi-1, SEDI's deployment profile
 
-sedi-1 is a deployment profile for KERI, CESR and ACDC, written for the State of Utah's SEDI program. It is a layered, non-normative profile: it adds nothing to the normative profiles it sits on (`cesr-v1.0`, `keri-v1.0.1`, `acdc-v1.0`), and settles each place where the specifications are silent or disagree and SEDI needs one reading in order to interoperate. Each such reading is a numbered choice, listed below with the reason for it and the specification text that would overturn it. The profile is maintained in the KERI Foundation's keri-conformance-suite and changes through pull requests to it. It is a draft at version 1; its machine-readable source is [`scenarios/sedi/profile.json`](https://github.com/keri-foundation/keri-conformance-suite/blob/main/scenarios/sedi/profile.json), from which `profiles/sedi-1.json` is built, and the plan it was built to is [the test plan](sedi-test-plan.md).
+sedi-1 is a deployment profile for KERI, CESR and ACDC, written for the State of Utah's SEDI program. It is a layered, non-normative profile over the normative profiles `cesr-v1.0`, `keri-v1.0.1` and `acdc-v1.0`. It settles each place where the specifications are silent or disagree and SEDI needs one reading in order to interoperate, and in a few places, each for a stated SEDI need, it binds its claimants beyond the text: seal-shape accepts a seal ACDC line 1922 does not, and the verdict rules below grade what the text leaves informative (this.i `02s54tpy`). Each such reading is a numbered choice, listed below with the reason for it and the specification text that would overturn it. The profile is maintained in the KERI Foundation's keri-conformance-suite and changes through pull requests to it. It is a draft at version 1; its machine-readable source is [`scenarios/sedi/profile.json`](https://github.com/keri-foundation/keri-conformance-suite/blob/main/scenarios/sedi/profile.json), from which `profiles/sedi-1.json` is built, and the plan it was built to is [the test plan](sedi-test-plan.md).
 
 A choice is a profile decision, not a finding about the specification. The choices that read the specification where it is silent or contradicts itself are being drafted as questions for its working group, and a different answer from the working group produces a new profile version, never an edit to this one.
 
 ## Claiming sedi-1
 
-An implementation claims sedi-1 by passing every sedi-1 case and its prerequisites' cases. It must offer the operations `cesr.parse`, `keri.process`, `exn.verify`, `acdc.verify`, `acdc.issue`, `acdc.present`, and declare the features `cesr.genus-2.00`, `cesr.serialization.json`, `crypto.ed25519`, `kel.basic`, `keri.version-2.x`, `acdc.version-2.x`, `acdc.edges`, `acdc.registry.bup`, `acdc.presentation`. A case that needs a feature the adapter does not declare is not run, so declaring fewer features cannot pass the profile: a claim needs them all.
+An implementation claims sedi-1 by passing every sedi-1 case and its prerequisites' cases. It must offer the operations `cesr.parse`, `keri.process`, `exn.verify`, `acdc.verify`, `acdc.issue`, `acdc.present`, and declare the features `cesr.genus-2.00`, `cesr.serialization.json`, `crypto.ed25519`, `kel.basic`, `kel.delegation`, `keri.version-2.x`, `acdc.version-2.x`, `acdc.edges`, `acdc.registry.bup`, `acdc.presentation`. A case that needs a feature the adapter does not declare is not run, so declaring fewer features cannot pass the profile: a claim needs them all.
 
 ## Verdicts
 
-A sedi-1 verifier answers `valid`, `invalid` or `incomplete`:
+A sedi-1 verdict is the relying party's action (this.i `4hk8qk32`). Two conforming verifiers reach the same one on the same bundle, which is what the rules below exist for.
 
-- `invalid` means a check failed. Nothing more in the bundle could cure it.
-- `incomplete` means something the verdict needs is absent or cannot be evaluated: a withheld registry event, an unknown operator, an undisclosed issuee. **`incomplete` is never an accept, provisional or otherwise.**
-- When a bundle holds both a failed check and something unevaluable, the verdict is `invalid` (failure-precedence), so adding an unknown operator to a forged credential cannot turn a reject into a retry.
-- `valid` holds only as of the registry head the verifier reports. A later revocation that the bundle does not carry is not reflected in it, which is why registry-evidence refuses a bundle whose issuer's KEL seals an event the bundle lacks.
+- `valid` is accept. It holds only as of the registry head the verifier reports. A later revocation that the bundle does not carry is not reflected in it, which is why registry-evidence refuses a bundle whose issuer's KEL seals an event the bundle lacks.
+- `invalid` is reject. A check failed, or something is permanently outside what sedi-1 evaluates: an unknown operator, `NOT`, a registry kind sedi-1 does not read, anything past a maximum. No evidence added to the bundle could make it `valid`.
+- `incomplete` is retry. Something the verdict needs is absent and could be supplied: a KEL, a registry event, a far node, a schema, the disclosure of a compacted block or a hidden issuee. **`incomplete` is never an accept, provisional or otherwise.**
 - `valid` does not mean unexpired. sedi-1 does not check any expiry an ACDC's attributes carry; that is the relying party's check.
+
+A node's verdict combines its own findings and its edge section's; an edge-group combines its members by its operator; an edge combines its own checks and its far node's verdict. Each combination uses these tables (failure-precedence):
+
+| Combining | Rule, in order |
+|---|---|
+| `AND` (and a node's own findings) | any `invalid` gives `invalid`; else any `incomplete` gives `incomplete`; else `valid` |
+| `OR` | any `valid` gives `valid`; else any `incomplete` gives `incomplete`; else `invalid` |
+| `NOT`, not applied in version 1 | `valid` and `invalid` swap; `incomplete` stays |
+
+So within an `AND` a failed check outranks something absent, and adding an unknown operator to a forged credential cannot turn a reject into a retry. Within an `OR` something absent outranks a failed check, because the absent alternative might be valid: answering `invalid` would final-reject a credential that more evidence makes `valid`. Both follow from one property: an `invalid` verdict stays `invalid` however much evidence is added. `tests/test_sedi_monotone.py` checks it over every verifier case by taking each item of evidence out in turn.
 
 ### The verdict cases
 
-[`scenarios/sedi/verdicts.json`](https://github.com/keri-foundation/keri-conformance-suite/blob/main/scenarios/sedi/verdicts.json) holds the cases that show the three verdicts apart (Utah's KERI-012; the test plan's item 8). Its first bundle, ACDC-0216, is a credential with two edges under `AND`, and is `valid`. Each cause of an unresolved verdict is then put on its first edge's side twice: once with the item absent or not evaluable (`incomplete`), and once with it present and failing a check (`invalid`). Each `incomplete` bundle is also combined with a broken SAID, a revocation and a failed `I2I`, and each of those is `invalid`:
+[`scenarios/sedi/verdicts.json`](https://github.com/keri-foundation/keri-conformance-suite/blob/main/scenarios/sedi/verdicts.json) holds the cases that show the three verdicts apart (Utah's KERI-012; the test plan's item 8). Its first bundle, ACDC-0216, is a credential with two edges under `AND`, and is `valid`. Each cause of an unresolved verdict is then put on its first edge's side twice: once with the item absent (`incomplete`), and once with it present and failing a check (`invalid`). Each `incomplete` bundle is also combined with a broken SAID, a revocation and a failed `I2I` under `AND`, and each of those is `invalid`. Two causes are permanent rather than curable, an unknown operator and a registry kind sedi-1 does not read, so their first case is `invalid` too:
 
-| Cause | `incomplete` | `invalid` | With a definite failure |
+| Cause | Absent or not evaluable | Present and failing | With a definite failure |
 |---|---|---|---|
 | The far issuer's KEL | ACDC-0217 | ACDC-0218 | ACDC-0219 to ACDC-0221 |
 | A registry event | ACDC-0222 | ACDC-0223 | ACDC-0224 to ACDC-0226 |
@@ -34,13 +43,15 @@ A sedi-1 verifier answers `valid`, `invalid` or `incomplete`:
 
 A KEL event whose signature fails is not part of the KEL, so a forged KEL reads as an absent one and is `incomplete`. The KEL's `invalid` case therefore corrupts what a correctly signed KEL says: its seal for the far node's registry update names the issuer instead of the registry. The KEL's other states are a gap before the anchors (ACDC-0252) and a KEL cut before an anchor (ACDC-0253), both `incomplete`. ACDC-0217 is the absent KEL.
 
-The nested-edge cases, ACDC-0254 to ACDC-0281, each pair a defect with its positive twin: a SAID mismatch, a schema mismatch and a missing far node at depth 2; a far node that is a registry event rather than a credential; a diamond with one revoked branch under `AND` and under `OR`; an `OR` whose first alternative is unresolved; a cycle among claimed SAIDs; each of `I2I`, `NI2I`, `DI2I` and `E1E` in a nested edge-group; an aggregate far node whose issuee block is undisclosed; an edge at depth 2 under the default operator, to a far node issued to someone else; and the same edge to a far node whose attribute block is presented compact, which hides whether it has an issuee and so which operator the default appends. Edge-groups nested past the maximum depth are ACDC-0183, with ACDC-0182 at the maximum. A provenance chain longer than 8 edges cannot be a case, because the case format bounds every bundle's DAG.
+The nested-edge cases, ACDC-0254 to ACDC-0281, each pair a defect with its positive twin: a SAID mismatch, a schema mismatch and a missing far node at depth 2; a far node that is a registry event rather than a credential; a diamond with one revoked branch under `AND` and under `OR`; an `OR` whose first alternative is an operator sedi-1 does not evaluate; a cycle among claimed SAIDs; each of `I2I`, `NI2I`, `DI2I` and `E1E` in a nested edge-group; an aggregate far node whose issuee block is undisclosed; an edge at depth 2 under the default operator, to a far node issued to someone else; and the same edge to a far node whose attribute block is presented compact, which hides whether it has an issuee and so which operator the default appends. Edge-groups nested past the maximum depth are ACDC-0183, with ACDC-0182 at the maximum. A provenance chain longer than 8 edges cannot be a case, because the case format bounds every bundle's DAG.
+
+The `OR` cases, ACDC-0284 to ACDC-0314, are the ones that tell the tables apart (test-plan item 16). ACDC-0284 is a flat `OR` with both alternatives valid. For each curable cause (the far issuer's KEL, a registry event, the far node, its schema, a compacted edge), one alternative is absent beside a valid one (`valid`), beside a failed one (`incomplete`), and beside another absent one (`incomplete`), flat and in a nested group. Two failed alternatives are `invalid` (ACDC-0310), and so is an alternative sedi-1 does not evaluate (`NOT`, a `vcp` registry) beside a failed one, while beside a valid one it is `valid`. ACDC-0315 to ACDC-0317 take `DI2I` across a two-level delegation chain, to a credential outside the chain, and with the middle delegate's KEL withheld. ACDC-0322 and ACDC-0323 show `E1E` standing beside an issuer operator rather than replacing it, and ACDC-0324 and ACDC-0325 read streams with no genus-version code.
 
 The always-X self-test, `tests/test_verdict_self_test.py`, runs a verifier that answers `valid` to everything, one that answers `invalid` and one that answers `incomplete` over every ACDC verifier case, read as if active. Each fails sedi-1, and acdc-v1.0 finds the last two conformant at MUST.
 
 ## Maxima
 
-A sedi-1 credential holds at most 64 events in its registry, 32 attribute blocks in an aggregate, edge groups nested 8 deep counting the edge section, 8 operators in one `o` list, 4096 bytes in one attribute value, and 44 characters in any `u`, the longest primitive one holds (choice `bounds`, this.i `7qx6tl5p`). Every maximum is checked on the whole credential, so no OR alternative can hide a breach. A credential past a maximum is never `valid`. A verifier may refuse it as `invalid` or decline to evaluate it as `incomplete`, and its cases accept either, but it must answer rather than hang.
+A sedi-1 credential holds at most 64 events in its registry, 32 attribute blocks in an aggregate, edge groups nested 8 deep counting the edge section, 8 operators in one `o` list, 4096 bytes in one attribute value, and 44 characters in any `u`, the longest primitive one holds, and a bundle holds at most 15 ACDCs, the presented one included, which bounds the provenance walk (choice `bounds`, this.i `7qx6tl5p` and `2gk7nmhm`). Every maximum is checked on the whole bundle, so no OR alternative can hide a breach. A credential or bundle past a maximum is `invalid`, never `incomplete` at the verifier's choice, since the two would compose to different parent verdicts, and a verifier must answer rather than hang. ACDC-0318 and ACDC-0319 sit at the bundle maximum and one past it; ACDC-0320 and ACDC-0321 put an over-limit far node beside a withheld registry update and beside a broken SAID.
 
 ## For relying parties
 
@@ -130,9 +141,9 @@ A schema that merely does not list `rd` leaves its top level open and admits one
 
 #### `blind-derivation`
 
-A blinded state's u is keripy's Blinder derivation: Argon2id with the event's sequence number in lowercase hex without leading zeros as the password and the 128-bit shared salt as the salt, at opslimit 2 and memlimit 64 MiB, giving 32 bytes encoded with the 256-bit salt code. A salt shorter than 128 bits is refused.
+A blinded state's u is keripy's Blinder derivation: Argon2id version 1.3 (0x13) with parallelism 1, the ASCII bytes of the event's sequence number in lowercase hex without leading zeros as the password, and the 16 raw bytes of the 128-bit shared salt as the salt, never its qualified Base64 text, at opslimit 2 and memlimit 64 MiB, giving 32 bytes encoded with the 256-bit salt code. A salt other than 128 bits is refused.
 
-Why: The text says only that the blind is derived from a shared salt and the event's sequence number (lines 2077, 2133 and 2135) and names no derivation; keripy's Blinder derives it this way. Line 2282 requires the shared salt to have about 128 bits of strength, and the blind's secrecy rests on that salt, not on the stretch: without the salt an observer cannot test both states, so the low stretch cost is not what protects it.
+Why: The text says only that the blind is derived from a shared salt and the event's sequence number (lines 2077, 2133 and 2135) and names no derivation; keripy's Blinder derives it this way. Line 2282 requires the shared salt to have about 128 bits of strength, and the blind's secrecy rests on that salt, not on the stretch: without the salt an observer cannot test both states, so the low stretch cost is not what protects it. keripy's Blinder calls libsodium's crypto_pwhash with ALG_ARGON2ID13, whose parallelism is 1, and its Salter takes only a 128-bit salt; naming both keeps a second implementation from deriving a well-formed but different u (this.i 2gk7nmhm).
 
 Overturned by: Specification text naming another derivation, path encoding or cost, or allowing a salt below 128 bits.
 
@@ -144,9 +155,9 @@ No case exercises it yet (this.i `2c8nsmr7`). Its cases wait for the answer to t
 
 The count code of a big blinded-state group is the 8-character code, keeping quadlet alignment.
 
-Why: ACDC lines 2062, 2145 and 2367 give a 9-character code, which breaks quadlet alignment; keripy uses 8.
+Why: ACDC lines 2062, 2145 and 2367 give a 9-character code, which cannot exist: a count code has no pad and fills whole quadlets. keripy uses 8. This reads around an ACDC erratum rather than settling an open question (this.i 2gk7nmhm).
 
-Overturned by: An ACDC correction that keeps a 9-character code.
+Overturned by: A change to CESR's count-code sizes, which would be a major CESR change.
 
 This choice is decided in this.i `8g9vtxvc`.
 
@@ -168,21 +179,31 @@ No case exercises it yet (this.i `2c8nsmr7`): its cases wait for a tagged specif
 
 A seal anchoring a registry event is the couple {s, d}, or the event seal {i, s, d} whose i is the registry's SAID; an i naming anything else, an extra field and a bare digest are refused.
 
-Why: ACDC line 1922 shows the couple {s, d}; keripy's SEDI tests anchor with the event seal {i, s, d}, so sedi-1 widens line 1922 to accept it (this.i 2082s6k4).
+Why: ACDC line 1922 says the seal's JSON representation MUST be the couple {s, d}; keripy's SEDI tests anchor with the event seal {i, s, d}, which names its registry where the couple cannot, so sedi-1 widens line 1922 to accept it and binds its claimants to do so (this.i 2082s6k4, 02s54tpy). Line 1918 says a seal can be as simple as the event's SAID; sedi-1 refuses that bare digest, because it names no sequence number.
 
 Overturned by: Specification text that admits a bare digest as an issuance seal, or that refuses the event seal {i, s, d} in that position.
 
 This choice is decided in this.i `2082s6k4`.
 
-This widens the ACDC specification. Line 1922 of the pinned v1.0 text says the transaction event seal's JSON representation MUST be the couple `{s, d}`; sedi-1 also accepts the event seal `{i, s, d}` when its `i` is the registry's SAID, because keripy's SEDI tests write that shape and it names its registry where the couple cannot (this.i 2082s6k4). An implementation that refuses the event seal is stricter than sedi-1 and conforms to the text; one that accepts it conforms to sedi-1.
+This widens the ACDC specification. Line 1922 of the pinned v1.0 text says the transaction event seal's JSON representation MUST be the couple `{s, d}`; sedi-1 also accepts the event seal `{i, s, d}` when its `i` is the registry's SAID, because keripy's SEDI tests write that shape and it names its registry where the couple cannot (this.i 2082s6k4). So sedi-1 binds its claimants beyond the text here: an implementation that refuses the event seal conforms to the specification but fails sedi-1, whose cases grade accepting it at INTEROP (ACDC-0101 and every verdict case built on it).
+
+#### `default-genus`
+
+A stream that opens with no genus-version code is read under the CESR 2.00 tables.
+
+Why: CESR names no default table (generators/SPEC-ISSUES.md, G1), and the 1.00 and 2.00 tables give -T## different meanings, so two claimants could read the same bytes differently. sedi-1 never accepts 1.x (no-1x), so 2.00 is the only reading it can mean (this.i 02s54tpy).
+
+Overturned by: A CESR rule that names a default table or makes a leading genus-version code mandatory.
+
+This choice is decided in this.i `02s54tpy`.
 
 #### `seal-couple-code`
 
 The count code of a seal couple group is -S##.
 
-Why: CESR lines 933 to 936 and keripy's 2.00 count-code table give -S##; ACDC line 1931 says -T##.
+Why: CESR lines 933 to 936 and keripy's 2.00 count-code table give -S##; ACDC line 1931 says -T##, which CESR's mandatory 2.00 table (line 878) assigns to another group. This reads around an ACDC erratum rather than settling an open question (this.i 2gk7nmhm).
 
-Overturned by: An ACDC correction that keeps -T##, with the CESR table changed to match.
+Overturned by: A change to CESR's 2.00 count-code table that reassigns -T##, which would be a major CESR change.
 
 This choice is decided in this.i `8g9vtxvc`.
 
@@ -190,23 +211,23 @@ This choice is decided in this.i `8g9vtxvc`.
 
 #### `edge-said`
 
-An edge block must carry its own SAID in d, first in the block; an edge without d, or whose d is not the SAID of its block, is not valid.
+An edge block's d is optional; when it is present it must be first in the block and the SAID of its block, and an edge whose d is not is not valid.
 
-Why: ACDC line 1154 makes an edge block's d optional and, when present, the SAID of its block; sedi-1 makes it required.
+Why: ACDC line 1154 makes an edge block's d optional and, when present, the SAID of its block. sedi-1 once required it; no SEDI need for that was shown, so it reads the text as written (this.i 02s54tpy).
 
-Overturned by: Specification text that makes an edge's d optional.
+Overturned by: A SEDI presentation or schema that needs every edge to be compacted or disclosed on its own, which would make d required.
 
-This choice is decided in this.i `8g9vtxvc`.
+This choice is decided in this.i `02s54tpy`.
 
 #### `unknown-operator`
 
-An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, cannot be evaluated: the verdict is incomplete, never valid.
+An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, and an o that is not a string or a list of strings, is one sedi-1 does not evaluate, and no evidence changes that: the verdict is invalid.
 
-Why: Every unary operator narrows what satisfies an edge, so skipping an unknown one would apply a more permissive rule than the issuer wrote. NOT waits for 67i2.
+Why: Skipping an unknown unary operator would apply a more permissive rule than the issuer wrote, and since no evidence could make it evaluable, a retry could never succeed (this.i 4hk8qk32). NOT inverts validity (line 1195), and NOT over chain-strict would let a forged or revoked far node satisfy an edge, so sedi-1 version 1 does not evaluate it; its table is stated under failure-precedence, and 67i2 tracks it.
 
-Overturned by: Specification text saying a validator skips operators it does not know.
+Overturned by: Specification text saying a validator skips operators it does not know, or giving NOT a meaning over a chain-strict verdict.
 
-This choice is decided in this.i `8g9vtxvc`.
+This choice is decided in this.i `4hk8qk32`.
 
 #### `default-operator`
 
@@ -217,6 +238,16 @@ Why: ACDC v1.1 (branch v1.1, spec-body.md line 1209) states this rule with E1E a
 Overturned by: A specification that replaces the rule, such as with per-group defaults (keripy #1556).
 
 This choice is decided in this.i `8g9vtxvc`.
+
+#### `delegated-issuer`
+
+DI2I holds when the near node's issuer is the far node's issuee or a delegate of it at any depth: an AID whose delegated inception, and its delegator's in turn, lead back to the far issuee in the bundle's verified KELs. Without the near issuer's verified KEL its delegation chain is unknown, and the edge is incomplete.
+
+Why: Lines 1194 and 1209 admit 'a delegated AID' and 'any delegated AIDs of the Issuee' and name no depth, so a one-step reading and a transitive one both conform to the text and disagree on a two-level chain (this.i 9upf2c5h). sedi-1 reads it transitively and requires kel.delegation of a claimant.
+
+Overturned by: Specification text that limits DI2I to a direct delegate or to a stated depth.
+
+This choice is decided in this.i `9upf2c5h`; security-relevant: getting it wrong admits what should be refused.
 
 #### `operator-list`
 
@@ -230,9 +261,9 @@ This choice is decided in this.i `8g9vtxvc`.
 
 #### `operator-shape`
 
-An empty o reads as an absent one and gets the default operator; among conflicting unary operators the latest wins, so [I2I, NI2I] is NI2I. An empty AND or OR edge-group and a nested list such as [[I2I]] are invalid.
+An empty o reads as an absent one and gets the default operator. I2I, NI2I and DI2I conflict, and the latest of them wins, so [I2I, NI2I] is NI2I; E1E conflicts with none of them and is checked as well, so [I2I, E1E] holds only when both do. An empty AND or OR edge-group and a nested list such as [[I2I]] are invalid.
 
-Why: ACDC lines 1197 and 1186 settle the empty o and the conflicting list; the text says nothing of an empty group or a nested list, which sedi-1 treats as malformed instructions, not unevaluable ones.
+Why: ACDC lines 1197 and 1186 settle the empty o and say the latest of conflicting operators wins, but do not say which conflict; I2I, NI2I and DI2I each state the issuer relation and so contradict one another, while E1E states a different relation (v1.1, line 1223), so sedi-1 lets it stand beside them (this.i 2gk7nmhm). The text says nothing of an empty group or a nested list, which sedi-1 treats as malformed instructions.
 
 Overturned by: Specification text that gives an empty edge-group or a nested operator list a meaning.
 
@@ -312,21 +343,21 @@ This choice is decided in this.i `3lq4zrr3`; security-relevant: getting it wrong
 
 #### `unresolved-grading`
 
-A verdict is graded three ways: invalid when a check failed, incomplete when something the verdict needs is absent or cannot be evaluated, and never valid in either case.
+A verdict is the relying party's action: valid is accept, invalid is reject, incomplete is retry. invalid when a check failed or when something is permanently outside what sedi-1 evaluates (an unknown operator, NOT, a registry kind sedi-1 does not read, anything past a maximum); incomplete when something the verdict needs is absent and could be supplied (a KEL, a registry event, a far node, a schema, a disclosure). So no evidence added to a bundle turns invalid into valid.
 
 Why: Utah's KERI-012 asks for positive, negative and unresolved outcomes, which a relying party acts on as accept, reject and retry; acdc-v1.0 leaves the distinction informative.
 
 Overturned by: None from the specification: this is how SEDI reads a verdict.
 
-This choice is decided in this.i `8fh68wt6`.
+This choice is decided in this.i `4hk8qk32`.
 
-`incomplete` is never an accept, provisional or otherwise. It says the verifier could not decide, and a relying party treats it as a refusal until it has the missing evidence.
+`incomplete` is never an accept, provisional or otherwise. It says the verdict needs evidence the bundle does not carry, and a relying party treats it as a refusal until it has that evidence; something no evidence could resolve is `invalid` instead, so a retry is always worth making.
 
 #### `bounds`
 
-A credential holds at most the profile's maxima: 64 events in its registry, 32 attribute blocks in an aggregate, edge groups nested 8 deep counting the edge section, 8 operators in one o list, 4096 bytes in one attribute value (a string's UTF-8, anything else's compact JSON), and 44 characters in any u, the longest primitive a u holds (a 256-bit blinding factor, code a), measured by its size whatever its type. Every maximum is checked on the whole credential, so no alternative an OR group did not need can hide one. A credential past a maximum is not a sedi-1 credential and is never valid; a verifier may refuse it as invalid or decline to evaluate it as incomplete, and must not hang on it.
+A credential holds at most the profile's maxima: 64 events in its registry, 32 attribute blocks in an aggregate, edge groups nested 8 deep counting the edge section, 8 operators in one o list, 4096 bytes in one attribute value (a string's UTF-8, anything else's compact JSON), and 44 characters in any u, the longest primitive a u holds (a 256-bit blinding factor, code a), measured by its size whatever its type; and a bundle holds at most 15 ACDCs, the presented one included, which bounds the provenance walk. Every maximum is checked on the whole bundle, so no alternative an OR group did not need can hide one. A credential or bundle past a maximum is invalid, and a verifier must not hang on it.
 
-Why: Without stated maxima a verifier's work on a hostile credential is unbounded, and two verifiers that pick different limits disagree about the same credential (test-plan item 13).
+Why: Without stated maxima a verifier's work on a hostile credential is unbounded, and two verifiers that pick different limits disagree about the same credential (test-plan item 13). A breach is answered invalid, never incomplete at the verifier's choice, because the two compose to different parent verdicts (this.i 4hk8qk32). 15 ACDCs is the most a case can show refused, since a case's DAG holds at most 16, and the largest SEDI chain in the suite holds 4.
 
 Overturned by: A SEDI credential that legitimately needs more than a maximum, which raises it in a new profile version.
 
@@ -334,13 +365,13 @@ This choice is decided in this.i `7qx6tl5p`; security-relevant: getting it wrong
 
 #### `failure-precedence`
 
-When a bundle holds both a failed check and something that cannot be evaluated, the verdict is invalid.
+Edge-groups and a node's findings reduce by strong Kleene tables. AND is invalid if any member is, else incomplete if any member is, else valid; OR is valid if any member is, else incomplete if any member is, else invalid. So within an AND a failed check outranks something absent, and within an OR something absent outranks a failed check. NOT's table, which sedi-1 version 1 does not apply, swaps valid and invalid and keeps incomplete.
 
-Why: Otherwise adding an unknown operator to a forged credential would turn a reject into a retry.
+Why: Under AND, a forged credential with something withheld must stay a reject, or withholding turns a reject into a retry. Under OR, the absent alternative might be valid, so answering invalid would final-reject a credential that more evidence makes valid; incomplete is never an accept, so the retry costs no security (this.i 4hk8qk32).
 
 Overturned by: None from the specification.
 
-This choice is decided in this.i `3g4le6js`; security-relevant: getting it wrong admits what should be refused.
+This choice is decided in this.i `4hk8qk32`; security-relevant: getting it wrong admits what should be refused.
 
 #### `valid-is-interop`
 

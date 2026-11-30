@@ -9,15 +9,15 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 unknown-operator: An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, cannot be evaluated: the verdict is incomplete, never valid.",
+      "basis": "sedi-1 unknown-operator: An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, and an o that is not a string or a list of strings, is one sedi-1 does not evaluate, and no evidence changes that: the verdict is invalid.",
       "check": "verdict",
       "choices": [
         "unknown-operator"
       ],
-      "expected": "incomplete",
+      "expected": "invalid",
       "id": "a1",
       "level": "INTEROP",
-      "note": "The sedi-1 model finds incomplete (operator-unknown), so the verdict is incomplete."
+      "note": "The sedi-1 model finds invalid (operator-unknown), so the verdict is invalid."
     }
   ],
   "dag": {
@@ -30,7 +30,7 @@
     ],
     "root": "EJmjDn_hCj5vpfk-FMGpkzE9p0ueTrxhH0Tu7wUpVDdl"
   },
-  "description": "As SV-10, but the edge's operator is XYZ, which sedi-1 does not know. A sedi-1 verifier should find it incomplete. Its positive pair is SV-10 (ACDC-0110), which differs from it only in the defect.",
+  "description": "As SV-10, but the edge's operator is XYZ, which sedi-1 does not evaluate. A sedi-1 verifier should find it invalid: no evidence could make it evaluable, so it is a refusal, not a retry. Its positive pair is SV-10 (ACDC-0110), which differs from it only in the defect.",
   "id": "ACDC-0113",
   "input": {
     "acdcs": [

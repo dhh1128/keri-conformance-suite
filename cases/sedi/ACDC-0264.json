@@ -10,7 +10,7 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 valid-is-interop: Accepting a valid ACDC is graded at INTEROP, so an implementation that refuses everything fails the profile. sedi-1 unknown-operator: An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, cannot be evaluated: the verdict is incomplete, never valid. sedi-1 chain-strict: A far node satisfies an edge only when its own sedi-1 verdict is valid, so a failed check or an unresolved item anywhere in the provenance DAG reaches the presented ACDC through every edge-group that needs it; an OR group needs one valid alternative.",
+      "basis": "sedi-1 valid-is-interop: Accepting a valid ACDC is graded at INTEROP, so an implementation that refuses everything fails the profile. sedi-1 unknown-operator: An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, and an o that is not a string or a list of strings, is one sedi-1 does not evaluate, and no evidence changes that: the verdict is invalid. sedi-1 chain-strict: A far node satisfies an edge only when its own sedi-1 verdict is valid, so a failed check or an unresolved item anywhere in the provenance DAG reaches the presented ACDC through every edge-group that needs it; an OR group needs one valid alternative.",
       "check": "verdict",
       "choices": [
         "valid-is-interop",
@@ -38,7 +38,7 @@
     ],
     "root": "EO1kqLdROWTZIwxti3ot4It1x9LxzKcR_t5on80keWRD"
   },
-  "description": "N, issued by I to H, has a nested OR group whose first alternative f is an edge to F, issued by Q to I, and whose second, g, is an edge to G, issued by R to I. f names the operator XYZ, which sedi-1 does not know. A sedi-1 verifier should find it valid: OR needs one valid alternative, and g is one.",
+  "description": "N, issued by I to H, has a nested OR group whose first alternative f is an edge to F, issued by Q to I, and whose second, g, is an edge to G, issued by R to I. f names the operator XYZ, which sedi-1 does not evaluate. A sedi-1 verifier should find it valid: OR needs one valid alternative, and g is one.",
   "id": "ACDC-0264",
   "input": {
     "acdcs": [
@@ -150,5 +150,5 @@
       "ACDCCAACAAJSON"
     ]
   },
-  "title": "Nested OR: first alternative unresolved, second valid"
+  "title": "Nested OR: first alternative refused, second valid"
 }

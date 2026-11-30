@@ -9,7 +9,7 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 edge-said: An edge block must carry its own SAID in d, first in the block; an edge without d, or whose d is not the SAID of its block, is not valid.",
+      "basis": "sedi-1 edge-said: An edge block's d is optional; when it is present it must be first in the block and the SAID of its block, and an edge whose d is not is not valid.",
       "check": "verdict",
       "choices": [
         "edge-said"

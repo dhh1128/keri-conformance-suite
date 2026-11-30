@@ -638,8 +638,11 @@ class _Builder:
                 raise ScenarioError(f"The block code {block_code!r} is not -a, --a or --a9.")
         return self._group("-C", groups) if groups else ""
 
-    def stream(self, body: dict, attachments: str) -> str:
-        data = GENUS_CODE.encode() + sa.serialize(body, self.readings) + attachments.encode()
+    def stream(self, body: dict, attachments: str, genus: bool = True) -> str:
+        """The stream as hex, opening with the genus/version code unless ``genus`` is False (a
+        scenario's ``"genus": false``, for a reading of a stream without one)."""
+        data = ((GENUS_CODE.encode() if genus else b"") + sa.serialize(body, self.readings)
+                + attachments.encode())
         return data.hex()
 
     def presentation(self, spec: dict) -> dict:
@@ -708,12 +711,14 @@ class _Builder:
 
         def acdc_entry(name):
             att = self.attachments(self.acdcs[name].get("source_seal"))
-            return {"stream": self.stream(forms[name], att)}
+            return {"stream": self.stream(forms[name], att,
+                                          self.acdcs[name].get("genus", True))}
 
         def event_entry(name):
             return {"stream": self.stream(self.events[name][0], self.attachments(
                 self.registries[name].get("source_seal"), self.events[name][1],
-                self.registries[name].get("block_code", "-a")))}
+                self.registries[name].get("block_code", "-a")),
+                self.registries[name].get("genus", True))}
 
         request = {
             "kels": kels,

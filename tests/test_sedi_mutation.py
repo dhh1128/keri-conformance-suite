@@ -5,6 +5,7 @@ docs/sedi/sedi-mutation.md is what the scenarios generate."""
 import contextlib
 import os
 import pathlib
+from unittest import mock
 
 import pytest
 
@@ -55,13 +56,35 @@ def test_the_aggregate_mutant_reads_a_plain_credential_as_the_model_does():
     assert sedi_mutation._issuee_at_first_block({"A": ["agid", {"i": "x"}]}, sm.issuee) is ...
 
 
-def test_the_precedence_mutant_changes_only_which_of_two_refusals_wins():
+def test_the_precedence_mutant_reverses_each_tables_middle_step():
     from generators.spec_tables import sedi_model as sm
-    wrong = sedi_mutation._unresolved_first
-    assert wrong([sm.INVALID, sm.INCOMPLETE]) == sm.INCOMPLETE != sm.combine([sm.INVALID,
-                                                                             sm.INCOMPLETE])
+    wrong = sedi_mutation._precedence_reversed
+    both = [sm.INVALID, sm.INCOMPLETE]
+    assert wrong(both) == sm.INCOMPLETE != sm.combine(both)
+    assert wrong(both, "OR") == sm.INVALID != sm.combine(both, "OR")
     assert wrong([sm.INCOMPLETE, sm.VALID], "OR") == sm.VALID
     assert wrong([sm.INVALID]) == sm.INVALID and wrong([sm.VALID]) == sm.VALID
+
+
+def test_the_dropping_mutant_lets_the_models_tables_combine_what_is_left():
+    """Dropping a finding inside an OR must not read the OR as an AND: an absent alternative
+    beside a failed one stays incomplete when an unrelated check is dropped."""
+    from generators.spec_tables import sedi_model as sm
+    with sedi_mutation._dropping("nothing-of-the-kind"):
+        assert sm.Finding(sm.INVALID, "x", "r").grade == sm.INVALID
+    with sedi_mutation._dropping("r"):
+        assert sm.Finding(sm.INVALID, "x", "r").grade == sm.VALID
+
+
+def test_the_one_step_and_genus_mutants():
+    class Model:
+        pass
+    model = Model()
+    with mock.patch.object(sedi_mutation, "_DELEGATORS", lambda m, aid: ["D1", "R"]):
+        assert sedi_mutation._one_step(model, "D2") == ["D1"]
+    assert sedi_mutation._genus_required(None, b'{"v":1}') is None
+    with mock.patch.object(sedi_mutation, "_PARSE", lambda t, stream: "read"):
+        assert sedi_mutation._genus_required(None, b"-_AAACAA{") == "read"
 
 
 def test_the_script_writes_the_matrix_and_checks_it(tmp_path, monkeypatch, capsys):

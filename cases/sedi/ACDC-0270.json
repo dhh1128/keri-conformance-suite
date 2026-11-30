@@ -126,6 +126,7 @@
       "cesr.serialization.json",
       "crypto.ed25519",
       "kel.basic",
+      "kel.delegation",
       "keri.version-2.x"
     ],
     "wire": [

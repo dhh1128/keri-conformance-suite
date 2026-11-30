@@ -46,7 +46,7 @@ def scenario():
              "triage": "None.", "pair": "SV-04",
              "patch": {"acdcs": {"N": {"e": {"d": "", "le": {"d": "", "n": {"acdc": "F"},
                                                               "o": "XYZ"}}}}},
-             "expect": ["N:e.le incomplete/operator-unknown"]},
+             "expect": ["N:e.le invalid/operator-unknown"]},
             {"id": "ACDC-0904", "key": "SV-04", "title": "Chain", "base": "chain",
              "description": "A chain.", "choices": ["operator-list"], "triage": "None.",
              "expect": []},
@@ -79,7 +79,7 @@ def test_cases_are_graded_by_the_model_and_fill_the_choice_matrix(tree):
     for case in made.values():
         assert cases.case_problem(case) is None, case["id"]
     verdicts = {c["id"]: c["assertions"][0]["expected"] for c in made.values()}
-    assert verdicts == {"ACDC-0901": "valid", "ACDC-0902": "invalid", "ACDC-0903": "incomplete",
+    assert verdicts == {"ACDC-0901": "valid", "ACDC-0902": "invalid", "ACDC-0903": "invalid",
                         "ACDC-0904": "valid"}
     revoked = made["cases/sedi/ACDC-0902.json"]
     a = revoked["assertions"][0]
@@ -182,3 +182,21 @@ def test_an_issuance_asking_for_an_unknown_registry_kind_is_refused():
                                                  "attributes": {}, "registry": "upd"}]}
     with pytest.raises(ScenarioError, match="registry kind 'upd'"):
         sedi_cases.IssuerEvaluation(T, {"schemas": {"S": {}}}, issue)
+
+
+def test_a_case_carrying_a_delegated_kel_needs_delegation_support():
+    """sedi-1 requires kel.delegation (delegated-issuer, this.i 9upf2c5h), and a case whose
+    bundle carries a delegated inception or rotation declares it, so an adapter that cannot read
+    one is not sent it."""
+    links = [{"name": "Rixn", "aid": "R", "t": "ixn", "a": [{"event": "Dicp"}], "sigs": ["R0"]},
+             {"name": "Dicp", "aid": "D", "t": "dip", "keys": ["D0"], "next": ["D1"],
+              "delegator": "R", "sigs": ["D0"]}]
+    frag = world({"A": cred("I")}, "A", extra_aids=links)
+    case = {"id": "ACDC-0901", "key": "SV-01", "title": "t", "description": "d", "base": "b",
+            "choices": ["valid-is-interop"], "triage": "None.", "expect": []}
+    made = sedi_cases.build_sedi_case("s.json", case, sedi_cases.build(T, {"b": frag}, case), {},
+                                      READINGS)
+    assert "kel.delegation" in made["targets"]["features"]
+    plain = sedi_cases.build(T, {"b": world({"A": cred("I")}, "A")}, case)
+    made = sedi_cases.build_sedi_case("s.json", case, plain, {}, READINGS)
+    assert "kel.delegation" not in made["targets"]["features"]

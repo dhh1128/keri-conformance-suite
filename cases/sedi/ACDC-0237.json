@@ -10,16 +10,16 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 unresolved-grading: A verdict is graded three ways: invalid when a check failed, incomplete when something the verdict needs is absent or cannot be evaluated, and never valid in either case. sedi-1 unknown-operator: An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, cannot be evaluated: the verdict is incomplete, never valid.",
+      "basis": "sedi-1 unresolved-grading: A verdict is the relying party's action: valid is accept, invalid is reject, incomplete is retry. invalid when a check failed or when something is permanently outside what sedi-1 evaluates (an unknown operator, NOT, a registry kind sedi-1 does not read, anything past a maximum); incomplete when something the verdict needs is absent and could be supplied (a KEL, a registry event, a far node, a schema, a disclosure). So no evidence added to a bundle turns invalid into valid. sedi-1 unknown-operator: An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, and an o that is not a string or a list of strings, is one sedi-1 does not evaluate, and no evidence changes that: the verdict is invalid.",
       "check": "verdict",
       "choices": [
         "unresolved-grading",
         "unknown-operator"
       ],
-      "expected": "incomplete",
+      "expected": "invalid",
       "id": "a1",
       "level": "INTEROP",
-      "note": "The sedi-1 model finds incomplete (operator-unknown), so the verdict is incomplete."
+      "note": "The sedi-1 model finds invalid (operator-unknown), so the verdict is invalid."
     }
   ],
   "dag": {
@@ -37,7 +37,7 @@
     ],
     "root": "EBRGcCY59reTltRkbBQW7KyMTeTEmQI-d0oogAuIOq32"
   },
-  "description": "As VC-01, but the edge f names the operator XYZ, which sedi-1 does not know. A sedi-1 verifier should find it incomplete: something the verdict needs is absent or cannot be evaluated, and nothing it can evaluate fails. Its positive pair is VC-01 (ACDC-0216), which differs from it only in the defect.",
+  "description": "As VC-01, but the edge f names the operator XYZ, which sedi-1 does not evaluate. A sedi-1 verifier should find it invalid: no evidence could make it something sedi-1 evaluates, so it is a refusal, not a retry. Its positive pair is VC-01 (ACDC-0216), which differs from it only in the defect.",
   "id": "ACDC-0237",
   "input": {
     "acdcs": [
@@ -150,5 +150,5 @@
       "ACDCCAACAAJSON"
     ]
   },
-  "title": "Unresolved: the edge f names the operator XYZ, which sedi-1 does not know"
+  "title": "Refused: the edge f names the operator XYZ, which sedi-1 does not evaluate"
 }

@@ -133,6 +133,16 @@ def test_a_directly_sealed_acdc_bundle():
     assert b.expanded["A1"]["a"]["i"] == body(req["kels"][2])[0]["i"]
 
 
+def test_an_acdc_or_registry_event_may_be_streamed_without_its_genus_code():
+    """``"genus": false`` leaves the genus/version code off, for a profile that reads a stream
+    without one (sedi-1's default-genus)."""
+    plain = ab.build_bundle(T, direct()).request["presented"]["stream"]
+    frag = direct()
+    frag["acdcs"][0]["genus"] = False
+    bare = ab.build_bundle(T, frag).request["presented"]["stream"]
+    assert plain == GENUS.encode().hex() + bare
+
+
 def test_the_case_input_and_evaluation_point():
     frag = direct()
     frag["registries"] = [{"name": "rip1", "t": "rip", "issuer": "I"}]

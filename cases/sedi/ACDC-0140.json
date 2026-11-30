@@ -9,16 +9,16 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 unknown-operator: An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, cannot be evaluated: the verdict is incomplete, never valid. sedi-1 operator-shape: An empty o reads as an absent one and gets the default operator; among conflicting unary operators the latest wins, so [I2I, NI2I] is NI2I. An empty AND or OR edge-group and a nested list such as [[I2I]] are invalid.",
+      "basis": "sedi-1 unknown-operator: An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, and an o that is not a string or a list of strings, is one sedi-1 does not evaluate, and no evidence changes that: the verdict is invalid. sedi-1 operator-shape: An empty o reads as an absent one and gets the default operator. I2I, NI2I and DI2I conflict, and the latest of them wins, so [I2I, NI2I] is NI2I; E1E conflicts with none of them and is checked as well, so [I2I, E1E] holds only when both do. An empty AND or OR edge-group and a nested list such as [[I2I]] are invalid.",
       "check": "verdict",
       "choices": [
         "unknown-operator",
         "operator-shape"
       ],
-      "expected": "incomplete",
+      "expected": "invalid",
       "id": "a1",
       "level": "INTEROP",
-      "note": "The sedi-1 model finds incomplete (operator-shape), so the verdict is incomplete."
+      "note": "The sedi-1 model finds invalid (operator-shape), so the verdict is invalid."
     }
   ],
   "dag": {
@@ -31,7 +31,7 @@
     ],
     "root": "EMZXDrpHgpKz3SS2BFOw3hUHlYh0gfTgYF7w4gFEGPoQ"
   },
-  "description": "As SV-10, but the edge's o is [1], which sedi-1 cannot evaluate. A sedi-1 verifier should find it incomplete. Its positive pair is SV-10 (ACDC-0110), which differs from it only in the defect.",
+  "description": "As SV-10, but the edge's o is [1], which sedi-1 does not evaluate. A sedi-1 verifier should find it invalid: no evidence could make it evaluable, so it is a refusal, not a retry. Its positive pair is SV-10 (ACDC-0110), which differs from it only in the defect.",
   "id": "ACDC-0140",
   "input": {
     "acdcs": [
