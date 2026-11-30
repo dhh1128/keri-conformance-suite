@@ -67,13 +67,26 @@ def test_the_precedence_mutant_reverses_each_tables_middle_step():
 
 
 def test_the_dropping_mutant_lets_the_models_tables_combine_what_is_left():
-    """Dropping a finding inside an OR must not read the OR as an AND: an absent alternative
-    beside a failed one stays incomplete when an unrelated check is dropped."""
+    """Dropping a check must not read an OR as an AND: an absent alternative beside a failed one
+    stays incomplete when an unrelated check is dropped, and dropping either alternative's
+    absence or failure lets the other decide."""
+    from sedi_world import cred, edge, world
+
+    from generators.spec_tables import acdc_build as ab
     from generators.spec_tables import sedi_model as sm
+    t = tables.load(spec_source.load_spec())
+    creds = {"F": cred("Q", "I"), "G": cred("R", "I", states=("issued", "revoked")),
+             "N": cred("I", "H", e={"d": "", "o": "OR", "f": edge("F"), "g": edge("G")})}
+    frag = world(creds, "N")
+    frag["omit"] = ["F"]
+    request = ab.build_bundle(t, frag).request
     with sedi_mutation._dropping("nothing-of-the-kind"):
-        assert sm.Finding(sm.INVALID, "x", "r").grade == sm.INVALID
-    with sedi_mutation._dropping("r"):
-        assert sm.Finding(sm.INVALID, "x", "r").grade == sm.VALID
+        assert sm.evaluate(t, request).verdict == sm.INCOMPLETE
+    with sedi_mutation._dropping("far-absent"):
+        assert sm.evaluate(t, request).verdict == sm.VALID
+    with sedi_mutation._dropping("revoked"):
+        result = sm.evaluate(t, request)
+        assert result.verdict == sm.VALID and result.findings == []
 
 
 def test_the_one_step_and_genus_mutants():

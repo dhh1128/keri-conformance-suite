@@ -9,7 +9,7 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 edge-said: An edge block's d is optional; when it is present it must be first in the block and the SAID of its block, and an edge whose d is not is not valid.",
+      "basis": "sedi-1 edge-said: An edge block's d is optional. When it is present it is the block's first field and the SAID of its block; when it is absent, n is the first field. An edge that breaks either is not valid.",
       "check": "verdict",
       "choices": [
         "edge-said"

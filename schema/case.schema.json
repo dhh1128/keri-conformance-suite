@@ -1434,7 +1434,7 @@
     "beyond_bound": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]*$",
-      "description": "The layered profile maximum this case is past (this.i 7qx6tl5p). Only an acdc.verify case carries it, and its every assertion is a verdict other than valid; sedi-1's expect invalid (this.i 4hk8qk32)."
+      "description": "The layered profile maximum this case is past (this.i 7qx6tl5p). Only an acdc.verify case carries it, and its every assertion is a verdict other than valid; which refusal is the profile's (sedi-1's generator asks for invalid, this.i 4hk8qk32)."
     },
     "dag": {
       "type": "object",

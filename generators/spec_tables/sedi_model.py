@@ -23,19 +23,24 @@ replaces what it does:
   that skips past the head it names as prior, a repeated ``n`` anchored twice, an event of
   another registry kind) makes it ``invalid``, and so does a later
   event anchored in the issuer's KEL that the bundle does not carry, which is ``incomplete``. An
-  inception of a registry kind sedi-1 does not support (``vcp``) is ``incomplete``.
-- **Edges** (edge-said, operator-list, operator-shape, default-operator, unknown-operator). Every
-  edge block carries its own SAID in ``d``. The edge section and each edge-group are evaluated by
+  inception of a registry kind sedi-1 does not read (``vcp``), in either framing, is ``invalid``.
+- **Edges** (edge-said, operator-list, operator-shape, default-operator, unknown-operator). An
+  edge block's ``d`` is optional; when present it is first and is the block's SAID, and when
+  absent ``n`` is first (ACDC lines 1154 and 1170). An operator sedi-1 does not evaluate, or an
+  ``o`` it cannot read, is ``invalid``. The edge section and each edge-group are evaluated by
   their m-ary operator (``AND`` by default, line 1110, or ``OR``); an edge by its effective
   unary operators, where the latest of ``I2I``, ``NI2I`` and ``DI2I`` wins (line 1186), ``E1E``
   binds the two issuees (v1.1 line 1223), and the default is appended when none of the four is
   present (v1.1 line 1209). A far node is valid only if its own verdict is, so validity is
   chain-strict.
-- **Combining** (unresolved-grading, failure-precedence). Wherever several results combine, a
-  failure outranks something unevaluable: ``AND`` is ``invalid`` if any member is, else
-  ``incomplete`` if any member is, else ``valid``; ``OR`` is ``valid`` if any member is, else
-  ``invalid`` if any member is, else ``incomplete``. So adding an unevaluable alternative to a
-  forged credential cannot turn a reject into a retry.
+- **Combining** (unresolved-grading, failure-precedence; this.i 4hk8qk32). Results combine by
+  strong Kleene tables: ``AND`` is ``invalid`` if any member is, else ``incomplete`` if any
+  member is, else ``valid``; ``OR`` is ``valid`` if any member is, else ``incomplete`` if any
+  member is, else ``invalid``. A node's grade is its own findings' AND with its edge section's
+  grade, never an AND over the findings inside an ``OR``.
+- **Streams** (default-genus, this.i 02s54tpy). An ACDC or registry event stream with no
+  genus-version code is read under the 2.00 tables, a 2.00 body's version string must name genus
+  2.00, and a ``-_AAACAA`` override inside an attachments group is honoured (CESR line 814).
 
 - **The presentation context** (presenter-binding, aggregate-issuee, bearer-untargeted; this.i
   09snlyre and 7krs5hfz). When the request carries one, its messages are read by the suite's
@@ -46,8 +51,9 @@ replaces what it does:
   compact ``a``, or an aggregate's undisclosed ``A[1]``) cannot be bound, so it is
   ``incomplete``; an ACDC with no issuee is a bearer credential, which anyone may present.
 
-``DI2I`` admits a near issuer that the far issuee delegated directly (its inception is a ``dip``
-whose ``di`` is the far issuee); a delegation chain of more than one step is not followed.
+``DI2I`` admits a near issuer whose delegation chain, as the delegated inceptions in the bundle's
+verified KELs show it, reaches the far issuee, up to the maximum delegation depth (delegated-issuer,
+this.i 9upf2c5h).
 
 A seal-bearing KEL event that names a registry-looking ``{s, d}`` the bundle does not carry, at
 any ``s``, is counted against every registry of that issuer, because a couple does not say which
@@ -63,6 +69,7 @@ from dataclasses import dataclass, field
 from . import acdc_model as am
 from . import acdc_saids as sa
 from . import b64, encoding, exn_build
+from .decoding import VERSION_1, VERSION_2
 from .tables import Tables
 
 VALID, INVALID, INCOMPLETE = "valid", "invalid", "incomplete"
@@ -85,11 +92,14 @@ COUPLE_CODES = ("0A", "E")
 BASE64 = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
 WRAPPERS = ("-C", "--C")
 QUADRUPLES = ("-a", "--a")
+# The selector of a genus/version code, and the genus 2.00 field (Ggg) of a version string.
+GENUS_OVERRIDE, GENUS_2 = "-_", b"CAA"
 
 # What a sedi-1 credential may hold (choice bounds, this.i 7qx6tl5p); scenarios/sedi/profile.json
 # states the same maxima, and a test holds the two together.
 MAXIMA = {"registry_events": 64, "aggregate_blocks": 32, "edge_group_depth": 8,
-          "operator_list": 8, "attribute_bytes": 4096, "salt_chars": 44, "bundle_acdcs": 15}
+          "operator_list": 8, "attribute_bytes": 4096, "salt_chars": 44, "bundle_acdcs": 15,
+          "delegation_depth": 8}
 
 # How acdc_model's step failures grade under sedi-1. A failure not listed here fails a check.
 INCOMPLETE_REASONS = {"schema-absent", "issuer-kel", "direct-anchor"}
@@ -160,6 +170,13 @@ def attachments(t: Tables, text: str) -> list[tuple[str, ...]]:
         raise ValueError("not one attachments group")
     out = []
     while i < len(text):
+        if text.startswith(GENUS_OVERRIDE, i):
+            # A genus/version code opening the group's content switches tables (CESR line 814);
+            # sedi-1 reads 2.00 only, so only 2.00's own code is honoured (this.i 02s54tpy).
+            code, i = am._take(text, i, len(am.GENUS))
+            if code != am.GENUS.decode():
+                raise ValueError(f"sedi-1 reads only genus 2.00, not {code}")
+            continue
         code, count, i = _count(t, text, i)
         if code not in GROUPS:
             raise ValueError(f"sedi-1 does not read the group {code}")
@@ -194,6 +211,9 @@ def _parse(t: Tables, stream: bytes):
     if framed is None:
         return None
     body, raw, _ = framed
+    if VERSION_2.match(raw).group(4) != GENUS_2:
+        # A 2.00 body names the genus it is encoded in (ACDC line 64); sedi-1 reads only 2.00.
+        return body, raw, None
     try:
         return body, raw, attachments(t, stream[len(am.GENUS) + len(raw):].decode("ascii"))
     except (ValueError, KeyError, UnicodeDecodeError):
@@ -342,15 +362,15 @@ class _SediModel(am._Model):
     def __init__(self, t: Tables, request: dict, trunks: am._Kels | None = None):
         self.heads: dict = {}
         super().__init__(t, request, sa.DEFAULT, trunks)
-        self.registry_streams = [_parse(t, bytes.fromhex(r["stream"]))
-                                 for r in request["registry"]]
+        self.registry_raw = [bytes.fromhex(r["stream"]) for r in request["registry"]]
+        self.registry_streams = [_parse(t, raw) for raw in self.registry_raw]
 
     def node(self, stream: bytes) -> tuple[am.Node, bytes]:
         """acdc_model's reading of an ACDC, over the body and blocks sedi-1 reads; an ACDC
         whose attachments sedi-1 cannot read fails a check."""
         parsed = _parse(self.t, stream)
         if parsed is None:
-            return super().node(stream)
+            return super().node(am.GENUS + stream if stream[:1] == b"{" else stream)
         body, raw, blocks = parsed
         node = am.Node(body)
         if blocks is None:
@@ -429,6 +449,9 @@ class _SediModel(am._Model):
         # The registry's maxima are the bundle check's (_bundle_past_bounds), made before this.
         inception = next((p for p in events if p[0].get("d") == rd), None)
         if inception is None:
+            if any(_frames_1x_inception(stream, rd) for stream in self.registry_raw):
+                # A 1.x registry (no-1x) never becomes one sedi-1 reads (this.i 4hk8qk32).
+                return None, [(INVALID, "registry-kind")]
             return None, [(INCOMPLETE, "registry-absent")]
         body = inception[0]
         if body.get("t") != "rip":
@@ -538,11 +561,15 @@ class _SediModel(am._Model):
         o = block.get("o", "AND")
         members = [(k, v) for k, v in block.items() if k not in BLOCK_FIELDS]
         if not members:
-            return INVALID, [Finding(INVALID, path, "group-empty")]
+            # Every grade is read off the Finding that records it, so a check's finding and its
+            # grade can never disagree (and sedi_mutation can neutralise one by its finding).
+            found = Finding(INVALID, path, "group-empty")
+            return found.grade, [found]
         if o not in MARY:
             # A refusal, since no evidence makes the operator one sedi-1 evaluates; its members
             # are still evaluated, so every failure among them is reported.
-            grades, findings = [INVALID], [Finding(INVALID, path, "group-operator")]
+            findings = [Finding(INVALID, path, "group-operator")]
+            grades = [findings[0].grade]
             o = "AND"
         else:
             grades, findings = [], []
@@ -550,8 +577,8 @@ class _SediModel(am._Model):
             where = f"{path}.{label}"
             if not isinstance(member, dict):
                 # A compact edge or group hides what it points to, so it cannot be evaluated.
-                grades.append(INCOMPLETE)
                 findings.append(Finding(INCOMPLETE, where, "edge-compact"))
+                grades.append(findings[-1].grade)
                 continue
             if "n" in member:
                 grade, found = self.edge(near, member, where, verdict_of)
@@ -567,12 +594,14 @@ class _SediModel(am._Model):
         """The grade of one edge: every check it can make is made, so something it cannot
         evaluate (an unknown operator, a missing schema) never hides one that fails
         (failure-precedence)."""
+        found = []
         if "d" in block and not isinstance(block["d"], str):
             # d is optional (ACDC line 1154; edge-said, this.i 02s54tpy), but one that is there
             # must be a SAID.
-            found = [Finding(INVALID, path, "edge-said")]
-            return combine([f.grade for f in found]), found
-        found = []
+            found.append(Finding(INVALID, path, "edge-said"))
+        if next(iter(block)) != ("d" if "d" in block else "n"):
+            # d is first when present (line 1154), and n is first when it is not (line 1170).
+            found.append(Finding(INVALID, path, "edge-order"))
         ops, bad = operators(block.get("o"))
         if bad:
             found.append(Finding(bad, path, "operator-shape"))
@@ -623,7 +652,10 @@ class _SediModel(am._Model):
                 # Without the issuer's verified KEL its delegation chain is unknown, and adding
                 # the KEL could make the edge hold.
                 return INCOMPLETE, "di2i-chain"
-            if far_issuee in self.delegators(issuer):
+            chain = self.delegators(issuer)
+            if len(chain) > MAXIMA["delegation_depth"]:
+                return INVALID, "bound-delegation-depth"
+            if far_issuee in chain:
                 return None
         return INVALID, f"{relation.lower()}-issuee"
 
@@ -631,15 +663,30 @@ class _SediModel(am._Model):
         """Every AID up ``aid``'s delegation chain, nearest first, as the delegated inceptions in
         the bundle's verified KELs show it (DI2I to any depth, this.i 9upf2c5h). A delegate's
         KEL verifies only with its delegator's anchor, so a verified chain is complete; the walk
-        stops at a repeat, and the bundle's ACDC maximum does not bound it, the KELs do."""
+        stops at a repeat or one link past the maximum delegation depth, which the caller
+        refuses."""
         chain, seen = [], {aid}
         trunk = self.kels.trunks.get(aid, [])
-        while trunk and trunk[0].get("t") == "dip" and trunk[0].get("di") not in seen:
+        while (trunk and trunk[0].get("t") == "dip" and trunk[0].get("di") not in seen
+               and len(chain) <= MAXIMA["delegation_depth"]):
             aid = trunk[0]["di"]
             chain.append(aid)
             seen.add(aid)
             trunk = self.kels.trunks.get(aid, [])
         return chain
+
+
+def _frames_1x_inception(stream: bytes, rd) -> bool:
+    """Whether a registry stream is a 1.x-framed event whose SAID is ``rd``: a JSON body with a 1.x
+    version string, whatever attachments follow it."""
+    body = stream[stream.find(b"{"):] if b"{" in stream else b""
+    if not VERSION_1.match(body):
+        return False
+    try:
+        parsed, _ = json.JSONDecoder().raw_decode(body.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return False
+    return isinstance(parsed, dict) and parsed.get("d") == rd
 
 
 def _sn(text) -> int | None:
@@ -674,7 +721,8 @@ def evaluate(t: Tables, request: dict, trunks: am._Kels | None = None) -> Result
         said = node.said
         if said in state:
             # A node reached again on a path that is still open is a cycle.
-            return state[said] or (INVALID, [Finding(INVALID, said, "cycle")])
+            cycle = Finding(INVALID, said, "cycle")
+            return state[said] or (cycle.grade, [cycle])
         state[said] = None
         found = [Finding(_grade(f), said, f.reason) for f in node.failures]
         body = node.body
@@ -700,7 +748,7 @@ def evaluate(t: Tables, request: dict, trunks: am._Kels | None = None) -> Result
             grades.append(edge_grade)
         elif edges is not None:
             found.append(Finding(INCOMPLETE, said, "edge-compact"))
-            grades.append(INCOMPLETE)
+            grades.append(found[-1].grade)
         grade = combine(grades)
         state[said] = (grade, found)
         return grade, found
@@ -740,8 +788,11 @@ def _bundle_past_bounds(model: _SediModel, request: dict, presented: am.Node) ->
             found.append(Finding(INVALID, rd, "bound-salt-chars"))
     found += [Finding(INVALID, rd, "bound-registry-events")
               for rd, n in counts.items() if n > MAXIMA["registry_events"]]
-    if 1 + len(request["acdcs"]) > MAXIMA["bundle_acdcs"]:
-        # The provenance walk is bounded by what the bundle carries (this.i 2gk7nmhm).
+    nodes = {presented.said} | {model.node(bytes.fromhex(e["stream"]))[0].said or e["stream"]
+                                for e in request["acdcs"]}
+    if len(nodes) > MAXIMA["bundle_acdcs"]:
+        # The provenance walk is bounded by the distinct nodes the bundle carries, each counted
+        # once by SAID (this.i 2gk7nmhm).
         found.append(Finding(INVALID, presented.said, "bound-bundle-acdcs"))
     return list(dict.fromkeys(found))
 

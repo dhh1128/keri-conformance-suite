@@ -285,7 +285,7 @@ def build_sedi_case(scenario_path: str, case: dict, ev: Evaluation, pairs: dict,
     if beyond is not None:
         # Past a maximum the verdict is invalid (choice bounds, this.i 4hk8qk32); the marker only
         # exempts the case from the case format's own size limits.
-        if beyond not in sm.MAXIMA or verdict == sm.VALID:
+        if beyond not in sm.MAXIMA or verdict != sm.INVALID:
             raise ScenarioError(f"{key}: beyond_bound names {beyond!r}, which is not a maximum "
                                 f"the model refuses past.")
         note += f" It is past the maximum {beyond}."

@@ -64,17 +64,19 @@ def _grading(change):
 def _near_only():
     """A verifier that judges the presented ACDC and its own edges' checks, but never lets a far
     node's own verdict reach it: the opposite of chain-strict."""
-    evaluate, presented = sm.evaluate, set()
+    presented = set()
 
-    def wrong(t, request, trunks=None):
-        parsed = sm._parse(t, bytes.fromhex(request["presented"]["stream"]))
-        presented.clear()
-        presented.add(parsed[0].get("d") if parsed and isinstance(parsed[0], dict) else None)
-        return evaluate(t, request, trunks)
+    with _ignoring(lambda f: f.where.split(".")[0] not in (*presented, "presented")):
+        evaluate = sm.evaluate  # _ignoring's, so its findings are filtered as well
 
-    with (_ignoring(lambda f: f.where.split(".")[0] not in (*presented, "presented")),
-          mock.patch.object(sm, "evaluate", wrong)):
-        yield
+        def wrong(t, request, trunks=None):
+            parsed = sm._parse(t, bytes.fromhex(request["presented"]["stream"]))
+            presented.clear()
+            presented.add(parsed[0].get("d") if parsed and isinstance(parsed[0], dict) else None)
+            return evaluate(t, request, trunks)
+
+        with mock.patch.object(sm, "evaluate", wrong):
+            yield
 
 
 def _precedence_reversed(grades, operator="AND"):
@@ -160,7 +162,8 @@ MUTANTS = {
                          lambda: _dropping("bup-attachments", "rip-attachments", "attachments")),
     "blind-state-code": ("reads attachments it should refuse",
                          lambda: _dropping("bup-attachments", "rip-attachments", "attachments")),
-    "edge-said": ("accepts an edge whose d is not its SAID", lambda: _dropping("edge-said", "said")),
+    "edge-said": ("accepts an edge whose d is not its SAID, or whose d or n is not first",
+                  lambda: _dropping("edge-said", "said", "edge-order")),
     "delegated-issuer": ("follows only a direct delegation for DI2I",
                          lambda: mock.patch.object(sm._SediModel, "delegators", _one_step)),
     "default-genus": ("refuses a stream with no genus-version code",

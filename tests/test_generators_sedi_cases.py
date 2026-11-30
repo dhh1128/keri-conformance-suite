@@ -156,6 +156,7 @@ def test_an_edge_section_without_an_edge_still_needs_edge_support():
 @pytest.mark.parametrize("beyond,verdict,words", [
     ("no_such_maximum", "invalid", "not a maximum"),
     ("operator_list", "valid", "not a maximum"),
+    ("operator_list", "incomplete", "not a maximum"),
 ])
 def test_beyond_bound_names_a_maximum_the_model_refuses_past(beyond, verdict, words):
     ev = sedi_cases.build(T, {"issued": world({"A": cred("I")}, "A")},

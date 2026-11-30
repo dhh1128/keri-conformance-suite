@@ -143,6 +143,17 @@ def test_an_acdc_or_registry_event_may_be_streamed_without_its_genus_code():
     assert plain == GENUS.encode().hex() + bare
 
 
+def test_an_acdcs_attachments_may_open_with_a_genus_override():
+    frag = direct()
+    frag["acdcs"][0]["genus_override"] = "-_AAACAA"
+    text = stream(ab.build_bundle(T, frag).request["presented"])
+    assert b"-CAU-_AAACAA-SAR" in text
+    # An override alone, with nothing to attach, leaves no group.
+    b = ab.build_bundle(T, direct())
+    assert ab._Builder(T, direct(), ab.sa.DEFAULT).attachments(None, override="-_AAACAA") == ""
+    assert b.request["presented"]
+
+
 def test_the_case_input_and_evaluation_point():
     frag = direct()
     frag["registries"] = [{"name": "rip1", "t": "rip", "issuer": "I"}]

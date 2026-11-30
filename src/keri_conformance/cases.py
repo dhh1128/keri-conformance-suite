@@ -223,7 +223,8 @@ CASE = obj(
         "dag": DAG,
         "as_of": AS_OF,
         # A layered profile's case past one of its maxima (this.i 7qx6tl5p): its verdicts never
-        # ask for valid, and sedi-1's ask for invalid (this.i 4hk8qk32).
+        # ask for valid; which refusal they ask for is the profile's (sedi-1's generator asks
+        # for invalid, this.i 4hk8qk32).
         "beyond_bound": string("^[a-z][a-z0-9_]*$"),
     },
 )

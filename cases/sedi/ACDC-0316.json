@@ -11,7 +11,7 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 delegated-issuer: DI2I holds when the near node's issuer is the far node's issuee or a delegate of it at any depth: an AID whose delegated inception, and its delegator's in turn, lead back to the far issuee in the bundle's verified KELs. Without the near issuer's verified KEL its delegation chain is unknown, and the edge is incomplete.",
+      "basis": "sedi-1 delegated-issuer: DI2I holds when the near node's issuer is the far node's issuee or a delegate of it at any depth up to the maximum delegation depth: an AID whose delegated inception, and its delegator's in turn, lead back to the far issuee in the bundle's verified KELs. Without the near issuer's verified KEL its delegation chain is unknown, and the edge is incomplete; a chain longer than the maximum is invalid.",
       "check": "verdict",
       "choices": [
         "delegated-issuer"

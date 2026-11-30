@@ -607,13 +607,14 @@ class _Builder:
         return encoding.counter(self.t, code, len(text) // 4) + text
 
     def attachments(self, source_seal: str | None, block: str = "",
-                    block_code: str = "-a") -> str:
+                    block_code: str = "-a", override: str | None = None) -> str:
         """The attachments group: the source seal couple, at ``-S`` unless the seal names another
         ``code`` (``-T``, ACDC line 1931's), then the blinded state block at ``block_code``:
         ``-a``, the big ``--a`` with its five-character count, or ``--a9``, the big code with
         the six-character count ACDC lines 2062, 2145 and 2367 give, a tamper that breaks
-        quadlet alignment."""
-        groups = []
+        quadlet alignment. An ``override``, a genus/version code, opens the group's content
+        (CESR line 814)."""
+        groups = [override] if override else []
         if source_seal is not None:
             said, code = None, "-S"
             if isinstance(source_seal, dict):
@@ -636,7 +637,7 @@ class _Builder:
                 groups.append(self._group(block_code, [block]))
             else:
                 raise ScenarioError(f"The block code {block_code!r} is not -a, --a or --a9.")
-        return self._group("-C", groups) if groups else ""
+        return self._group("-C", groups) if groups and groups != [override] else ""
 
     def stream(self, body: dict, attachments: str, genus: bool = True) -> str:
         """The stream as hex, opening with the genus/version code unless ``genus`` is False (a
@@ -710,7 +711,8 @@ class _Builder:
             for near, path, n in edges if near in kept]}
 
         def acdc_entry(name):
-            att = self.attachments(self.acdcs[name].get("source_seal"))
+            att = self.attachments(self.acdcs[name].get("source_seal"),
+                                   override=self.acdcs[name].get("genus_override"))
             return {"stream": self.stream(forms[name], att,
                                           self.acdcs[name].get("genus", True))}
 

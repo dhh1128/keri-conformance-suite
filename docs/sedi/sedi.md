@@ -45,13 +45,13 @@ A KEL event whose signature fails is not part of the KEL, so a forged KEL reads 
 
 The nested-edge cases, ACDC-0254 to ACDC-0281, each pair a defect with its positive twin: a SAID mismatch, a schema mismatch and a missing far node at depth 2; a far node that is a registry event rather than a credential; a diamond with one revoked branch under `AND` and under `OR`; an `OR` whose first alternative is an operator sedi-1 does not evaluate; a cycle among claimed SAIDs; each of `I2I`, `NI2I`, `DI2I` and `E1E` in a nested edge-group; an aggregate far node whose issuee block is undisclosed; an edge at depth 2 under the default operator, to a far node issued to someone else; and the same edge to a far node whose attribute block is presented compact, which hides whether it has an issuee and so which operator the default appends. Edge-groups nested past the maximum depth are ACDC-0183, with ACDC-0182 at the maximum. A provenance chain longer than 8 edges cannot be a case, because the case format bounds every bundle's DAG.
 
-The `OR` cases, ACDC-0284 to ACDC-0314, are the ones that tell the tables apart (test-plan item 16). ACDC-0284 is a flat `OR` with both alternatives valid. For each curable cause (the far issuer's KEL, a registry event, the far node, its schema, a compacted edge), one alternative is absent beside a valid one (`valid`), beside a failed one (`incomplete`), and beside another absent one (`incomplete`), flat and in a nested group. Two failed alternatives are `invalid` (ACDC-0310), and so is an alternative sedi-1 does not evaluate (`NOT`, a `vcp` registry) beside a failed one, while beside a valid one it is `valid`. ACDC-0315 to ACDC-0317 take `DI2I` across a two-level delegation chain, to a credential outside the chain, and with the middle delegate's KEL withheld. ACDC-0322 and ACDC-0323 show `E1E` standing beside an issuer operator rather than replacing it, and ACDC-0324 and ACDC-0325 read streams with no genus-version code.
+The `OR` cases, ACDC-0284 to ACDC-0314, are the ones that tell the tables apart (test-plan item 16). ACDC-0284 is a flat `OR` with both alternatives valid. For each curable cause (the far issuer's KEL, a registry event, the far node, its schema, a compacted edge), one alternative is absent beside a valid one (`valid`), beside a failed one (`incomplete`), and beside another absent one (`incomplete`), flat and in a nested group. Two failed alternatives are `invalid` (ACDC-0310), and so is an alternative sedi-1 does not evaluate (`NOT`, a `vcp` registry) beside a failed one, while beside a valid one it is `valid`. ACDC-0315 to ACDC-0317 take `DI2I` across a two-level delegation chain, to a credential outside the chain, and with the middle delegate's KEL withheld. ACDC-0322 and ACDC-0323 show `E1E` standing beside an issuer operator rather than replacing it. ACDC-0324 and ACDC-0325 read streams with no genus-version code, and ACDC-0328 and ACDC-0329 an attachments group that opens with one. ACDC-0330 to ACDC-0332 check that an edge's `d` comes first and, without it, its `n`.
 
 The always-X self-test, `tests/test_verdict_self_test.py`, runs a verifier that answers `valid` to everything, one that answers `invalid` and one that answers `incomplete` over every ACDC verifier case, read as if active. Each fails sedi-1, and acdc-v1.0 finds the last two conformant at MUST.
 
 ## Maxima
 
-A sedi-1 credential holds at most 64 events in its registry, 32 attribute blocks in an aggregate, edge groups nested 8 deep counting the edge section, 8 operators in one `o` list, 4096 bytes in one attribute value, and 44 characters in any `u`, the longest primitive one holds, and a bundle holds at most 15 ACDCs, the presented one included, which bounds the provenance walk (choice `bounds`, this.i `7qx6tl5p` and `2gk7nmhm`). Every maximum is checked on the whole bundle, so no OR alternative can hide a breach. A credential or bundle past a maximum is `invalid`, never `incomplete` at the verifier's choice, since the two would compose to different parent verdicts, and a verifier must answer rather than hang. ACDC-0318 and ACDC-0319 sit at the bundle maximum and one past it; ACDC-0320 and ACDC-0321 put an over-limit far node beside a withheld registry update and beside a broken SAID.
+A sedi-1 credential holds at most 64 events in its registry, 32 attribute blocks in an aggregate, edge groups nested 8 deep counting the edge section, 8 operators in one `o` list, 4096 bytes in one attribute value, and 44 characters in any `u`, the longest primitive one holds, a bundle holds at most 15 distinct nodes, the presented ACDC and each far node counted once by SAID, which bounds the provenance walk, and a `DI2I` delegation chain is at most 8 links long (choice `bounds`, this.i `7qx6tl5p` and `2gk7nmhm`). Every maximum is checked on the whole bundle, so no OR alternative can hide a breach. A credential or bundle past a maximum is `invalid`, never `incomplete` at the verifier's choice, since the two would compose to different parent verdicts, and a verifier must answer rather than hang. A bundle refused for its size is refused as delivered; the same credential in a smaller bundle is judged afresh. ACDC-0318 and ACDC-0319 sit at the bundle maximum and one past it, ACDC-0326 and ACDC-0327 at the delegation maximum and one past it; ACDC-0320 and ACDC-0321 put an over-limit far node beside a withheld registry update and beside a broken SAID.
 
 ## For relying parties
 
@@ -189,9 +189,9 @@ This widens the ACDC specification. Line 1922 of the pinned v1.0 text says the t
 
 #### `default-genus`
 
-A stream that opens with no genus-version code is read under the CESR 2.00 tables.
+An ACDC or registry event stream that opens with no genus-version code is read under the CESR 2.00 tables; a KEL or exchange message stream is read as its prerequisite profile reads it, opening with the code. Every 2.00 body's version string names genus 2.00, and a genus-version code opening an attachments group must be 2.00's. A sedi-1 issuer and holder open every stream they emit with the genus-version code.
 
-Why: CESR names no default table (generators/SPEC-ISSUES.md, G1), and the 1.00 and 2.00 tables give -T## different meanings, so two claimants could read the same bytes differently. sedi-1 never accepts 1.x (no-1x), so 2.00 is the only reading it can mean (this.i 02s54tpy).
+Why: CESR names no default table (generators/SPEC-ISSUES.md, G1), and the 1.00 and 2.00 tables give -C## and -T## different meanings, so two claimants could read the same bytes differently. sedi-1 never accepts 1.x (no-1x), so 2.00 is the only reading it can mean (this.i 02s54tpy). ACDC line 64 makes the version string's genus field name the genus the message is encoded in, and CESR line 814 makes a genus-version code opening an overrideable group switch tables; sedi-1 reads only 2.00 in both places. Requiring producers to send the code keeps streams sedi-1 emits readable by CESR parsers outside the profile.
 
 Overturned by: A CESR rule that names a default table or makes a leading genus-version code mandatory.
 
@@ -211,9 +211,9 @@ This choice is decided in this.i `8g9vtxvc`.
 
 #### `edge-said`
 
-An edge block's d is optional; when it is present it must be first in the block and the SAID of its block, and an edge whose d is not is not valid.
+An edge block's d is optional. When it is present it is the block's first field and the SAID of its block; when it is absent, n is the first field. An edge that breaks either is not valid.
 
-Why: ACDC line 1154 makes an edge block's d optional and, when present, the SAID of its block. sedi-1 once required it; no SEDI need for that was shown, so it reads the text as written (this.i 02s54tpy).
+Why: ACDC line 1154 makes an edge block's d optional and, when present, first and the SAID of its block, and line 1170 puts n first when d is absent. sedi-1 once required d; no SEDI need for that was shown, so it reads the text as written (this.i 02s54tpy).
 
 Overturned by: A SEDI presentation or schema that needs every edge to be compacted or disclosed on its own, which would make d required.
 
@@ -241,7 +241,7 @@ This choice is decided in this.i `8g9vtxvc`.
 
 #### `delegated-issuer`
 
-DI2I holds when the near node's issuer is the far node's issuee or a delegate of it at any depth: an AID whose delegated inception, and its delegator's in turn, lead back to the far issuee in the bundle's verified KELs. Without the near issuer's verified KEL its delegation chain is unknown, and the edge is incomplete.
+DI2I holds when the near node's issuer is the far node's issuee or a delegate of it at any depth up to the maximum delegation depth: an AID whose delegated inception, and its delegator's in turn, lead back to the far issuee in the bundle's verified KELs. Without the near issuer's verified KEL its delegation chain is unknown, and the edge is incomplete; a chain longer than the maximum is invalid.
 
 Why: Lines 1194 and 1209 admit 'a delegated AID' and 'any delegated AIDs of the Issuee' and name no depth, so a one-step reading and a transitive one both conform to the text and disagree on a two-level chain (this.i 9upf2c5h). sedi-1 reads it transitively and requires kel.delegation of a claimant.
 
@@ -351,11 +351,11 @@ Overturned by: None from the specification: this is how SEDI reads a verdict.
 
 This choice is decided in this.i `4hk8qk32`.
 
-`incomplete` is never an accept, provisional or otherwise. It says the verdict needs evidence the bundle does not carry, and a relying party treats it as a refusal until it has that evidence; something no evidence could resolve is `invalid` instead, so a retry is always worth making.
+`incomplete` is never an accept, provisional or otherwise. It says the verdict needs evidence the bundle does not carry, and a relying party treats it as a refusal until it has that evidence; something no evidence could resolve is `invalid` instead, so a retry can always change the verdict, though it may end in `invalid`.
 
 #### `bounds`
 
-A credential holds at most the profile's maxima: 64 events in its registry, 32 attribute blocks in an aggregate, edge groups nested 8 deep counting the edge section, 8 operators in one o list, 4096 bytes in one attribute value (a string's UTF-8, anything else's compact JSON), and 44 characters in any u, the longest primitive a u holds (a 256-bit blinding factor, code a), measured by its size whatever its type; and a bundle holds at most 15 ACDCs, the presented one included, which bounds the provenance walk. Every maximum is checked on the whole bundle, so no alternative an OR group did not need can hide one. A credential or bundle past a maximum is invalid, and a verifier must not hang on it.
+A credential holds at most the profile's maxima: 64 events in its registry, 32 attribute blocks in an aggregate, edge groups nested 8 deep counting the edge section, 8 operators in one o list, 4096 bytes in one attribute value (a string's UTF-8, anything else's compact JSON), and 44 characters in any u, the longest primitive a u holds (a 256-bit blinding factor, code a), measured by its size whatever its type. A bundle holds at most 15 distinct nodes, the presented ACDC and every far node counted once by SAID, which bounds the provenance walk, and a DI2I delegation chain is at most 8 links long. Every maximum is checked on the whole bundle, so no alternative an OR group did not need can hide one. A credential or bundle past a maximum is invalid, and a verifier must not hang on it. A bundle refused for its size is refused as delivered: the same credential in a smaller bundle is judged afresh.
 
 Why: Without stated maxima a verifier's work on a hostile credential is unbounded, and two verifiers that pick different limits disagree about the same credential (test-plan item 13). A breach is answered invalid, never incomplete at the verifier's choice, because the two compose to different parent verdicts (this.i 4hk8qk32). 15 ACDCs is the most a case can show refused, since a case's DAG holds at most 16, and the largest SEDI chain in the suite holds 4.
 

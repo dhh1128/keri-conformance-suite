@@ -10,7 +10,7 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 chain-strict: A far node satisfies an edge only when its own sedi-1 verdict is valid, so a failed check or an unresolved item anywhere in the provenance DAG reaches the presented ACDC through every edge-group that needs it; an OR group needs one valid alternative. sedi-1 edge-said: An edge block's d is optional; when it is present it must be first in the block and the SAID of its block, and an edge whose d is not is not valid.",
+      "basis": "sedi-1 chain-strict: A far node satisfies an edge only when its own sedi-1 verdict is valid, so a failed check or an unresolved item anywhere in the provenance DAG reaches the presented ACDC through every edge-group that needs it; an OR group needs one valid alternative. sedi-1 edge-said: An edge block's d is optional. When it is present it is the block's first field and the SAID of its block; when it is absent, n is the first field. An edge that breaks either is not valid.",
       "check": "verdict",
       "choices": [
         "chain-strict",

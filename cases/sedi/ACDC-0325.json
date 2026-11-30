@@ -10,7 +10,7 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 default-genus: A stream that opens with no genus-version code is read under the CESR 2.00 tables. sedi-1 seal-couple-code: The count code of a seal couple group is -S##.",
+      "basis": "sedi-1 default-genus: An ACDC or registry event stream that opens with no genus-version code is read under the CESR 2.00 tables; a KEL or exchange message stream is read as its prerequisite profile reads it, opening with the code. Every 2.00 body's version string names genus 2.00, and a genus-version code opening an attachments group must be 2.00's. A sedi-1 issuer and holder open every stream they emit with the genus-version code. sedi-1 seal-couple-code: The count code of a seal couple group is -S##.",
       "check": "verdict",
       "choices": [
         "default-genus",

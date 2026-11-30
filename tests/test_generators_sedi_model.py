@@ -5,6 +5,8 @@ Each test builds a bundle with the generator's builder from a small world of cre
 committed through its own blindable registry, and checks the verdict and every finding."""
 
 import copy
+import itertools
+import json
 import os
 import pathlib
 import sys
@@ -364,6 +366,40 @@ def test_an_edge_blocks_said_is_optional_but_checked_when_present():
     near = next(a for a in frag["acdcs"] if a["name"] == "N")
     near["e"]["le"]["d"] = 7
     assert "invalid/edge-said" in reasons(run(frag)[0])
+
+
+def test_a_bad_edge_said_does_not_stop_the_edges_other_checks():
+    creds = single()
+    creds["F"] = cred("Q", "I", states=("issued", "revoked"))
+    frag = world(creds, "N")
+    next(a for a in frag["acdcs"] if a["name"] == "N")["e"]["le"]["d"] = 7
+    assert reasons(run(frag)[0]) == ["invalid/edge-said", "invalid/revoked"]
+
+
+@pytest.mark.parametrize("edge_block,found", [
+    ({"n": {"acdc": "F"}, "d": "", "o": "I2I"}, ["invalid/edge-order"]),  # d present, not first
+    ({"o": "I2I", "n": {"acdc": "F"}}, ["invalid/edge-order"]),  # no d, n not first
+    ({"n": {"acdc": "F"}, "o": "I2I"}, []),  # no d, n first
+])
+def test_an_edge_blocks_d_or_n_comes_first(edge_block, found):
+    """ACDC lines 1154 and 1170 (edge-said, this.i 02s54tpy)."""
+    frag = world(single(), "N")
+    next(a for a in frag["acdcs"] if a["name"] == "N")["e"]["le"] = edge_block
+    assert reasons(run(frag)[0]) == found
+
+
+def test_a_delegation_chain_past_the_maximum_depth_is_refused():
+    """DI2I's walk is bounded (this.i 9upf2c5h, 2gk7nmhm): a chain of exactly the maximum depth
+    holds, and one link more is invalid whatever the far issuee."""
+    limit = sm.MAXIMA["delegation_depth"]
+    def chain(depth):
+        names = ["R"] + [f"D{k}" for k in range(1, depth + 1)]
+        links = _delegation(*itertools.pairwise(names))
+        creds = {"F": cred("Q", "R"),
+                 "N": cred(names[-1], "H", e={"d": "", "le": edge("F", "DI2I")})}
+        return world(creds, "N", extra_aids=links)
+    assert run(chain(limit))[0].verdict == sm.VALID
+    assert reasons(run(chain(limit + 1))[0]) == ["invalid/bound-delegation-depth"]
 
 
 def test_a_far_node_that_is_absent_fails_or_is_revoked():
@@ -1007,3 +1043,57 @@ def test_a_bundle_holds_at_most_the_maximum_number_of_acdcs():
     assert run(fan(limit))[0].verdict == sm.VALID
     result, _ = run(fan(limit + 1))
     assert result.verdict == sm.INVALID and reasons(result) == ["invalid/bound-bundle-acdcs"]
+
+
+def test_the_bundle_maximum_counts_distinct_nodes():
+    """A far node delivered twice is one node (code review of 37683eb; SPC-F4)."""
+    limit = sm.MAXIMA["bundle_acdcs"]
+    creds = {f"F{k}": cred("Q", "I") for k in range(limit - 1)}
+    creds["N"] = cred("I", "H", e={"d": "", **{f"le{k}": edge(f"F{k}") for k in range(limit - 1)}})
+    _, b = run(world(creds, "N"))
+    request = {**b.request, "acdcs": b.request["acdcs"] + b.request["acdcs"][:1]}
+    assert sm.evaluate(T, request).verdict == sm.VALID
+
+
+def test_a_body_must_name_genus_2_00_in_its_version_string():
+    """CSR-F2 (this.i 02s54tpy): ACDC line 64 makes Ggg the genus the message is encoded in."""
+    _, b = run(world(single(), "N"))
+    request = copy.deepcopy(b.request)
+    far = bytes.fromhex(request["acdcs"][0]["stream"])
+    request["acdcs"][0]["stream"] = far.replace(b'"v":"ACDCCAACAA', b'"v":"ACDCCAABAA', 1).hex()
+    assert "invalid/attachments" in reasons(sm.evaluate(T, request))
+
+
+def test_a_genus_override_inside_an_attachments_group_is_honoured():
+    """CSR-F4: CESR line 814 makes a parser switch tables at a genus/version code opening an
+    overrideable group; sedi-1 reads 2.00 there and refuses any other genus."""
+    text = "-CAU" + "-_AAACAA" + "-SAR" + "0A" + "A" * 21 + "B" + "E" + "A" * 43
+    assert sm.attachments(T, text) == []
+    with pytest.raises(ValueError):
+        sm.attachments(T, text.replace("-_AAACAA", "-_AAABAA"))
+
+
+def test_a_genus_less_stream_that_does_not_frame_is_judged_with_its_code_restored():
+    _, b = run(world({"A": cred("I")}, "A"))
+    request = copy.deepcopy(b.request)
+    genus = am.GENUS.hex()
+    request["presented"]["stream"] = request["presented"]["stream"][len(genus):-8]
+    with_code = copy.deepcopy(request)
+    with_code["presented"]["stream"] = genus + with_code["presented"]["stream"]
+    assert reasons(sm.evaluate(T, request)) == reasons(sm.evaluate(T, with_code))
+
+
+def test_a_registry_inception_in_1x_framing_is_a_kind_sedi_1_does_not_read():
+    """A vcp delivered in keripy 1.x's framing never frames under 2.00, so without this it reads
+    as an absent registry, a retry that can never succeed (code review of 37683eb)."""
+    frag = world({"A": cred("I")}, "A")
+    frag["omit"] = ["rip-A"]
+    _, b = run(frag)
+    rd = b.saids["rip-A"]
+    body = json.dumps({"v": "KERI10JSON000000_", "t": "vcp", "d": rd}, separators=(",", ":"))
+    request = {**b.request, "registry": b.request["registry"] + [{"stream": body.encode().hex()},
+                                                                 {"stream": "7b"}]}
+    assert "invalid/registry-kind" in reasons(sm.evaluate(T, request))
+    assert sm._frames_1x_inception(b"00", rd) is False
+    assert sm._frames_1x_inception(body.encode()[:-2], rd) is False
+    assert sm._frames_1x_inception(body.replace(rd, "Eother").encode(), rd) is False

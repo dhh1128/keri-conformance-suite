@@ -5592,6 +5592,1154 @@
     }
    ],
    "presented": "N"
+  },
+  "VC-U8": {
+   "events": [
+    {
+     "name": "Iicp",
+     "aid": "I",
+     "t": "icp",
+     "keys": [
+      "I0"
+     ],
+     "next": [
+      "I1"
+     ]
+    },
+    {
+     "name": "Hicp",
+     "aid": "H",
+     "t": "icp",
+     "keys": [
+      "H0"
+     ],
+     "next": [
+      "H1"
+     ]
+    },
+    {
+     "name": "Qicp",
+     "aid": "Q",
+     "t": "icp",
+     "keys": [
+      "Q0"
+     ],
+     "next": [
+      "Q1"
+     ]
+    },
+    {
+     "name": "Ricp",
+     "aid": "R",
+     "t": "icp",
+     "keys": [
+      "R0"
+     ],
+     "next": [
+      "R1"
+     ]
+    },
+    {
+     "name": "Rixn-D1",
+     "aid": "R",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D1icp"
+      }
+     ]
+    },
+    {
+     "name": "D1icp",
+     "aid": "D1",
+     "t": "dip",
+     "keys": [
+      "D10"
+     ],
+     "next": [
+      "D11"
+     ],
+     "delegator": "R"
+    },
+    {
+     "name": "D1ixn-D2",
+     "aid": "D1",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D2icp"
+      }
+     ]
+    },
+    {
+     "name": "D2icp",
+     "aid": "D2",
+     "t": "dip",
+     "keys": [
+      "D20"
+     ],
+     "next": [
+      "D21"
+     ],
+     "delegator": "D1"
+    },
+    {
+     "name": "D2ixn-D3",
+     "aid": "D2",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D3icp"
+      }
+     ]
+    },
+    {
+     "name": "D3icp",
+     "aid": "D3",
+     "t": "dip",
+     "keys": [
+      "D30"
+     ],
+     "next": [
+      "D31"
+     ],
+     "delegator": "D2"
+    },
+    {
+     "name": "D3ixn-D4",
+     "aid": "D3",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D4icp"
+      }
+     ]
+    },
+    {
+     "name": "D4icp",
+     "aid": "D4",
+     "t": "dip",
+     "keys": [
+      "D40"
+     ],
+     "next": [
+      "D41"
+     ],
+     "delegator": "D3"
+    },
+    {
+     "name": "D4ixn-D5",
+     "aid": "D4",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D5icp"
+      }
+     ]
+    },
+    {
+     "name": "D5icp",
+     "aid": "D5",
+     "t": "dip",
+     "keys": [
+      "D50"
+     ],
+     "next": [
+      "D51"
+     ],
+     "delegator": "D4"
+    },
+    {
+     "name": "D5ixn-D6",
+     "aid": "D5",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D6icp"
+      }
+     ]
+    },
+    {
+     "name": "D6icp",
+     "aid": "D6",
+     "t": "dip",
+     "keys": [
+      "D60"
+     ],
+     "next": [
+      "D61"
+     ],
+     "delegator": "D5"
+    },
+    {
+     "name": "D6ixn-D7",
+     "aid": "D6",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D7icp"
+      }
+     ]
+    },
+    {
+     "name": "D7icp",
+     "aid": "D7",
+     "t": "dip",
+     "keys": [
+      "D70"
+     ],
+     "next": [
+      "D71"
+     ],
+     "delegator": "D6"
+    },
+    {
+     "name": "D7ixn-D8",
+     "aid": "D7",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D8icp"
+      }
+     ]
+    },
+    {
+     "name": "D8icp",
+     "aid": "D8",
+     "t": "dip",
+     "keys": [
+      "D80"
+     ],
+     "next": [
+      "D81"
+     ],
+     "delegator": "D7"
+    },
+    {
+     "name": "ixn-rip-F",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-N",
+     "aid": "D8",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-N",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-N-1",
+     "aid": "D8",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-N-1",
+       "shape": "isd"
+      }
+     ]
+    }
+   ],
+   "kels": [
+    {
+     "event": "Iicp",
+     "sigs": [
+      "I0"
+     ]
+    },
+    {
+     "event": "Hicp",
+     "sigs": [
+      "H0"
+     ]
+    },
+    {
+     "event": "Qicp",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "Ricp",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "Rixn-D1",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "D1icp",
+     "sigs": [
+      "D10"
+     ]
+    },
+    {
+     "event": "D1ixn-D2",
+     "sigs": [
+      "D10"
+     ]
+    },
+    {
+     "event": "D2icp",
+     "sigs": [
+      "D20"
+     ]
+    },
+    {
+     "event": "D2ixn-D3",
+     "sigs": [
+      "D20"
+     ]
+    },
+    {
+     "event": "D3icp",
+     "sigs": [
+      "D30"
+     ]
+    },
+    {
+     "event": "D3ixn-D4",
+     "sigs": [
+      "D30"
+     ]
+    },
+    {
+     "event": "D4icp",
+     "sigs": [
+      "D40"
+     ]
+    },
+    {
+     "event": "D4ixn-D5",
+     "sigs": [
+      "D40"
+     ]
+    },
+    {
+     "event": "D5icp",
+     "sigs": [
+      "D50"
+     ]
+    },
+    {
+     "event": "D5ixn-D6",
+     "sigs": [
+      "D50"
+     ]
+    },
+    {
+     "event": "D6icp",
+     "sigs": [
+      "D60"
+     ]
+    },
+    {
+     "event": "D6ixn-D7",
+     "sigs": [
+      "D60"
+     ]
+    },
+    {
+     "event": "D7icp",
+     "sigs": [
+      "D70"
+     ]
+    },
+    {
+     "event": "D7ixn-D8",
+     "sigs": [
+      "D70"
+     ]
+    },
+    {
+     "event": "D8icp",
+     "sigs": [
+      "D80"
+     ]
+    },
+    {
+     "event": "ixn-rip-F",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-N",
+     "sigs": [
+      "D80"
+     ]
+    },
+    {
+     "event": "ixn-bup-N-1",
+     "sigs": [
+      "D80"
+     ]
+    }
+   ],
+   "schemas": [
+    {
+     "name": "S1",
+     "schema": {
+      "$id": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "version": "1.0.0",
+      "type": "object",
+      "required": [
+       "v",
+       "d",
+       "i",
+       "s"
+      ],
+      "properties": {
+       "a": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object",
+          "required": [
+           "d",
+           "name"
+          ],
+          "properties": {
+           "d": {
+            "type": "string"
+           },
+           "i": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          }
+         }
+        ]
+       },
+       "A": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array"
+         }
+        ]
+       },
+       "e": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "registries": [
+    {
+     "name": "rip-F",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F-1",
+     "t": "bup",
+     "registry": "rip-F",
+     "disclose": true,
+     "state": {
+      "u": "s-F-0",
+      "td": {
+       "acdc": "F"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-N",
+     "t": "rip",
+     "issuer": "D8"
+    },
+    {
+     "name": "bup-N-1",
+     "t": "bup",
+     "registry": "rip-N",
+     "disclose": true,
+     "state": {
+      "u": "s-N-0",
+      "td": {
+       "acdc": "N"
+      },
+      "ts": "issued"
+     }
+    }
+   ],
+   "acdcs": [
+    {
+     "name": "F",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "R"
+      },
+      "name": "F"
+     }
+    },
+    {
+     "name": "N",
+     "issuer": "D8",
+     "schema": "S1",
+     "registry": "rip-N",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "H"
+      },
+      "name": "N"
+     },
+     "e": {
+      "d": "",
+      "le": {
+       "d": "",
+       "n": {
+        "acdc": "F"
+       },
+       "o": "DI2I"
+      }
+     }
+    }
+   ],
+   "presented": "N"
+  },
+  "VC-U9": {
+   "events": [
+    {
+     "name": "Iicp",
+     "aid": "I",
+     "t": "icp",
+     "keys": [
+      "I0"
+     ],
+     "next": [
+      "I1"
+     ]
+    },
+    {
+     "name": "Hicp",
+     "aid": "H",
+     "t": "icp",
+     "keys": [
+      "H0"
+     ],
+     "next": [
+      "H1"
+     ]
+    },
+    {
+     "name": "Qicp",
+     "aid": "Q",
+     "t": "icp",
+     "keys": [
+      "Q0"
+     ],
+     "next": [
+      "Q1"
+     ]
+    },
+    {
+     "name": "Ricp",
+     "aid": "R",
+     "t": "icp",
+     "keys": [
+      "R0"
+     ],
+     "next": [
+      "R1"
+     ]
+    },
+    {
+     "name": "Rixn-D1",
+     "aid": "R",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D1icp"
+      }
+     ]
+    },
+    {
+     "name": "D1icp",
+     "aid": "D1",
+     "t": "dip",
+     "keys": [
+      "D10"
+     ],
+     "next": [
+      "D11"
+     ],
+     "delegator": "R"
+    },
+    {
+     "name": "D1ixn-D2",
+     "aid": "D1",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D2icp"
+      }
+     ]
+    },
+    {
+     "name": "D2icp",
+     "aid": "D2",
+     "t": "dip",
+     "keys": [
+      "D20"
+     ],
+     "next": [
+      "D21"
+     ],
+     "delegator": "D1"
+    },
+    {
+     "name": "D2ixn-D3",
+     "aid": "D2",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D3icp"
+      }
+     ]
+    },
+    {
+     "name": "D3icp",
+     "aid": "D3",
+     "t": "dip",
+     "keys": [
+      "D30"
+     ],
+     "next": [
+      "D31"
+     ],
+     "delegator": "D2"
+    },
+    {
+     "name": "D3ixn-D4",
+     "aid": "D3",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D4icp"
+      }
+     ]
+    },
+    {
+     "name": "D4icp",
+     "aid": "D4",
+     "t": "dip",
+     "keys": [
+      "D40"
+     ],
+     "next": [
+      "D41"
+     ],
+     "delegator": "D3"
+    },
+    {
+     "name": "D4ixn-D5",
+     "aid": "D4",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D5icp"
+      }
+     ]
+    },
+    {
+     "name": "D5icp",
+     "aid": "D5",
+     "t": "dip",
+     "keys": [
+      "D50"
+     ],
+     "next": [
+      "D51"
+     ],
+     "delegator": "D4"
+    },
+    {
+     "name": "D5ixn-D6",
+     "aid": "D5",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D6icp"
+      }
+     ]
+    },
+    {
+     "name": "D6icp",
+     "aid": "D6",
+     "t": "dip",
+     "keys": [
+      "D60"
+     ],
+     "next": [
+      "D61"
+     ],
+     "delegator": "D5"
+    },
+    {
+     "name": "D6ixn-D7",
+     "aid": "D6",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D7icp"
+      }
+     ]
+    },
+    {
+     "name": "D7icp",
+     "aid": "D7",
+     "t": "dip",
+     "keys": [
+      "D70"
+     ],
+     "next": [
+      "D71"
+     ],
+     "delegator": "D6"
+    },
+    {
+     "name": "D7ixn-D8",
+     "aid": "D7",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D8icp"
+      }
+     ]
+    },
+    {
+     "name": "D8icp",
+     "aid": "D8",
+     "t": "dip",
+     "keys": [
+      "D80"
+     ],
+     "next": [
+      "D81"
+     ],
+     "delegator": "D7"
+    },
+    {
+     "name": "D8ixn-D9",
+     "aid": "D8",
+     "t": "ixn",
+     "a": [
+      {
+       "event": "D9icp"
+      }
+     ]
+    },
+    {
+     "name": "D9icp",
+     "aid": "D9",
+     "t": "dip",
+     "keys": [
+      "D90"
+     ],
+     "next": [
+      "D91"
+     ],
+     "delegator": "D8"
+    },
+    {
+     "name": "ixn-rip-F",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-N",
+     "aid": "D9",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-N",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-N-1",
+     "aid": "D9",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-N-1",
+       "shape": "isd"
+      }
+     ]
+    }
+   ],
+   "kels": [
+    {
+     "event": "Iicp",
+     "sigs": [
+      "I0"
+     ]
+    },
+    {
+     "event": "Hicp",
+     "sigs": [
+      "H0"
+     ]
+    },
+    {
+     "event": "Qicp",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "Ricp",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "Rixn-D1",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "D1icp",
+     "sigs": [
+      "D10"
+     ]
+    },
+    {
+     "event": "D1ixn-D2",
+     "sigs": [
+      "D10"
+     ]
+    },
+    {
+     "event": "D2icp",
+     "sigs": [
+      "D20"
+     ]
+    },
+    {
+     "event": "D2ixn-D3",
+     "sigs": [
+      "D20"
+     ]
+    },
+    {
+     "event": "D3icp",
+     "sigs": [
+      "D30"
+     ]
+    },
+    {
+     "event": "D3ixn-D4",
+     "sigs": [
+      "D30"
+     ]
+    },
+    {
+     "event": "D4icp",
+     "sigs": [
+      "D40"
+     ]
+    },
+    {
+     "event": "D4ixn-D5",
+     "sigs": [
+      "D40"
+     ]
+    },
+    {
+     "event": "D5icp",
+     "sigs": [
+      "D50"
+     ]
+    },
+    {
+     "event": "D5ixn-D6",
+     "sigs": [
+      "D50"
+     ]
+    },
+    {
+     "event": "D6icp",
+     "sigs": [
+      "D60"
+     ]
+    },
+    {
+     "event": "D6ixn-D7",
+     "sigs": [
+      "D60"
+     ]
+    },
+    {
+     "event": "D7icp",
+     "sigs": [
+      "D70"
+     ]
+    },
+    {
+     "event": "D7ixn-D8",
+     "sigs": [
+      "D70"
+     ]
+    },
+    {
+     "event": "D8icp",
+     "sigs": [
+      "D80"
+     ]
+    },
+    {
+     "event": "D8ixn-D9",
+     "sigs": [
+      "D80"
+     ]
+    },
+    {
+     "event": "D9icp",
+     "sigs": [
+      "D90"
+     ]
+    },
+    {
+     "event": "ixn-rip-F",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-N",
+     "sigs": [
+      "D90"
+     ]
+    },
+    {
+     "event": "ixn-bup-N-1",
+     "sigs": [
+      "D90"
+     ]
+    }
+   ],
+   "schemas": [
+    {
+     "name": "S1",
+     "schema": {
+      "$id": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "version": "1.0.0",
+      "type": "object",
+      "required": [
+       "v",
+       "d",
+       "i",
+       "s"
+      ],
+      "properties": {
+       "a": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object",
+          "required": [
+           "d",
+           "name"
+          ],
+          "properties": {
+           "d": {
+            "type": "string"
+           },
+           "i": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          }
+         }
+        ]
+       },
+       "A": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array"
+         }
+        ]
+       },
+       "e": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "registries": [
+    {
+     "name": "rip-F",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F-1",
+     "t": "bup",
+     "registry": "rip-F",
+     "disclose": true,
+     "state": {
+      "u": "s-F-0",
+      "td": {
+       "acdc": "F"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-N",
+     "t": "rip",
+     "issuer": "D9"
+    },
+    {
+     "name": "bup-N-1",
+     "t": "bup",
+     "registry": "rip-N",
+     "disclose": true,
+     "state": {
+      "u": "s-N-0",
+      "td": {
+       "acdc": "N"
+      },
+      "ts": "issued"
+     }
+    }
+   ],
+   "acdcs": [
+    {
+     "name": "F",
+     "issuer": "Q",
+     "schema": "S1",
+     "registry": "rip-F",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "R"
+      },
+      "name": "F"
+     }
+    },
+    {
+     "name": "N",
+     "issuer": "D9",
+     "schema": "S1",
+     "registry": "rip-N",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "H"
+      },
+      "name": "N"
+     },
+     "e": {
+      "d": "",
+      "le": {
+       "d": "",
+       "n": {
+        "acdc": "F"
+       },
+       "o": "DI2I"
+      }
+     }
+    }
+   ],
+   "presented": "N"
   }
  },
  "cases": [
@@ -9679,6 +10827,188 @@
    "pair": "VC-480",
    "expect": [
     "N invalid/attachments"
+   ]
+  },
+  {
+   "id": "ACDC-0326",
+   "key": "VC-453",
+   "title": "DI2I across a delegation chain at the maximum depth of 8",
+   "description": "N, issued by D8 to H, has an edge to F, issued by Q to R, under DI2I. R delegates D1, and each Dk delegates the next, down to D8, as the bundle's KELs show. A sedi-1 verifier should find it valid.",
+   "base": "VC-U8",
+   "choices": [
+    "valid-is-interop",
+    "delegated-issuer",
+    "bounds"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0327",
+   "key": "VC-454",
+   "title": "DI2I across a delegation chain one link past the maximum depth",
+   "description": "As VC-453, but the chain runs to D9, which issues N: 9 links. A sedi-1 verifier should find it invalid: a chain past the maximum delegation depth is refused, so no two verifiers cap the walk differently.",
+   "base": "VC-U9",
+   "choices": [
+    "delegated-issuer",
+    "bounds"
+   ],
+   "triage": "Accepting it lets a holder make a verifier's delegation walk as long as it likes, and verifiers with different caps disagree.",
+   "pair": "VC-453",
+   "expect": [
+    "N:e.le invalid/bound-delegation-depth"
+   ]
+  },
+  {
+   "id": "ACDC-0328",
+   "key": "VC-482",
+   "title": "An attachments group opening with genus 2.00's own code",
+   "description": "As VC-01, but N carries a source seal couple in an attachments group whose content opens with the genus-version code -_AAACAA, as CESR line 814 lets an overrideable group do. A sedi-1 verifier should find it valid.",
+   "base": "VC-P",
+   "patch": {
+    "acdcs": {
+     "N": {
+      "genus_override": "-_AAACAA",
+      "source_seal": "ixn-bup-N-1"
+     }
+    }
+   },
+   "choices": [
+    "valid-is-interop",
+    "default-genus",
+    "seal-couple-code"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0329",
+   "key": "VC-483",
+   "title": "An attachments group switching to genus 1.00",
+   "description": "As VC-482, but the code opening the group is -_AAABAA, genus 1.00. A sedi-1 verifier should find it invalid: sedi-1 reads only genus 2.00.",
+   "base": "VC-P",
+   "patch": {
+    "acdcs": {
+     "N": {
+      "genus_override": "-_AAABAA",
+      "source_seal": "ixn-bup-N-1"
+     }
+    }
+   },
+   "choices": [
+    "default-genus"
+   ],
+   "triage": "Reading the group under 1.00 gives -S and -T other meanings, so two verifiers would disagree on the same bytes.",
+   "pair": "VC-482",
+   "expect": [
+    "N invalid/attachments"
+   ]
+  },
+  {
+   "id": "ACDC-0330",
+   "key": "VC-490",
+   "title": "An edge without d, its n first",
+   "description": "As VC-01, but the edge f carries no d and opens with n, as ACDC line 1170 requires. A sedi-1 verifier should find it valid.",
+   "base": "VC-P",
+   "patch": {
+    "acdcs": {
+     "N": {
+      "e": {
+       "d": "",
+       "f": {
+        "n": {
+         "acdc": "F"
+        },
+        "o": "I2I"
+       },
+       "g": {
+        "d": "",
+        "n": {
+         "acdc": "G"
+        },
+        "o": "I2I"
+       }
+      }
+     }
+    }
+   },
+   "choices": [
+    "valid-is-interop",
+    "edge-said"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0331",
+   "key": "VC-491",
+   "title": "An edge without d whose n is not first",
+   "description": "As VC-490, but the edge f opens with o. A sedi-1 verifier should find it invalid (ACDC line 1170).",
+   "base": "VC-P",
+   "patch": {
+    "acdcs": {
+     "N": {
+      "e": {
+       "d": "",
+       "f": {
+        "o": "I2I",
+        "n": {
+         "acdc": "F"
+        }
+       },
+       "g": {
+        "d": "",
+        "n": {
+         "acdc": "G"
+        },
+        "o": "I2I"
+       }
+      }
+     }
+    }
+   },
+   "choices": [
+    "edge-said"
+   ],
+   "triage": "Accepting it accepts an edge block whose field order the text forbids, which two verifiers would read differently.",
+   "pair": "VC-490",
+   "expect": [
+    "N:e.f invalid/edge-order"
+   ]
+  },
+  {
+   "id": "ACDC-0332",
+   "key": "VC-492",
+   "title": "An edge whose d is not first",
+   "description": "As VC-01, but the edge f's d follows its n. A sedi-1 verifier should find it invalid (ACDC line 1154).",
+   "base": "VC-P",
+   "patch": {
+    "acdcs": {
+     "N": {
+      "e": {
+       "d": "",
+       "f": {
+        "n": {
+         "acdc": "F"
+        },
+        "d": "",
+        "o": "I2I"
+       },
+       "g": {
+        "d": "",
+        "n": {
+         "acdc": "G"
+        },
+        "o": "I2I"
+       }
+      }
+     }
+    }
+   },
+   "choices": [
+    "edge-said"
+   ],
+   "triage": "Accepting it accepts an edge block whose field order the text forbids, which two verifiers would read differently.",
+   "pair": "VC-01",
+   "expect": [
+    "N:e.f invalid/edge-order"
    ]
   }
  ]
