@@ -3,7 +3,7 @@
   "provenance": {
     "kind": "maintainer-run",
     "maintainer": "Daniel Hardman",
-    "commit": "37683ebd9c729ff8669f1442f8d80f7f94a24fc5",
+    "commit": "c46ffe1c772d45ec995d5770af0c4d4bb0d3a1c2",
     "date": "2026-11-30"
   },
   "report": {
@@ -55,7 +55,7 @@
       "profile": "acdc-v1.0",
       "cases_dir": "cases"
     },
-    "session_stderr": "kcs-adapter-signify-keria: started weboftrust/keria@sha256:4f728aed7e608cb5fae778682d8286a02353f310c628e145a36c31cefb1c9faf as container 4129f24f37e5d145aa6367253f9953d92937c4fbe2705d9d7a7e07c6d0b7a48d\n",
+    "session_stderr": "kcs-adapter-signify-keria: started weboftrust/keria@sha256:4f728aed7e608cb5fae778682d8286a02353f310c628e145a36c31cefb1c9faf as container 2a8b6f17c95ea32b0d20ba44b07787b78c212f37364f499dee867062b8bde132\n",
     "verdict": "no-evidence",
     "aborted": null,
     "probes": {

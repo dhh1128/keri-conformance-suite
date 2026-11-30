@@ -89,9 +89,9 @@ Not declared: any ACDC 2.00 feature, because KERIA 0.4.1 issues and holds 1.x cr
 
 | Implementation | Profile | Verdict | Active MUST pass / fail | Active SHOULD pass / fail | Active INTEROP pass / fail | Active cases not supported | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| signify-ts-keria 0.4.1 with KERIA 0.4.1 (keripy 1.2.14) | `acdc-v1.0` | no-evidence | 0 / 0 | 0 / 0 | 0 / 0 | 0 | [2026-11-30, suite 37683ebd](../../results/signify-ts-keria/0.4.1-with-keria-0.4.1-keripy-1.2.14/acdc-v1.0.json) |
-| signify-ts-keria 0.4.1 with KERIA 0.4.1 (keripy 1.2.14) | `sedi-1` | not-interoperable | 0 / 0 | 0 / 0 | 0 / 0 | 156 | [2026-11-30, suite 37683ebd](../../results/signify-ts-keria/0.4.1-with-keria-0.4.1-keripy-1.2.14/sedi-1.json) |
-| signify-ts-keria 0.4.1 with KERIA 0.4.1 (keripy 1.2.14) | `sedi-1x-interop` | no-evidence | 0 / 0 | 0 / 0 | 0 / 0 | 0 | [2026-11-30, suite 37683ebd](../../results/signify-ts-keria/0.4.1-with-keria-0.4.1-keripy-1.2.14/sedi-1x-interop.json) |
+| signify-ts-keria 0.4.1 with KERIA 0.4.1 (keripy 1.2.14) | `acdc-v1.0` | no-evidence | 0 / 0 | 0 / 0 | 0 / 0 | 0 | [2026-11-30, suite c46ffe1c](../../results/signify-ts-keria/0.4.1-with-keria-0.4.1-keripy-1.2.14/acdc-v1.0.json) |
+| signify-ts-keria 0.4.1 with KERIA 0.4.1 (keripy 1.2.14) | `sedi-1` | not-interoperable | 0 / 0 | 0 / 0 | 0 / 0 | 156 | [2026-11-30, suite c46ffe1c](../../results/signify-ts-keria/0.4.1-with-keria-0.4.1-keripy-1.2.14/sedi-1.json) |
+| signify-ts-keria 0.4.1 with KERIA 0.4.1 (keripy 1.2.14) | `sedi-1x-interop` | no-evidence | 0 / 0 | 0 / 0 | 0 / 0 | 0 | [2026-11-30, suite c46ffe1c](../../results/signify-ts-keria/0.4.1-with-keria-0.4.1-keripy-1.2.14/sedi-1x-interop.json) |
 
 <!-- END generated results -->
 
