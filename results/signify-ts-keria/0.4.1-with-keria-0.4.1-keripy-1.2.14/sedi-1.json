@@ -3,8 +3,8 @@
   "provenance": {
     "kind": "maintainer-run",
     "maintainer": "Daniel Hardman",
-    "commit": "4de860184eb1d5806f6e37724241214ad03c1426",
-    "date": "2026-11-23"
+    "commit": "37683ebd9c729ff8669f1442f8d80f7f94a24fc5",
+    "date": "2026-11-30"
   },
   "report": {
     "report_version": 1,
@@ -55,7 +55,7 @@
       "profile": "sedi-1",
       "cases_dir": "cases"
     },
-    "session_stderr": "kcs-adapter-signify-keria: started weboftrust/keria@sha256:4f728aed7e608cb5fae778682d8286a02353f310c628e145a36c31cefb1c9faf as container 7c6293e1fb8d36b363207f145c1073e11acb7c1769359247e48ec253d6d2dbe7\n",
+    "session_stderr": "kcs-adapter-signify-keria: started weboftrust/keria@sha256:4f728aed7e608cb5fae778682d8286a02353f310c628e145a36c31cefb1c9faf as container d536e92eebc2f57e1dcc10339655518c93a23a864a3061ce6b5c2e7906171481\n",
     "verdict": "not-interoperable",
     "aborted": null,
     "probes": {
@@ -71,7 +71,7 @@
             "not-supported": 26
           },
           "INTEROP": {
-            "not-supported": 185
+            "not-supported": 227
           }
         },
         "active": {
@@ -2991,7 +2991,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "incomplete",
+            "expected": "invalid",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -3103,7 +3103,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "invalid",
+            "expected": "valid",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -3712,7 +3712,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "incomplete",
+            "expected": "invalid",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -3740,7 +3740,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "incomplete",
+            "expected": "invalid",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -3768,7 +3768,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "incomplete",
+            "expected": "invalid",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -4939,7 +4939,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "not-valid",
+            "expected": "invalid",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -4993,7 +4993,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "not-valid",
+            "expected": "invalid",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -5049,7 +5049,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "not-valid",
+            "expected": "invalid",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -5105,7 +5105,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "not-valid",
+            "expected": "invalid",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -5159,7 +5159,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "not-valid",
+            "expected": "invalid",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -5213,7 +5213,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "not-valid",
+            "expected": "invalid",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -6265,7 +6265,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "incomplete",
+            "expected": "invalid",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -6405,7 +6405,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "incomplete",
+            "expected": "invalid",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -7077,7 +7077,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "incomplete",
+            "expected": "invalid",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -7153,6 +7153,7 @@
           "acdc.registry.bup",
           "acdc.version-2.x",
           "cesr.genus-2.00",
+          "kel.delegation",
           "keri.version-2.x"
         ],
         "assertions": [
@@ -7181,6 +7182,7 @@
           "acdc.registry.bup",
           "acdc.version-2.x",
           "cesr.genus-2.00",
+          "kel.delegation",
           "keri.version-2.x"
         ],
         "assertions": [
@@ -7209,6 +7211,7 @@
           "acdc.registry.bup",
           "acdc.version-2.x",
           "cesr.genus-2.00",
+          "kel.delegation",
           "keri.version-2.x"
         ],
         "assertions": [
@@ -7237,6 +7240,7 @@
           "acdc.registry.bup",
           "acdc.version-2.x",
           "cesr.genus-2.00",
+          "kel.delegation",
           "keri.version-2.x"
         ],
         "assertions": [
@@ -7265,6 +7269,7 @@
           "acdc.registry.bup",
           "acdc.version-2.x",
           "cesr.genus-2.00",
+          "kel.delegation",
           "keri.version-2.x"
         ],
         "assertions": [
@@ -7293,6 +7298,7 @@
           "acdc.registry.bup",
           "acdc.version-2.x",
           "cesr.genus-2.00",
+          "kel.delegation",
           "keri.version-2.x"
         ],
         "assertions": [
@@ -7321,6 +7327,7 @@
           "acdc.registry.bup",
           "acdc.version-2.x",
           "cesr.genus-2.00",
+          "kel.delegation",
           "keri.version-2.x"
         ],
         "assertions": [
@@ -7349,6 +7356,7 @@
           "acdc.registry.bup",
           "acdc.version-2.x",
           "cesr.genus-2.00",
+          "kel.delegation",
           "keri.version-2.x"
         ],
         "assertions": [
@@ -7478,6 +7486,1185 @@
       },
       {
         "id": "ACDC-0281",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "invalid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0284",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0285",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0286",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0287",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0288",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0289",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0290",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0291",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0292",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0293",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0294",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0295",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0296",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0297",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0298",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0299",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0300",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0301",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0302",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0303",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0304",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0305",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0306",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0307",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0308",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0309",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0310",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "invalid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0311",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0312",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "invalid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0313",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0314",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "invalid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0315",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "kel.delegation",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0316",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "kel.delegation",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "invalid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0317",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "kel.delegation",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0318",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0319",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "invalid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0320",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "invalid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0321",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "invalid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0322",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0323",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "invalid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0324",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x",
+          "cesr.genus-2.00",
+          "keri.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0325",
         "status": "draft",
         "profile": "sedi-1",
         "operation": "acdc.verify",
@@ -19154,6 +20341,7 @@
         ],
         "features": [
           "cesr.genus-2.00",
+          "kel.delegation",
           "keri.version-2.x",
           "acdc.version-2.x",
           "acdc.edges",
