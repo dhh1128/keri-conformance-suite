@@ -23,11 +23,11 @@ The grading, per key-event message (receipts are graded only through their event
   any other kind of keeping, it is not graded in a normative case; the ``keri-escrow`` profile
   grades it at INTEROP.
 - Superseded (seen, off the trunk) and the superseding rotation: SHOULD, inferred from rule A0,
-  needing ``kel.recovery``.
+  or from rule B for a delegated rotation over one, needing ``kel.recovery``.
 - Key state: conditional on the message that delivered the last event on the identifier's trunk,
   at a level computed from what fixes the state: MUST under line 1737 (or a MUST clause the
   scenario names), unless the trunk was reached by a supersession (SHOULD, inferred from rule
-  A0) or rests on a refusal graded only SHOULD (SHOULD, inferred from first-seen).
+  A0 or rule B) or rests on a refusal graded only SHOULD (SHOULD, inferred from first-seen).
 
 A normative case that needs ``keri.escrow`` or ``kel.recovery`` carries no MUST assertion of any
 kind, because a MUST is never behind a feature an adapter can decline. If its grading produces
@@ -66,6 +66,9 @@ BASE_FEATURES_1X = ("cesr.genus-1.00", "cesr.serialization.json", "crypto.ed2551
 # Digest algorithms beyond Blake3 that a validator may decline (CESR line 1186 lets each
 # serialization choose; no sentence requires any one), named by the code that selects them.
 DIGEST_FEATURES = {"F": "crypto.blake2b-256", "I": "crypto.sha2-256"}
+# The supersede reasons the model gives, and the inference each supersession rests on.
+RECOVERY_RULES = {"supersedes": "recovery", "supersedes-b1": "recovery-delegated",
+                  "supersedes-b2": "recovery-delegated", "supersedes-b3": "recovery-delegated"}
 GATED = ("keri.escrow", "kel.recovery", *DIGEST_FEATURES.values())
 REJECT_REASONS = {
     "unsigned": "drop-unsigned",
@@ -166,6 +169,24 @@ class _Assertions:
 
     def numbered(self) -> list[dict]:
         return [{"id": f"a{n}", **a} for n, a in enumerate(self.items, start=1)]
+
+
+def _supersedes(ideal, i: int) -> str | None:
+    """The rule by which message ``i`` superseded the trunk, at either reading, or None."""
+    reasons = (ideal.initial[i].reason, ideal.outcome[i].reason)
+    return next((RECOVERY_RULES[r] for r in reasons if r in RECOVERY_RULES), None)
+
+
+def _recovery(ideal, pre: str) -> str:
+    """The inference behind readings that rest on a supersession of ``pre``'s KEL: rule A0's
+    for a rotation over interactions, rule B's for a delegated rotation over one (this.i
+    504g9yct). A refusal only a recovering validator makes rests on rule A0 when the KEL itself
+    was not superseded, as before rule B was modelled."""
+    rules = {_supersedes(ideal, i) for i, p in enumerate(ideal.parsed) if p.pre == pre} - {None}
+    if len(rules) > 1:
+        raise ScenarioError("A KEL superseded under both rule A0 and rule B is not modelled: its "
+                            "readings would rest on two inferences.")
+    return rules.pop() if rules else "recovery"
 
 
 def _not_seen_clause(reason: str, ilk: str) -> tuple[str, str | None]:
@@ -327,11 +348,11 @@ def build_keri_case(t, scenario_path: str, case: dict, clauses: dict, inferences
     def seen_grade(i, phase):
         """How a seen reading is graded, (clause, inference, features), or None when it would
         depend on keeping more than threshold shortfalls, or on the order of re-evaluation."""
-        supersedes = "supersedes" in (ideal.outcome[i].reason, ideal.initial[i].reason)
+        supersedes = _supersedes(ideal, i)
         extra = {"kel.recovery"} if supersedes else set()
         if all_seen(i, phase, keri_model.POLICIES):
-            return "accept-precondition", ("recovery" if supersedes else "liveness"), extra, \
-                keri_model.POLICIES
+            return "accept-precondition", (_recovery(ideal, ideal.parsed[i].pre) if supersedes
+                                           else "liveness"), extra, keri_model.POLICIES
         if all_seen(i, phase, ("thresholds", "all")):
             return "escrow-thresholds", None, extra | {"keri.escrow"}, ("thresholds", "all")
         return None
@@ -346,7 +367,7 @@ def build_keri_case(t, scenario_path: str, case: dict, clauses: dict, inferences
         clause, inferred = _not_seen_clause(ini_or_fin.reason, ideal.parsed[i].ilk or "")
         if any(read(m, i, phase) == "seen" for m in models.select(recovery=(False,))):
             graded.add("kel.recovery")
-            return clause, "recovery", False
+            return clause, _recovery(ideal, ideal.parsed[i].pre), False
         return clause, inferred, True
 
     for i, m in enumerate(messages):
@@ -400,7 +421,9 @@ def build_keri_case(t, scenario_path: str, case: dict, clauses: dict, inferences
             if grade and all(x.on_trunk(i) == on for x in models.select(grade[3], (True,))):
                 clause, inferred, extra, _ = grade
                 if not on:
-                    clause, inferred, extra = "accept-precondition", "recovery", {"kel.recovery"}
+                    clause, inferred, extra = ("accept-precondition",
+                                               _recovery(ideal, ideal.parsed[i].pre),
+                                               {"kel.recovery"})
                 graded |= extra
                 out.add("trunk", clause, inferred, conflicts=conflicts_here, note=_note(fin),
                         message=i, expected=on)
@@ -514,7 +537,8 @@ def _escrow_assertions(out, models, i, basis=ESCROW_BASIS) -> bool:
 
 def _key_state_grade(out, pre, ideal, how):
     """The key state's clause and inference, from what fixes it. If the trunk was reached by a
-    supersession, only rule A0 (lowercase) fixes which keys control, so it is SHOULD, inferred.
+    supersession, only rule A0 or rule B (lowercase) fixes which keys control, so it is SHOULD,
+    inferred.
     If any refusal of one of the identifier's messages is graded only SHOULD, the state rests on
     that refusal, so it is SHOULD too. Otherwise it is MUST, under line 1737 or the MUST clause
     the scenario names for its content. A state that rests only on refusals graded SHOULD
@@ -523,8 +547,8 @@ def _key_state_grade(out, pre, ideal, how):
     if not isinstance(how, dict) or set(how) - {"clause"}:
         raise ScenarioError(f"A key-state override names only a MUST clause, not {how!r}.")
     mine = {i for i, p in enumerate(ideal.parsed) if p.pre == pre}
-    if any("supersedes" in (ideal.initial[i].reason, ideal.outcome[i].reason) for i in mine):
-        level = ("controlling-keys", "recovery")
+    if any(_supersedes(ideal, i) for i in mine):
+        level = ("controlling-keys", _recovery(ideal, pre))
     elif should := [src for a, src in zip(out.items, out.sources, strict=True)
                     if a["check"] == "disposition" and a.get("message") in mine
                     and a["level"] == "SHOULD" and a["expected"] in ("not-seen", "rejected")]:

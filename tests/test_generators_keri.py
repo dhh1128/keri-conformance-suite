@@ -193,16 +193,151 @@ def test_witness_signatures_that_move_with_a_witness_rotation_are_not_modelled()
         tags(events, [msg("icp", ["a0"], wigs=["w1"]), msg("rot1", ["a1"], wigs=["w2"])])
 
 
-def test_superseding_a_delegated_rotation_is_not_modelled():
-    events = [ev("Dicp", "icp", aid="D", keys=["d0"], next=["d1"]),
-              ev("Dixn1", "ixn", aid="D", a=[{"event": "Edip"}, {"event": "Edrt1"},
-                                            {"event": "Edrt1b"}]),
-              ev("Edip", "dip", aid="E", delegator="D", keys=["e0"], next=["e1"]),
-              ev("Edrt1", "drt", aid="E", keys=["e1"], next=["e2"]),
-              ev("Edrt1b", "drt", aid="E", prior="Edip", keys=["e1"], next=["x2"])]
-    with pytest.raises(ScenarioError, match="rules B, C"):
-        tags(events, [msg("Dicp", ["d0"]), msg("Dixn1", ["d0"]), msg("Edip", ["e0"]),
-                      msg("Edrt1", ["e1"]), msg("Edrt1b", ["e1"])])
+# Rules B and C: a delegated rotation superseding one (lines 1813-1825). D delegates E; Edrt1 and
+# Edrt1b are both delegated rotations at sequence number 1, each signed with the key the delegated
+# inception committed to, as a recovery has to be (line 1825).
+DICP = ev("Dicp", "icp", aid="D", keys=["d0"], next=["d1"])
+EDIP = ev("Edip", "dip", aid="E", delegator="D", keys=["e0"], next=["e1"])
+EDRT1 = ev("Edrt1", "drt", aid="E", keys=["e1"], next=["e2"])
+EDRT1B = ev("Edrt1b", "drt", aid="E", prior="Edip", keys=["e1"], next=["x2"])
+
+
+def _dixn(name, *sealed, prior=None):
+    extra = {"prior": prior} if prior else {}
+    return ev(name, "ixn", aid="D", a=[{"event": e} for e in sealed], **extra)
+
+
+def _delegation(*delegator_events, delegatee=(EDRT1, EDRT1B)):
+    return [DICP, _dixn("Dixn1", "Edip"), *delegator_events, EDIP, *delegatee]
+
+
+def _deliver(*names):
+    sigs = {"D": ["d0"], "E": ["e1"]}
+    return [msg(n, ["e0"] if n == "Edip" else sigs[n[0]],
+                **({"source_seal": "Dixn1"} if n == "Edip" else {})) for n in names]
+
+
+def test_b1_a_delegated_rotation_sealed_later_supersedes_one_sealed_earlier():
+    events = _delegation(_dixn("Dixn2", "Edrt1"), _dixn("Dixn3", "Edrt1b"))
+    m = keri_model.run(T, streams(events, _deliver(
+        "Dicp", "Dixn1", "Edip", "Dixn2", "Dixn3", "Edrt1", "Edrt1b")), "all")
+    assert [o.tag for o in m.outcome[5:]] == [A, "5/supersedes-b1"]
+    assert (m.on_trunk(5), m.on_trunk(6)) == (False, True)
+    assert m.key_state(m.parsed[6].pre)["ndigs"] == m.parsed[6].body["n"]
+
+
+def test_b1_a_delegated_rotation_sealed_earlier_is_discarded():
+    """C1 (line 1823): D is not delegated, so failing B is the end of the chain."""
+    events = _delegation(_dixn("Dixn2", "Edrt1b"), _dixn("Dixn3", "Edrt1"))
+    got = tags(events, _deliver("Dicp", "Dixn1", "Edip", "Dixn2", "Dixn3", "Edrt1", "Edrt1b"))
+    assert got[5:] == [[A, A], ["5/supersede-refused"] * 2]
+
+
+@pytest.mark.parametrize("order,expect", [
+    (("Edrt1", "Edrt1b"), "5/supersedes-b2"),
+    (("Edrt1b", "Edrt1"), "5/supersede-refused"),
+])
+def test_b2_one_delegating_event_orders_by_seal_position(order, expect):
+    events = _delegation(_dixn("Dixn2", *order))
+    got = tags(events, _deliver("Dicp", "Dixn1", "Edip", "Dixn2", "Edrt1", "Edrt1b"))
+    assert got[5] == [expect] * 2
+
+
+def test_b3_a_delegating_rotation_that_superseded_the_delegating_interaction():
+    """Drot2 supersedes Dixn2 in D's KEL under A0, and seals Edrt1b at the same sequence number
+    at which Dixn2 sealed Edrt1."""
+    drot2 = ev("Drot2", "rot", aid="D", prior="Dixn1", keys=["d1"], next=["d2"],
+               a=[{"event": "Edrt1b"}])
+    events = _delegation(_dixn("Dixn2", "Edrt1"), drot2)
+    deliveries = _deliver("Dicp", "Dixn1", "Edip", "Dixn2", "Edrt1")
+    deliveries += [msg("Drot2", ["d1"]), msg("Edrt1b", ["e1"])]
+    got = tags(events, deliveries)
+    assert got[5:] == [["5/supersedes"] * 2, ["5/supersedes-b3"] * 2]
+
+
+def test_b_only_the_latest_seen_delegated_rotation_can_be_superseded():
+    """Line 1825: once a second rotation follows the compromised one, recovery is over."""
+    edrt2 = ev("Edrt2", "drt", aid="E", prior="Edrt1", keys=["e2"], next=["e3"])
+    events = _delegation(_dixn("Dixn2", "Edrt1"), _dixn("Dixn3", "Edrt2"),
+                         _dixn("Dixn4", "Edrt1b"), delegatee=(EDRT1, edrt2, EDRT1B))
+    deliveries = _deliver("Dicp", "Dixn1", "Edip", "Dixn2", "Dixn3", "Dixn4", "Edrt1")
+    deliveries += [msg("Edrt2", ["e2"]), msg("Edrt1b", ["e1"])]
+    assert tags(events, deliveries)[8] == ["5/supersede-refused"] * 2
+
+
+def test_b_an_interaction_after_the_superseded_rotation_does_not_stop_recovery():
+    eixn2 = ev("Eixn2", "ixn", aid="E", prior="Edrt1")
+    events = _delegation(_dixn("Dixn2", "Edrt1"), _dixn("Dixn3", "Edrt1b"),
+                         delegatee=(EDRT1, eixn2, EDRT1B))
+    deliveries = _deliver("Dicp", "Dixn1", "Edip", "Dixn2", "Dixn3", "Edrt1")
+    deliveries += [msg("Eixn2", ["e1"]), msg("Edrt1b", ["e1"])]
+    m = keri_model.run(T, streams(events, deliveries), "all")
+    assert m.outcome[7].tag == "5/supersedes-b1"
+    assert [m.on_trunk(i) for i in (5, 6, 7)] == [False, False, True]
+
+
+def test_b_a_superseding_rotation_waits_for_its_own_delegating_seal():
+    """Until its seal is seen the ordering B compares is unknown, so it is not judged at step 5."""
+    events = _delegation(_dixn("Dixn2", "Edrt1"), _dixn("Dixn3", "Edrt1b"))
+    got = tags(events, _deliver("Dicp", "Dixn1", "Edip", "Dixn2", "Edrt1", "Edrt1b", "Dixn3"))
+    assert got[4:] == [[A, A], ["4/delegation", "5/supersedes-b1"], [A, A]]
+
+
+def test_b_a_delegator_that_is_itself_delegated_is_not_modelled():
+    """Rule C recursion past a non-delegated delegator is refused rather than guessed at."""
+    ricp = ev("Ricp", "icp", aid="R", keys=["r0"], next=["r1"])
+    rixn = ev("Rixn1", "ixn", aid="R", a=[{"event": "Ddip"}])
+    ddip = ev("Ddip", "dip", aid="D", delegator="R", keys=["d0"], next=["d1"])
+    dixn = [ev("Dixn1", "ixn", aid="D", a=[{"event": "Edip"}]),
+            _dixn("Dixn2", "Edrt1b"), _dixn("Dixn3", "Edrt1")]
+    events = [ricp, rixn, ddip, *dixn, EDIP, EDRT1, EDRT1B]
+    deliveries = [msg("Ricp", ["r0"]), msg("Rixn1", ["r0"]),
+                  msg("Ddip", ["d0"], source_seal="Rixn1")]
+    deliveries += _deliver("Dixn1", "Dixn2", "Dixn3", "Edip", "Edrt1", "Edrt1b")
+    with pytest.raises(ScenarioError, match="rule C"):
+        tags(events, deliveries)
+
+
+def test_b_a_delegated_rotation_sealed_twice_is_not_modelled():
+    events = _delegation(_dixn("Dixn2", "Edrt1"), _dixn("Dixn3", "Edrt1", "Edrt1b"))
+    with pytest.raises(ScenarioError, match="more than one delegating event"):
+        tags(events, _deliver("Dicp", "Dixn1", "Edip", "Dixn2", "Dixn3", "Edrt1", "Edrt1b"))
+
+
+def test_b_a_validator_that_declines_recovery_keeps_the_first_delegated_rotation():
+    events = _delegation(_dixn("Dixn2", "Edrt1"), _dixn("Dixn3", "Edrt1b"))
+    m = keri_model.run(T, streams(events, _deliver(
+        "Dicp", "Dixn1", "Edip", "Dixn2", "Dixn3", "Edrt1", "Edrt1b")), "all", recovery=False)
+    assert m.outcome[6].tag == "5/recovery-declined" and m.on_trunk(5)
+
+
+B1_EVENTS = _delegation(_dixn("Dixn2", "Edrt1"), _dixn("Dixn3", "Edrt1b"))
+B1_MSGS = [{**d, "expect": [A, A]} for d in _deliver(
+    "Dicp", "Dixn1", "Edip", "Dixn2", "Dixn3", "Edrt1")] + [
+    msg("Edrt1b", ["e1"], ["5/supersedes-b1"] * 2)]
+
+
+def test_a_rule_b_supersession_is_graded_should_inferred_from_rule_b():
+    built = make(case(B1_EVENTS, B1_MSGS, companion=COMPANION))
+    assert "kel.recovery" in built["targets"]["features"]
+    graded = built["assertions"]
+    recovery = [a for a in graded if (a["check"], a.get("message"), a.get("if_seen")) in (
+        ("trunk", 5, None), ("trunk", 6, None), ("disposition", 6, None), ("key_state", None, 6))]
+    assert len(recovery) == 4  # a disposition seen at once is graded at its initial reading
+    assert all(a["level"] == "SHOULD" for a in recovery)
+    assert {a["inferred_from"]["quote"][:22] for a in recovery} == {"A delegated rotation m"}
+    assert not any(a.get("inferred_from", {}).get("quote", "").startswith("A0.") for a in graded)
+
+
+def test_a_kel_superseded_under_both_rule_a0_and_rule_b_is_not_modelled():
+    eixn2 = ev("Eixn2", "ixn", aid="E", prior="Edrt1b")
+    edrt2 = ev("Edrt2", "drt", aid="E", prior="Edrt1b", keys=["x2"], next=["e3"])
+    events = _delegation(_dixn("Dixn2", "Edrt1"), _dixn("Dixn3", "Edrt1b"),
+                         _dixn("Dixn4", "Edrt2"), delegatee=(EDRT1, EDRT1B, eixn2, edrt2))
+    messages = B1_MSGS + [msg("Dixn4", ["d0"], [A, A]), msg("Eixn2", ["e1"], [A, A]),
+                          msg("Edrt2", ["x2"], ["5/supersedes"] * 2)]
+    with pytest.raises(ScenarioError, match="both rule A0 and rule B"):
+        make(case(events, messages, companion=COMPANION))
 
 
 def test_a_rotation_may_not_supersede_a_rotation():

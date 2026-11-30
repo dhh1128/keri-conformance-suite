@@ -213,6 +213,11 @@
       "quote": "A0. Any rotation event may supersede an [[ref: Interaction event]] at the same `sn` where that interaction event is not before any other rotation event.",
       "inference": "Rule A0 uses a lowercase \"may\". A validator that accepts a rotation A0 permits keeps the displaced interaction and everything after it as seen but off the trunk (\"All the already-seen but superseded events in the superseded fork still remain in the KEL\"). Accepting the rotation, and the resulting trunk, are graded SHOULD as liveness."
     },
+    "recovery-delegated": {
+      "section": "Superseding Rules for Recovery at a given location, SN (sequence number).",
+      "quote": "A delegated rotation may supersede the latest-seen delegated rotation at the same `sn` under either of the following conditions:",
+      "inference": "Rule B uses a lowercase \"may\", and B1 to B3 state the orderings in the delegator's KEL under which it holds: a later delegating event, a later seal in the same delegating event, or a delegating rotation that superseded the delegating interaction. The suite reads latest-seen as the delegated rotation on the trunk with no establishment event after it, and judges the superseding rotation against the key state before the superseded one, as line 1825 implies (docs/design.md, KERI). A validator that accepts a delegated rotation B permits keeps the displaced delegated rotation and everything after it as seen but off the trunk (\"All the already-seen but superseded events in the superseded fork still remain in the KEL\"). Accepting the rotation, and the resulting trunk, are graded SHOULD as liveness."
+    },
     "exn-liveness": {
       "section": "Indexed Signatures",
       "quote": "A set of controller-indexed signatures on a non-key event message (see below) MUST at least satisfy the signing threshold for the establishment event indicated by the event reference in the attachment group (which MAY or MAY NOT be the current signing threshold) to be accepted as valid.",

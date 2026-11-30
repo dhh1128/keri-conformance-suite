@@ -15,8 +15,8 @@ of the procedure that applies:
    non-transferable inception or an abandoning rotation);
 4. not yet acceptable (prior not seen or not the trunk's, a broken pre-rotation commitment, a
    signing or witness threshold shortfall, a delegating seal not seen);
-5. conflict on the trunk (a rotation that rule A0 permits supersedes; any other conflict is
-   refused);
+5. conflict on the trunk (a rotation that rule A0 permits supersedes, as does a delegated rotation
+   that rule B permits, by its delegator's ordering; any other conflict is refused);
 6. otherwise seen, and on the trunk.
 
 The model reads every stream with the spec-table parser (``decoding.Parser``) and verifies every
@@ -30,8 +30,8 @@ and everything else a validator keeps is its own choice:
 - ``none``: keep nothing.
 
 The generator runs all three and refuses a case whose graded assertions would depend on the
-choice (see keri_build). Superseding among delegated rotations (rules B and C) is not modelled;
-a scenario that reaches it is refused rather than guessed at.
+choice (see keri_build). Rule C is modelled one level up only: a delegated rotation superseding
+one whose delegator is itself delegated is refused rather than guessed at (this.i 504g9yct).
 """
 
 import json
@@ -55,6 +55,8 @@ CANONICAL_HEX = re.compile(r"0|[1-9a-f][0-9a-f]*")  # line 323: hex with no lead
 BASIC_CODES = ("D", "B")  # transferable and non-transferable Ed25519 prefixes
 BASIC_PREFIX = re.compile(r"[DB][A-Za-z0-9_-]{43}")  # one of them, whole: code and 43 more
 MAX_SN = 2 ** 128 - 1  # line 323
+# A delegated rotation whose own delegating seal is not yet seen: B's ordering is not yet known.
+UNDECIDED = "undecided"
 # The configuration-traits table, lines 369-373. keripy ignores them in a rotation. ~4fsy
 INCEPTION_ONLY_TRAITS = ("EO", "DND", "DID")
 
@@ -436,7 +438,7 @@ class Model:
         # holds, which rule A0 does not permit to supersede, is discarded (line 1823) however
         # it is signed, so it never waits as a threshold shortfall.
         if (p.ilk in ROTATIONS and kel and p.sn < len(kel.trunk)
-                and kel.trunk[p.sn].said != p.said and not self._may_supersede(p, kel)):
+                and kel.trunk[p.sn].said != p.said and self._supersede_rule(p, kel) is None):
             return Outcome("dropped", 5, "supersede-refused")
         # Step 4.
         waiting = self._not_yet(p, kel, keys, verified, pool)
@@ -466,12 +468,52 @@ class Model:
             prior = kel.seen[prior.body["p"]]  # a seen event's prior is always seen
         return prior.body["k"]
 
-    def _may_supersede(self, p: Parsed, kel: Kel) -> bool:
-        """Rule A0: a rotation may supersede an interaction that lies before no other rotation.
-        Rules B and C, for a delegated rotation superseding one, are not modelled."""
+    def _supersede_rule(self, p: Parsed, kel: Kel) -> str | None:
+        """The rule that permits rotation ``p`` to supersede the trunk at its location: ``a0``
+        for an interaction that lies before no other rotation (line 1806), ``b1``, ``b2`` or
+        ``b3`` for a delegated rotation over the latest-seen delegated rotation (lines
+        1813-1819), ``UNDECIDED`` while B cannot yet be judged; None when no rule permits it,
+        which C1 discards (line 1823)."""
         if p.ilk == "drt" and kel.trunk[p.sn].ilk == "drt":
-            raise ScenarioError("Superseding a delegated rotation (rules B, C) is not modelled.")
-        return all(r.ilk == "ixn" for r in kel.trunk[p.sn:])
+            return self._rule_b(p, kel)
+        return "a0" if all(r.ilk == "ixn" for r in kel.trunk[p.sn:]) else None
+
+    @staticmethod
+    def _sealing(records, ev: Record | Parsed) -> list[tuple[Record, int]]:
+        """Each delegating event among ``records`` with the position of its seal of ``ev``."""
+        seal = {"i": ev.body["i"], "s": ev.body["s"], "d": ev.body["d"]}
+        return [(r, r.body.get("a", []).index(seal)) for r in records
+                if seal in r.body.get("a", [])]
+
+    def _rule_b(self, p: Parsed, kel: Kel) -> str | None:
+        """Rules B and C for a delegated rotation over the delegated rotation on the trunk
+        (this.i 504g9yct). Latest-seen means no establishment event follows it on the trunk
+        (line 1825). The superseding rotation's delegating event is on the delegator's trunk;
+        the superseded one's may have left it, under B3, so it is looked for among all the
+        delegator's seen events."""
+        if any(r.ilk in ESTABLISHMENT for r in kel.trunk[p.sn + 1:]):
+            return None
+        dkel = self.kels[self._delegator(p, kel)]  # held: the trunk's drt was anchored in it
+        new = self._sealing(dkel.trunk, p)
+        if not new:
+            return UNDECIDED
+        old = self._sealing(dkel.seen.values(), kel.trunk[p.sn])
+        if len(new) != 1 or len(old) != 1:
+            raise ScenarioError("A delegated rotation sealed in more than one delegating event "
+                                "is not modelled.")
+        (new_event, new_at), (old_event, old_at) = new[0], old[0]
+        if new_event.sn > old_event.sn:
+            return "b1"
+        if new_event.said == old_event.said:
+            return "b2" if new_at > old_at else None
+        if new_event.sn == old_event.sn and new_event.ilk == "rot" and old_event.ilk == "ixn":
+            return "b3"
+        if dkel.trunk[0].ilk != "icp":  # rule C past one level ~3qnu
+            raise ScenarioError("Applying rule C past a delegator that is itself delegated is "
+                                "not modelled.")
+        # C applied one level up is rule A on the two delegating events, which holds only as
+        # B3, so this is C1's discard.
+        return None
 
     def _forbidden(self, p: Parsed, kel: Kel | None) -> str | None:
         if kel and kel.trunk and p.ilk not in INCEPTIONS:
@@ -538,11 +580,12 @@ class Model:
         return None
 
     def _conflict(self, p: Parsed, kel: Kel) -> Outcome:
-        if p.ilk in ROTATIONS:  # one A0 permits: refusals were decided before step 4
+        if p.ilk in ROTATIONS:  # one A or B permits: refusals were decided before step 4
             if not self.recovery:
                 return Outcome("dropped", 5, "recovery-declined")
+            rule = self._supersede_rule(p, kel)  # decided: step 4 saw its delegating seal
             self._accept(p, kel)
-            return Outcome("seen", 5, "supersedes")
+            return Outcome("seen", 5, "supersedes" if rule == "a0" else f"supersedes-{rule}")
         return Outcome("dropped", 5, "conflict")
 
     def _accept(self, p: Parsed, kel: Kel | None) -> None:
