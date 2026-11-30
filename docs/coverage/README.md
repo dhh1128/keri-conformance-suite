@@ -22,7 +22,7 @@ This directory measures how much of each pinned specification the suite's public
 | Security-bearing obligations not covered | 69 | 6 | 59 |
 | Practice sentences | 10 | 0 | 0 |
 | Practice sentences covered by an active case | 0 | 0 | 0 |
-| Quotes that match no keyword sentence | 5 | 0 | 2 |
+| Quotes that match no keyword sentence | 5 | 0 | 3 |
 
 ## Details
 

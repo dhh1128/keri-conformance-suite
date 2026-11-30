@@ -1,0 +1,405 @@
+{
+  "assertions": [
+    {
+      "check": "disposition",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#validation-rules"
+      },
+      "expected": "seen",
+      "id": "a1",
+      "inferred_from": {
+        "inference": "The sentence states what a validator must verify before it can accept an event, not that it must accept one that passes. No sentence obliges a validator to accept anything, so that a validator should accept an event that passes every check, and that the event is then on the trunk, is inferred and graded SHOULD (docs/design.md, KERI, What MUST means here).",
+        "line": 1780,
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules"
+      },
+      "level": "SHOULD",
+      "message": 0,
+      "note": "Decision procedure step 6 (accepted).",
+      "phase": "initial"
+    },
+    {
+      "check": "trunk",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#validation-rules"
+      },
+      "expected": true,
+      "id": "a2",
+      "inferred_from": {
+        "inference": "The sentence states what a validator must verify before it can accept an event, not that it must accept one that passes. No sentence obliges a validator to accept anything, so that a validator should accept an event that passes every check, and that the event is then on the trunk, is inferred and graded SHOULD (docs/design.md, KERI, What MUST means here).",
+        "line": 1780,
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules"
+      },
+      "level": "SHOULD",
+      "message": 0,
+      "note": "Decision procedure step 6 (accepted)."
+    },
+    {
+      "check": "disposition",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#validation-rules"
+      },
+      "expected": "seen",
+      "id": "a3",
+      "inferred_from": {
+        "inference": "The sentence states what a validator must verify before it can accept an event, not that it must accept one that passes. No sentence obliges a validator to accept anything, so that a validator should accept an event that passes every check, and that the event is then on the trunk, is inferred and graded SHOULD (docs/design.md, KERI, What MUST means here).",
+        "line": 1780,
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules"
+      },
+      "level": "SHOULD",
+      "message": 1,
+      "note": "Decision procedure step 6 (accepted).",
+      "phase": "initial"
+    },
+    {
+      "check": "trunk",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#validation-rules"
+      },
+      "expected": true,
+      "id": "a4",
+      "inferred_from": {
+        "inference": "The sentence states what a validator must verify before it can accept an event, not that it must accept one that passes. No sentence obliges a validator to accept anything, so that a validator should accept an event that passes every check, and that the event is then on the trunk, is inferred and graded SHOULD (docs/design.md, KERI, What MUST means here).",
+        "line": 1780,
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules"
+      },
+      "level": "SHOULD",
+      "message": 1,
+      "note": "Decision procedure step 6 (accepted)."
+    },
+    {
+      "check": "disposition",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#validation-rules"
+      },
+      "expected": "seen",
+      "id": "a5",
+      "inferred_from": {
+        "inference": "The sentence states what a validator must verify before it can accept an event, not that it must accept one that passes. No sentence obliges a validator to accept anything, so that a validator should accept an event that passes every check, and that the event is then on the trunk, is inferred and graded SHOULD (docs/design.md, KERI, What MUST means here).",
+        "line": 1780,
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules"
+      },
+      "level": "SHOULD",
+      "message": 2,
+      "note": "Decision procedure step 6 (accepted).",
+      "phase": "initial"
+    },
+    {
+      "check": "trunk",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#validation-rules"
+      },
+      "expected": true,
+      "id": "a6",
+      "inferred_from": {
+        "inference": "The sentence states what a validator must verify before it can accept an event, not that it must accept one that passes. No sentence obliges a validator to accept anything, so that a validator should accept an event that passes every check, and that the event is then on the trunk, is inferred and graded SHOULD (docs/design.md, KERI, What MUST means here).",
+        "line": 1780,
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules"
+      },
+      "level": "SHOULD",
+      "message": 2,
+      "note": "Decision procedure step 6 (accepted)."
+    },
+    {
+      "check": "disposition",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#validation-rules"
+      },
+      "expected": "seen",
+      "id": "a7",
+      "inferred_from": {
+        "inference": "The sentence states what a validator must verify before it can accept an event, not that it must accept one that passes. No sentence obliges a validator to accept anything, so that a validator should accept an event that passes every check, and that the event is then on the trunk, is inferred and graded SHOULD (docs/design.md, KERI, What MUST means here).",
+        "line": 1780,
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules"
+      },
+      "level": "SHOULD",
+      "message": 3,
+      "note": "Decision procedure step 6 (accepted).",
+      "phase": "initial"
+    },
+    {
+      "check": "trunk",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#validation-rules"
+      },
+      "expected": true,
+      "id": "a8",
+      "inferred_from": {
+        "inference": "The sentence states what a validator must verify before it can accept an event, not that it must accept one that passes. No sentence obliges a validator to accept anything, so that a validator should accept an event that passes every check, and that the event is then on the trunk, is inferred and graded SHOULD (docs/design.md, KERI, What MUST means here).",
+        "line": 1780,
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules"
+      },
+      "level": "SHOULD",
+      "message": 3,
+      "note": "Decision procedure step 6 (accepted)."
+    },
+    {
+      "check": "disposition",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#validation-rules"
+      },
+      "expected": "seen",
+      "id": "a9",
+      "inferred_from": {
+        "inference": "The sentence states what a validator must verify before it can accept an event, not that it must accept one that passes. No sentence obliges a validator to accept anything, so that a validator should accept an event that passes every check, and that the event is then on the trunk, is inferred and graded SHOULD (docs/design.md, KERI, What MUST means here).",
+        "line": 1780,
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules"
+      },
+      "level": "SHOULD",
+      "message": 4,
+      "note": "Decision procedure step 6 (accepted).",
+      "phase": "initial"
+    },
+    {
+      "check": "trunk",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#validation-rules"
+      },
+      "expected": true,
+      "id": "a10",
+      "inferred_from": {
+        "inference": "The sentence states what a validator must verify before it can accept an event, not that it must accept one that passes. No sentence obliges a validator to accept anything, so that a validator should accept an event that passes every check, and that the event is then on the trunk, is inferred and graded SHOULD (docs/design.md, KERI, What MUST means here).",
+        "line": 1780,
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules"
+      },
+      "level": "SHOULD",
+      "message": 4,
+      "note": "Decision procedure step 6 (accepted)."
+    },
+    {
+      "check": "disposition",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#validation-rules"
+      },
+      "expected": "seen",
+      "id": "a11",
+      "inferred_from": {
+        "inference": "The sentence states what a validator must verify before it can accept an event, not that it must accept one that passes. No sentence obliges a validator to accept anything, so that a validator should accept an event that passes every check, and that the event is then on the trunk, is inferred and graded SHOULD (docs/design.md, KERI, What MUST means here).",
+        "line": 1780,
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules"
+      },
+      "level": "SHOULD",
+      "message": 5,
+      "note": "Decision procedure step 6 (accepted).",
+      "phase": "initial"
+    },
+    {
+      "check": "trunk",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#validation-rules"
+      },
+      "expected": false,
+      "id": "a12",
+      "inferred_from": {
+        "inference": "Rule B uses a lowercase \"may\", and B1 to B3 state the orderings in the delegator's KEL under which it holds: a later delegating event, a later seal in the same delegating event, or a delegating rotation that superseded the delegating interaction. The suite reads latest-seen as the delegated rotation on the trunk with no establishment event after it, and judges the superseding rotation against the key state before the superseded one, as line 1825 implies (docs/design.md, KERI). A validator that accepts a delegated rotation B permits keeps the displaced delegated rotation and everything after it as seen but off the trunk (\"All the already-seen but superseded events in the superseded fork still remain in the KEL\"). Accepting the rotation, and the resulting trunk, are graded SHOULD as liveness.",
+        "line": 1813,
+        "quote": "A delegated rotation may supersede the latest-seen delegated rotation at the same `sn` under either of the following conditions:",
+        "section": "Superseding Rules for Recovery at a given location, SN (sequence number)."
+      },
+      "level": "SHOULD",
+      "message": 5,
+      "note": "Decision procedure step 6 (accepted)."
+    },
+    {
+      "check": "disposition",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#validation-rules"
+      },
+      "expected": "seen",
+      "id": "a13",
+      "inferred_from": {
+        "inference": "Rule B uses a lowercase \"may\", and B1 to B3 state the orderings in the delegator's KEL under which it holds: a later delegating event, a later seal in the same delegating event, or a delegating rotation that superseded the delegating interaction. The suite reads latest-seen as the delegated rotation on the trunk with no establishment event after it, and judges the superseding rotation against the key state before the superseded one, as line 1825 implies (docs/design.md, KERI). A validator that accepts a delegated rotation B permits keeps the displaced delegated rotation and everything after it as seen but off the trunk (\"All the already-seen but superseded events in the superseded fork still remain in the KEL\"). Accepting the rotation, and the resulting trunk, are graded SHOULD as liveness.",
+        "line": 1813,
+        "quote": "A delegated rotation may supersede the latest-seen delegated rotation at the same `sn` under either of the following conditions:",
+        "section": "Superseding Rules for Recovery at a given location, SN (sequence number)."
+      },
+      "level": "SHOULD",
+      "message": 6,
+      "note": "Decision procedure step 5 (supersedes-b1).",
+      "phase": "initial"
+    },
+    {
+      "check": "trunk",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "Given a local or remote event, a non-controller, non-witness, non-delegator validator MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL.",
+        "section": "Validation Rules",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#validation-rules"
+      },
+      "expected": true,
+      "id": "a14",
+      "inferred_from": {
+        "inference": "Rule B uses a lowercase \"may\", and B1 to B3 state the orderings in the delegator's KEL under which it holds: a later delegating event, a later seal in the same delegating event, or a delegating rotation that superseded the delegating interaction. The suite reads latest-seen as the delegated rotation on the trunk with no establishment event after it, and judges the superseding rotation against the key state before the superseded one, as line 1825 implies (docs/design.md, KERI). A validator that accepts a delegated rotation B permits keeps the displaced delegated rotation and everything after it as seen but off the trunk (\"All the already-seen but superseded events in the superseded fork still remain in the KEL\"). Accepting the rotation, and the resulting trunk, are graded SHOULD as liveness.",
+        "line": 1813,
+        "quote": "A delegated rotation may supersede the latest-seen delegated rotation at the same `sn` under either of the following conditions:",
+        "section": "Superseding Rules for Recovery at a given location, SN (sequence number)."
+      },
+      "level": "SHOULD",
+      "message": 6,
+      "note": "Decision procedure step 5 (supersedes-b1)."
+    },
+    {
+      "aid": "EBZQ3CM85_8PUt58vLf_iVW7z_B4mbjJEL3i_V6Gey4x",
+      "check": "key_state",
+      "clause": {
+        "commit": "71cb54ebb445dd9d8cb33cd29a5f50894fafc569",
+        "quote": "In order to verify signatures, a verifier MUST first determine which set of keys are or were the controlling set for the AID of that event when the event was issued.",
+        "section": "Verifier",
+        "spec": "keri",
+        "url": "https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md#verifier"
+      },
+      "expected": {
+        "bt": "0",
+        "delegator": "ECCqvSFRysAQ-cCfVyS7WOV77FSglAl4LN1PKJ30VwyS",
+        "keys": [
+          "DOT2-ru-S0F3H8a_aNO4vJ5KHdg4N2ireudTvidJYZJ4"
+        ],
+        "kt": "1",
+        "ndigs": [
+          "EIIo0enWilalxPg1QoURAu3D0Sii8XSKMilo6lKwhjz_"
+        ],
+        "nt": "1",
+        "said": "EMoV0KO4THQVx0-Yown4DjJqsTRahLLVy6i8kfwfKgma",
+        "sn": 1,
+        "wits": []
+      },
+      "id": "a15",
+      "if_seen": 6,
+      "inferred_from": {
+        "inference": "Rule B uses a lowercase \"may\", and B1 to B3 state the orderings in the delegator's KEL under which it holds: a later delegating event, a later seal in the same delegating event, or a delegating rotation that superseded the delegating interaction. The suite reads latest-seen as the delegated rotation on the trunk with no establishment event after it, and judges the superseding rotation against the key state before the superseded one, as line 1825 implies (docs/design.md, KERI). A validator that accepts a delegated rotation B permits keeps the displaced delegated rotation and everything after it as seen but off the trunk (\"All the already-seen but superseded events in the superseded fork still remain in the KEL\"). Accepting the rotation, and the resulting trunk, are graded SHOULD as liveness.",
+        "line": 1813,
+        "quote": "A delegated rotation may supersede the latest-seen delegated rotation at the same `sn` under either of the following conditions:",
+        "section": "Superseding Rules for Recovery at a given location, SN (sequence number)."
+      },
+      "level": "SHOULD"
+    }
+  ],
+  "description": "KS-67 with the first delegated rotation committing to the same next key as the delegated inception, so the recovery's key satisfies either event's commitment. This grades rule B1's ordering apart from which commitment a recovery answers to, which KS-67 is disputed over. A validator should accept the second rotation and keep the first as seen but off the trunk.",
+  "id": "KERI-0180",
+  "input": {
+    "messages": [
+      {
+        "source": "controller",
+        "stream": "2d5f4141414341417b2276223a224b4552494341414341414a534f4e414145742e222c2274223a22696370222c2264223a224543437176534652797341512d63436656795337574f5637374653676c416c344c4e31504b4a333056777953222c2269223a224543437176534652797341512d63436656795337574f5637374653676c416c344c4e31504b4a333056777953222c2273223a2230222c226b74223a2231222c226b223a5b2244454f6e4a53364770422d57625437524f62714371773776395566347a4c32677265435f694a3568714c7542225d2c226e74223a2231222c226e223a5b22454f6d78695030476b75506a30335555346c6a674b452d665a574732557a73766735534b5a3471694e7a3642225d2c226274223a2230222c2262223a5b5d2c2263223a5b5d2c2261223a5b5d7d2d4341582d4b41574141416e646c364b6f6f4b71666e71513774735774626c666b557072306f4b394275626e4c464f646f5f6b5a4d6b6c413459706364696e67615962726b645057636a7142656642394d41616f3554754f5763587830677350"
+      },
+      {
+        "source": "controller",
+        "stream": "2d5f4141414341417b2276223a224b4552494341414341414a534f4e414145382e222c2274223a2269786e222c2264223a2245487232594c654155525661586a756f614a467a46656b434c7762776734633339475a624445775f56726a6f222c2269223a224543437176534652797341512d63436656795337574f5637374653676c416c344c4e31504b4a333056777953222c2273223a2231222c2270223a224543437176534652797341512d63436656795337574f5637374653676c416c344c4e31504b4a333056777953222c2261223a5b7b2269223a2245425a5133434d38355f385055743538764c665f695657377a5f42346d626a4a454c33695f56364765793478222c2273223a2230222c2264223a2245425a5133434d38355f385055743538764c665f695657377a5f42346d626a4a454c33695f56364765793478227d5d7d2d4341582d4b41574141447a667961486366654749485878546e4b746866586e586a6d6c6a534b52614e586e397531677255644456505472342d6f476e4349665a7057395a5a49393775527a31796c773039674762366c78624959744b6d414f"
+      },
+      {
+        "source": "controller",
+        "stream": "2d5f4141414341417b2276223a224b4552494341414341414a534f4e414146682e222c2274223a22646970222c2264223a2245425a5133434d38355f385055743538764c665f695657377a5f42346d626a4a454c33695f56364765793478222c2269223a2245425a5133434d38355f385055743538764c665f695657377a5f42346d626a4a454c33695f56364765793478222c2273223a2230222c226b74223a2231222c226b223a5b22444b73514c6146746c75325975527451324638566561314b6a6b6c47386341747561444255735f336377644d225d2c226e74223a2231222c226e223a5b22454942635f2d366f716b6c69774b4776586c4c773530485f765851523269744c47397a6f32656859634d4b4b225d2c226274223a2230222c2262223a5b5d2c2263223a5b5d2c2261223a5b5d2c226469223a224543437176534652797341512d63436656795337574f5637374653676c416c344c4e31504b4a333056777953227d2d4341702d4b41574141445653746a6669524243745648336e6f354337434f7a424d736d6e302d495871696e33485344464f516276626b305a3967544b37526a5f557238346a4d502d6c5f71316e4c4b68553566514e4e47667758794834734f2d53415230414141414141414141414141414141414141414141414245487232594c654155525661586a756f614a467a46656b434c7762776734633339475a624445775f56726a6f"
+      },
+      {
+        "source": "controller",
+        "stream": "2d5f4141414341417b2276223a224b4552494341414341414a534f4e414145382e222c2274223a2269786e222c2264223a2245423358486778376542433832317662424579463047516b6637586342655453704e61487979484866614a62222c2269223a224543437176534652797341512d63436656795337574f5637374653676c416c344c4e31504b4a333056777953222c2273223a2232222c2270223a2245487232594c654155525661586a756f614a467a46656b434c7762776734633339475a624445775f56726a6f222c2261223a5b7b2269223a2245425a5133434d38355f385055743538764c665f695657377a5f42346d626a4a454c33695f56364765793478222c2273223a2231222c2264223a224546356c57487a54356b6e5433476a5074467247676d4e78465937596a385a3070797947546258546633462d227d5d7d2d4341582d4b41574141434f46734d6c6548514f7461523869574643376151586e62737367694e6e475a39756e4f507577357261623563512d414661755f425339745243715039684c4d576c58426e345a625a396364394d6475734a43545144"
+      },
+      {
+        "source": "controller",
+        "stream": "2d5f4141414341417b2276223a224b4552494341414341414a534f4e414145382e222c2274223a2269786e222c2264223a22454e3747434448734d7541502d6b584f483548687a4f33424d3438706c5a4b6236787045364d566630515f31222c2269223a224543437176534652797341512d63436656795337574f5637374653676c416c344c4e31504b4a333056777953222c2273223a2233222c2270223a2245423358486778376542433832317662424579463047516b6637586342655453704e61487979484866614a62222c2261223a5b7b2269223a2245425a5133434d38355f385055743538764c665f695657377a5f42346d626a4a454c33695f56364765793478222c2273223a2231222c2264223a22454d6f56304b4f345448515678302d596f776e34446a4a7173545261684c4c56793669386b6677664b676d61227d5d7d2d4341582d4b415741414138776f4b683030656235705464385f5a436d6f42356b73323333794454567172464d714433795536645845666646777246525a714b475f4f6b55544952784b6138364e71634335714d7147513148444b4257466749"
+      },
+      {
+        "source": "controller",
+        "stream": "2d5f4141414341417b2276223a224b4552494341414341414a534f4e414146702e222c2274223a22647274222c2264223a224546356c57487a54356b6e5433476a5074467247676d4e78465937596a385a3070797947546258546633462d222c2269223a2245425a5133434d38355f385055743538764c665f695657377a5f42346d626a4a454c33695f56364765793478222c2273223a2231222c2270223a2245425a5133434d38355f385055743538764c665f695657377a5f42346d626a4a454c33695f56364765793478222c226b74223a2231222c226b223a5b22444f54322d72752d533046334838615f614e4f34764a354b486467344e326972657564547669644a595a4a34225d2c226e74223a2231222c226e223a5b22454942635f2d366f716b6c69774b4776586c4c773530485f765851523269744c47397a6f32656859634d4b4b225d2c226274223a2230222c226272223a5b5d2c226261223a5b5d2c2263223a5b5d2c2261223a5b5d7d2d4341702d4b4157414142334974484d515369794f62426e4c336355675259326b374e6645575855466c6769317274734647584f3150346f4577325a504462554836635864745f6d3346345041567a5f416f72396367736342744774335a77462d53415230414141414141414141414141414141414141414141414345423358486778376542433832317662424579463047516b6637586342655453704e61487979484866614a62"
+      },
+      {
+        "source": "controller",
+        "stream": "2d5f4141414341417b2276223a224b4552494341414341414a534f4e414146702e222c2274223a22647274222c2264223a22454d6f56304b4f345448515678302d596f776e34446a4a7173545261684c4c56793669386b6677664b676d61222c2269223a2245425a5133434d38355f385055743538764c665f695657377a5f42346d626a4a454c33695f56364765793478222c2273223a2231222c2270223a2245425a5133434d38355f385055743538764c665f695657377a5f42346d626a4a454c33695f56364765793478222c226b74223a2231222c226b223a5b22444f54322d72752d533046334838615f614e4f34764a354b486467344e326972657564547669644a595a4a34225d2c226e74223a2231222c226e223a5b224549496f30656e57696c616c78506731516f555241753344305369693858534b4d696c6f366c4b77686a7a5f225d2c226274223a2230222c226272223a5b5d2c226261223a5b5d2c2263223a5b5d2c2261223a5b5d7d2d4341702d4b41574141423370475843754c53644532392d73665847643563676c4565577171684b326568512d54773445713955355a6d637a58464165515345465a57346639337655766d624461784f64386c52444a2d5173386455352d59462d534152304141414141414141414141414141414141414141414144454e3747434448734d7541502d6b584f483548687a4f33424d3438706c5a4b6236787045364d566630515f31"
+      }
+    ],
+    "perspective": {
+      "role": "validator"
+    }
+  },
+  "operation": "keri.process",
+  "profile": "keri-v1.0.1",
+  "provenance": {
+    "generator": {
+      "name": "kcs-gen-keri",
+      "version": "0.1.0"
+    },
+    "reference": null,
+    "scenario": "scenarios/keri/duplicity.json#KS-67b"
+  },
+  "schema_version": 1,
+  "status": "draft",
+  "targets": {
+    "features": [
+      "cesr.genus-2.00",
+      "cesr.serialization.json",
+      "crypto.ed25519",
+      "kel.basic",
+      "kel.delegation",
+      "kel.recovery",
+      "keri.version-2.x"
+    ],
+    "wire": [
+      "CESR-2.00",
+      "KERICAACAAJSON"
+    ]
+  },
+  "title": "Superseding recovery of a delegated rotation, rule B1, one commitment"
+}

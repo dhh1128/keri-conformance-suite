@@ -159,7 +159,7 @@ Against the KERI specification v1.0.1 (tag `v1.0.1`, commit `71cb54ebb445dd9d8cb
 ### K-G3. Superseding recovery has no keyword (lines 1806-1819)
 
 - **Text.** Rules A0 to B3 are lowercase ("may supersede", "may not supersede"). Only line 1823 is keyworded, and only for discarding.
-- **Effect.** Accepting a rotation that rule A0 permits, and keeping the events it displaces as seen but off the trunk, are graded SHOULD, inferred (`recovery`), in cases that require `kel.recovery`: KERI-0046, KERI-0047.
+- **Effect.** Accepting a rotation that rule A0 permits, and keeping the events it displaces as seen but off the trunk, are graded SHOULD, inferred (`recovery`), in cases that require `kel.recovery`: KERI-0046, KERI-0047. A delegated rotation that rule B permits is graded the same way, inferred from rule B (`recovery-delegated`): KERI-0177 and KERI-0180.
 - **The specification should state** whether a validator MUST accept a superseding rotation that A0 or B permits, and that the superseded events MUST NOT then contribute to key state.
 
 ### K-G4. Escrow other than for threshold shortfalls has no text (lines 1266, 1286, 1612)
@@ -230,6 +230,14 @@ Against the KERI specification v1.0.1 (tag `v1.0.1`, commit `71cb54ebb445dd9d8cb
 - **The specification should state** that a validator MUST NOT accept an event that breaks any of these value rules. The cases would then be re-issued at MUST under new ids.
 
 ## The specification against itself
+
+### K-I6. Which delegated rotation rule B lets a recovery supersede, and which commitment it answers to (lines 1813-1825)
+
+- **Text.** Rule B: "A delegated rotation may supersede the latest-seen delegated rotation at the same `sn`" (line 1813). Line 1825: "any earlier delegated rotations can NOT be superseded", and once an attacker's compromising rotation is followed by a second approved rotation, "recovery is no longer possible because the Delegatee would no longer control the private pre-rotated keys needed to sign a recovery rotation as the latest-seen rotation verifiably."
+- **Gap.** "Latest-seen" could mean the most recently seen of several delegated rotations at one sequence number, or the last delegated rotation in the KEL. Nor does any sentence say whose next-key commitment a superseding delegated rotation must satisfy: that of the establishment event before the location, as for any other event there, or that of the delegated rotation it supersedes.
+- **Reading the cases take.** The superseded rotation is the delegated rotation on the trunk at that location with no establishment event after it on the trunk, which satisfies both senses of latest-seen. The superseding rotation answers to the commitment of the establishment event before the location. Line 1825 implies both: a second rotation ends recovery because the delegatee does not hold the keys the compromising rotation committed to, which matters only if a recovery of the second rotation would have to answer to that commitment, and the first compromising rotation stays recoverable only if a recovery of it answers to the commitment before it. keripy main reads the second question the other way (`DISAGREEMENTS.md`, KERI-0177 and KERI-0179; WebOfTrust/keripy#1764).
+- **Effect.** KERI-0177 and KERI-0179 are disputed. KERI-0180 and KERI-0182 repeat them with the superseded rotation committing to the same key as the delegated inception, so rule B1 and rule C1 are graded apart from this question.
+- **The specification should state** which delegated rotation rule B means, and that a superseding rotation, delegated or not, is verified against the key state before the location it supersedes.
 
 ### K-C1. Receipts and the drop rule (line 1266 against lines 1266, 1286, 1782)
 
