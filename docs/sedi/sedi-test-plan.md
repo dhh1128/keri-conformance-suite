@@ -192,7 +192,7 @@ For each issue vector, the evidence pack verifies adapter A's `acdc.issue` outpu
   - edge-group nesting depth;
   - `o` list length;
   - attribute value and salt size.
-  Cases sit at each maximum and just above it. The just-above cases are marked beyond-bound under a case-schema exemption that applies only to them. They expect a verdict other than `valid` and never a hang, and the anything-but-an-answer rule already fails a hang.
+  Cases sit at each maximum and just above it. The just-above cases are marked beyond-bound under a case-schema exemption that applies only to them. They expect `invalid` (4hk8qk32) and never a hang, and the anything-but-an-answer rule already fails a hang. The provenance DAG has a maximum too, the number of distinct ACDCs reachable from the presented one (2gk7nmhm), with a case at it and one past it.
 
 ## 14. The prose profile
 
@@ -207,3 +207,17 @@ For each issue vector, the evidence pack verifies adapter A's `acdc.issue` outpu
 ## 15. Mutation acceptance
 
 For each profile choice, a deliberately wrong variant of the reference model is run through the suite. Examples are n+2, accepting either seal shape, scalar-only `o`, and an unchecked presenter. Each variant must fail at least one case tied to its choice, and the choice-to-case matrix records which. Branch coverage shows that code ran. This step shows that the cases would catch a broken verifier.
+
+## 16. Deterministic verdicts
+
+Two conforming verifiers must reach the same verdict on the same bundle (goal 3603fhpp, from the keri-review-panel run of 2026-11-25). The decisions are 4hk8qk32 (the verdict is the relying party's action, and `invalid` is final), 9upf2c5h (`DI2I` depth), 02s54tpy (departures from the text) and 2gk7nmhm (the fixes that needed no question).
+
+- **The tables as data.** A test enumerates `AND` and `OR` over every multiset of `valid`, `invalid` and `incomplete` up to size 3 and checks the model's reduction against the table `docs/sedi/sedi.md` publishes, so the prose and the model cannot drift.
+- **Monotonicity.** For every sedi-1 verifier case, removing any one KEL, registry event, far node or schema from the bundle never turns a verdict that was not `invalid` into `invalid`. A rule this flags comes back to Daniel as a finding rather than being changed silently.
+- **OR-shaped precedence**, the gap KRT-F1 named. For each curable cause (a KEL, a registry event, a far node, a schema, a compacted edge): `OR` of the cause absent and a valid alternative is `valid`; of the cause absent and a failed check, `incomplete`; of two absent causes, `incomplete`; of two failed checks, `invalid`; and the same nested one level down. For each permanent cause (an unknown operator, `NOT`, a `vcp` registry): `OR` of it and a valid alternative is `valid`, and of it and a failed check, `invalid`.
+- **Permanent causes are refusals.** The verdict cases for an unknown operator, an unsupported registry kind and an unknown m-ary operator expect `invalid`; their cases are draft, so they keep their ids (763hsycg).
+- **Bounds composition.** An over-limit far node under `AND` with a withheld sibling is `invalid`, and so is a breach together with a broken SAID.
+- **`DI2I`.** One level, two levels, a broken chain and a delegate outside the chain; `kel.delegation` is in the profile's `requires`.
+- **Departures.** An expanded edge without `d` is `valid`; a stream with no leading genus-version code is read under the 2.00 tables.
+- **The conflict set.** `o: [I2I, E1E]` where the near issuer is not the far issuee but the issuees match is `invalid`.
+- **Results.** `reproduce-results check` runs before the pull request, and the keripy and signify-keria results are refreshed in a commit that says what moved and why.
