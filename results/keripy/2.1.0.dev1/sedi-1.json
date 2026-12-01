@@ -3,8 +3,8 @@
   "provenance": {
     "kind": "maintainer-run",
     "maintainer": "Daniel Hardman",
-    "commit": "c46ffe1c772d45ec995d5770af0c4d4bb0d3a1c2",
-    "date": "2026-11-30"
+    "commit": "43201449c3bfc43947610154af9339af499487a0",
+    "date": "2026-12-01"
   },
   "report": {
     "report_version": 1,
@@ -103,7 +103,7 @@
             "fail": 4
           },
           "INTEROP": {
-            "not-supported": 234
+            "not-supported": 237
           }
         },
         "active": {
@@ -2438,7 +2438,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "invalid",
+            "expected": "incomplete",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -2463,7 +2463,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "invalid",
+            "expected": "incomplete",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -2488,7 +2488,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "invalid",
+            "expected": "incomplete",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -5055,7 +5055,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "invalid",
+            "expected": "incomplete",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -5250,7 +5250,7 @@
             "check": "verdict",
             "level": "INTEROP",
             "outcome": "not-supported",
-            "expected": "invalid",
+            "expected": "incomplete",
             "actual": null,
             "detail": null,
             "self_agreement": false
@@ -8145,6 +8145,84 @@
       },
       {
         "id": "ACDC-0332",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "invalid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0333",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0334",
+        "status": "draft",
+        "profile": "sedi-1",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.edges",
+          "acdc.registry.bup",
+          "acdc.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "INTEROP",
+            "outcome": "not-supported",
+            "expected": "incomplete",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0335",
         "status": "draft",
         "profile": "sedi-1",
         "operation": "acdc.verify",
