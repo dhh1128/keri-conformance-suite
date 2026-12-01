@@ -10,7 +10,7 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 revoked: A credential whose registry head records it revoked is invalid. sedi-1 operator-list: An edge's o is a string naming one operator or a list of them; both are evaluated as the list.",
+      "basis": "sedi-1 revoked: A credential whose registry head records it revoked is invalid, and revocation is final: a registry update that moves a revoked credential to any other state is refused, and the registry is invalid. sedi-1 operator-list: An edge's o is a string naming one operator or a list of them; both are evaluated as the list.",
       "check": "verdict",
       "choices": [
         "revoked",

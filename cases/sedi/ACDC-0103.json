@@ -8,22 +8,22 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 seal-shape: A seal anchoring a registry event is the couple {s, d}, or the event seal {i, s, d} whose i is the registry's SAID; an i naming anything else, an extra field and a bare digest are refused.",
+      "basis": "sedi-1 seal-shape: A seal anchoring a registry event is the couple {s, d}, or the event seal {i, s, d} whose i is the registry's SAID; a seal naming the event with an i naming anything else, an extra field, or as a bare digest is no anchor, so an event anchored only by such seals is unanchored and incomplete, and such a seal beside an accepted one does no harm.",
       "check": "verdict",
       "choices": [
         "seal-shape"
       ],
-      "expected": "invalid",
+      "expected": "incomplete",
       "id": "a1",
       "level": "INTEROP",
-      "note": "The sedi-1 model finds invalid (bup-anchor), so the verdict is invalid."
+      "note": "The sedi-1 model finds incomplete (bup-anchor), so the verdict is incomplete."
     }
   ],
   "dag": {
     "edges": [],
     "root": "EGTdhAXSQt1FTBqPViGj-ihJxr57y4eaxMCOTGGsfBg1"
   },
-  "description": "As SV-01, but the registry update that issues the credential is anchored only by a bare digest {d}, which sedi-1 does not accept as a seal. A sedi-1 verifier should find it invalid. Its positive pair is SV-01 (ACDC-0101), which differs from it only in the defect.",
+  "description": "As SV-01, but the registry update that issues the credential is anchored only by a bare digest {d}, which sedi-1 does not accept as a seal. A sedi-1 verifier should find it incomplete: a seal of a shape sedi-1 refuses is no anchor, and a later KEL event could still anchor it correctly, so this is a retry, never an accept. Its positive pair is SV-01 (ACDC-0101), which differs from it only in the defect.",
   "id": "ACDC-0103",
   "input": {
     "acdcs": [],

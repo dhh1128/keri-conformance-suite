@@ -53,11 +53,13 @@ def test_both_accepted_seal_shapes_anchor():
     assert run(world({"A": cred("I")}, "A", shape="sd"))[0].verdict == sm.VALID
 
 
+# A seal of a refused shape is no anchor, and a later KEL event could anchor the update, so it
+# is incomplete, never invalid (this.i 3cfkx4md).
 @pytest.mark.parametrize("seal,grade", [
-    ({"shape": "d"}, "invalid"),
-    ({"shape": "isd", "i": {"aid": "Q"}}, "invalid"),
-    ({"shape": "isd", "i": {"aid": "I"}}, "invalid"),  # the issuer's prefix is not the registry
-    ({"shape": "sd", "extra": {"x": "1"}}, "invalid"),
+    ({"shape": "d"}, "incomplete"),
+    ({"shape": "isd", "i": {"aid": "Q"}}, "incomplete"),
+    ({"shape": "isd", "i": {"aid": "I"}}, "incomplete"),  # the issuer's prefix is not the registry
+    ({"shape": "sd", "extra": {"x": "1"}}, "incomplete"),
 ])
 def test_a_seal_naming_the_event_in_another_shape_fails(seal, grade):
     frag = world({"A": cred("I")}, "A")
@@ -113,7 +115,8 @@ def test_a_credential_whose_schema_forbids_rd_is_committed_by_its_digest_seal():
     result, _ = run(direct({"acdc": "A"}))
     assert result.verdict == sm.VALID and result.findings == [] and result.head is None
     assert reasons(run(direct())[0]) == ["incomplete/direct-anchor"]
-    assert reasons(run(direct({"acdc": "A", "extra": {"s": "0"}}))[0]) == ["invalid/direct-seal"]
+    assert reasons(run(direct({"acdc": "A", "extra": {"s": "0"}}))[0]) == [
+        "incomplete/direct-seal"]
 
 
 def test_a_seal_of_another_shape_beside_the_digest_seal_does_not_spoil_it():
@@ -170,8 +173,10 @@ def test_the_registry_inception():
 def test_revocation_and_the_head():
     result, _ = run(world({"A": cred("I", states=("issued", "revoked"))}, "A"))
     assert reasons(result) == ["invalid/revoked"] and result.head.n == 2
+    # Revocation is final (this.i 3cfkx4md): reinstating a revoked credential is refused.
     result, _ = run(world({"A": cred("I", states=("issued", "revoked", "issued"))}, "A"))
-    assert result.verdict == sm.VALID and result.head.n == 3
+    assert reasons(result) == ["invalid/registry-reinstated", "invalid/revoked"]
+    assert result.head.n == 2
     result, _ = run(world({"A": cred("I", states=("pending",))}, "A"))
     assert reasons(result) == ["incomplete/registry-state"]
 
@@ -982,11 +987,6 @@ def test_the_reduction_is_the_published_kleene_table(operator):
             assert sm.combine(list(grades), operator) == want, grades
 
 
-def test_not_has_a_table_though_sedi_1_does_not_evaluate_it():
-    assert [sm.negate(g) for g in (sm.VALID, sm.INVALID, sm.INCOMPLETE)] == [
-        sm.INVALID, sm.VALID, sm.INCOMPLETE]
-
-
 def _delegation(*links):
     """KEL events by which each (delegator, delegate) in ``links`` incepts the delegate."""
     events = []
@@ -1097,3 +1097,37 @@ def test_a_registry_inception_in_1x_framing_is_a_kind_sedi_1_does_not_read():
     assert sm._frames_1x_inception(b"00", rd) is False
     assert sm._frames_1x_inception(body.encode()[:-2], rd) is False
     assert sm._frames_1x_inception(body.replace(rd, "Eother").encode(), rd) is False
+
+
+def test_a_placeholder_head_awaits_its_issuance():
+    """A blinded registry starts with a placeholder update whose td is empty (ACDC line 2254);
+    with the issuance withheld the head is the placeholder, which is incomplete, and supplying
+    the issuance makes it valid (this.i 3cfkx4md; KRT-F1)."""
+    frag = world({"A": cred("I", states=("issued",))}, "A")
+    bup = next(r for r in frag["registries"] if r["name"] == "bup-A-1")
+    placeholder = {**copy.deepcopy(bup), "name": "bup-A-0", "state": {**bup["state"], "td": ""}}
+    frag["registries"].insert(frag["registries"].index(bup), placeholder)
+    seal_at = next(i for i, e in enumerate(frag["events"]) if e["name"] == "ixn-bup-A-1")
+    frag["events"].insert(seal_at, {"name": "ixn-bup-A-0", "aid": "I", "t": "ixn",
+                                    "a": [{"registry": "bup-A-0", "shape": "isd"}]})
+    kel_at = next(i for i, k in enumerate(frag["kels"]) if k["event"] == "ixn-bup-A-1")
+    frag["kels"].insert(kel_at, {"event": "ixn-bup-A-0", "sigs": ["I0"]})
+    assert run(frag)[0].verdict == sm.VALID
+    frag["omit"] = ["bup-A-1"]
+    result, _ = run(frag)
+    assert result.verdict == sm.INCOMPLETE, result.tags()
+
+
+def test_a_refused_seal_is_cured_by_a_later_accepted_one():
+    """A KEL prefix whose only seal of the update has a refused shape is incomplete; the full KEL,
+    which also carries an accepted seal, is valid (KRT-F1)."""
+    frag = world({"A": cred("I")}, "A")
+    good = next(e for e in frag["events"] if e["name"] == "ixn-bup-A-1")
+    at = frag["events"].index(good)
+    frag["events"].insert(at, {"name": "ixn-bad", "aid": "I", "t": "ixn",
+                               "a": [{"registry": "bup-A-1", "shape": "d"}]})
+    kel_at = next(i for i, k in enumerate(frag["kels"]) if k["event"] == "ixn-bup-A-1")
+    frag["kels"].insert(kel_at, {"event": "ixn-bad", "sigs": ["I0"]})
+    assert run(frag)[0].verdict == sm.VALID
+    frag["kels"] = frag["kels"][:kel_at + 1]
+    assert run(frag)[0].verdict == sm.INCOMPLETE

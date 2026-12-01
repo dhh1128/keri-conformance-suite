@@ -10,7 +10,7 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 revoked: A credential whose registry head records it revoked is invalid.",
+      "basis": "sedi-1 revoked: A credential whose registry head records it revoked is invalid, and revocation is final: a registry update that moves a revoked credential to any other state is refused, and the registry is invalid.",
       "check": "verdict",
       "choices": [
         "revoked"

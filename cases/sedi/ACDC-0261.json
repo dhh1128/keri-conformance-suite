@@ -11,7 +11,7 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 chain-strict: A far node satisfies an edge only when its own sedi-1 verdict is valid, so a failed check or an unresolved item anywhere in the provenance DAG reaches the presented ACDC through every edge-group that needs it; an OR group needs one valid alternative. sedi-1 revoked: A credential whose registry head records it revoked is invalid.",
+      "basis": "sedi-1 chain-strict: A far node satisfies an edge only when its own sedi-1 verdict is valid, so a failed check or an unresolved item anywhere in the provenance DAG reaches the presented ACDC through every edge-group that needs it; an OR group needs one valid alternative. sedi-1 revoked: A credential whose registry head records it revoked is invalid, and revocation is final: a registry update that moves a revoked credential to any other state is refused, and the registry is invalid.",
       "check": "verdict",
       "choices": [
         "chain-strict",

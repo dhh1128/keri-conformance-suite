@@ -6740,6 +6740,455 @@
     }
    ],
    "presented": "N"
+  },
+  "VC-PH": {
+   "events": [
+    {
+     "name": "Iicp",
+     "aid": "I",
+     "t": "icp",
+     "keys": [
+      "I0"
+     ],
+     "next": [
+      "I1"
+     ]
+    },
+    {
+     "name": "Hicp",
+     "aid": "H",
+     "t": "icp",
+     "keys": [
+      "H0"
+     ],
+     "next": [
+      "H1"
+     ]
+    },
+    {
+     "name": "Qicp",
+     "aid": "Q",
+     "t": "icp",
+     "keys": [
+      "Q0"
+     ],
+     "next": [
+      "Q1"
+     ]
+    },
+    {
+     "name": "Ricp",
+     "aid": "R",
+     "t": "icp",
+     "keys": [
+      "R0"
+     ],
+     "next": [
+      "R1"
+     ]
+    },
+    {
+     "name": "ixn-rip-F",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-F",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F-1",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-F-2",
+     "aid": "Q",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-F-2",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-G",
+     "aid": "R",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-G",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-G-1",
+     "aid": "R",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-G-1",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-rip-N",
+     "aid": "I",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "rip-N",
+       "shape": "isd"
+      }
+     ]
+    },
+    {
+     "name": "ixn-bup-N-1",
+     "aid": "I",
+     "t": "ixn",
+     "a": [
+      {
+       "registry": "bup-N-1",
+       "shape": "isd"
+      }
+     ]
+    }
+   ],
+   "kels": [
+    {
+     "event": "Iicp",
+     "sigs": [
+      "I0"
+     ]
+    },
+    {
+     "event": "Hicp",
+     "sigs": [
+      "H0"
+     ]
+    },
+    {
+     "event": "Qicp",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "Ricp",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "ixn-rip-F",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F-1",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-bup-F-2",
+     "sigs": [
+      "Q0"
+     ]
+    },
+    {
+     "event": "ixn-rip-G",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "ixn-bup-G-1",
+     "sigs": [
+      "R0"
+     ]
+    },
+    {
+     "event": "ixn-rip-N",
+     "sigs": [
+      "I0"
+     ]
+    },
+    {
+     "event": "ixn-bup-N-1",
+     "sigs": [
+      "I0"
+     ]
+    }
+   ],
+   "schemas": [
+    {
+     "name": "S1",
+     "schema": {
+      "$id": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "version": "1.0.0",
+      "type": "object",
+      "required": [
+       "v",
+       "d",
+       "i",
+       "s"
+      ],
+      "properties": {
+       "a": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object",
+          "required": [
+           "d",
+           "name"
+          ],
+          "properties": {
+           "d": {
+            "type": "string"
+           },
+           "i": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          }
+         }
+        ]
+       },
+       "A": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array"
+         }
+        ]
+       },
+       "e": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "name": "S2",
+     "schema": {
+      "$id": "",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "version": "1.0.0",
+      "type": "object",
+      "required": [
+       "v",
+       "d",
+       "i",
+       "s"
+      ],
+      "properties": {
+       "a": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object",
+          "required": [
+           "d",
+           "name"
+          ],
+          "properties": {
+           "d": {
+            "type": "string"
+           },
+           "i": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          }
+         }
+        ]
+       },
+       "A": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array"
+         }
+        ]
+       },
+       "e": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object"
+         }
+        ]
+       }
+      },
+      "title": "far"
+     }
+    }
+   ],
+   "registries": [
+    {
+     "name": "rip-F",
+     "t": "rip",
+     "issuer": "Q"
+    },
+    {
+     "name": "bup-F-1",
+     "t": "bup",
+     "registry": "rip-F",
+     "disclose": true,
+     "state": {
+      "u": "s-F-1",
+      "td": "",
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "bup-F-2",
+     "t": "bup",
+     "registry": "rip-F",
+     "disclose": true,
+     "state": {
+      "u": "s-F-2",
+      "td": {
+       "acdc": "F"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-G",
+     "t": "rip",
+     "issuer": "R"
+    },
+    {
+     "name": "bup-G-1",
+     "t": "bup",
+     "registry": "rip-G",
+     "disclose": true,
+     "state": {
+      "u": "s-G-0",
+      "td": {
+       "acdc": "G"
+      },
+      "ts": "issued"
+     }
+    },
+    {
+     "name": "rip-N",
+     "t": "rip",
+     "issuer": "I"
+    },
+    {
+     "name": "bup-N-1",
+     "t": "bup",
+     "registry": "rip-N",
+     "disclose": true,
+     "state": {
+      "u": "s-N-0",
+      "td": {
+       "acdc": "N"
+      },
+      "ts": "issued"
+     }
+    }
+   ],
+   "acdcs": [
+    {
+     "name": "F",
+     "issuer": "Q",
+     "schema": "S2",
+     "registry": "rip-F",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "F"
+     }
+    },
+    {
+     "name": "G",
+     "issuer": "R",
+     "schema": "S1",
+     "registry": "rip-G",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "I"
+      },
+      "name": "G"
+     }
+    },
+    {
+     "name": "N",
+     "issuer": "I",
+     "schema": "S1",
+     "registry": "rip-N",
+     "form": "expanded",
+     "a": {
+      "d": "",
+      "i": {
+       "aid": "H"
+      },
+      "name": "N"
+     },
+     "e": {
+      "d": "",
+      "f": {
+       "d": "",
+       "n": {
+        "acdc": "F"
+       },
+       "o": "I2I"
+      },
+      "g": {
+       "d": "",
+       "n": {
+        "acdc": "G"
+       },
+       "o": "I2I"
+      }
+     }
+    }
+   ],
+   "presented": "N"
   }
  },
  "cases": [
@@ -6783,8 +7232,8 @@
   {
    "id": "ACDC-0218",
    "key": "VC-10b",
-   "title": "Corrupted: Q's KEL anchors F's registry update with an event seal whose i names Q, not the registry",
-   "description": "As VC-01, but Q's KEL anchors F's registry update with an event seal whose i names Q, not the registry. A sedi-1 verifier should find it invalid: the item is present and fails a check.",
+   "title": "Unanchored: Q's KEL names F's registry update only in an event seal whose i names Q, not the registry",
+   "description": "As VC-01, but Q's KEL names F's registry update only in an event seal whose i names Q, not the registry. A sedi-1 verifier should find it incomplete: a seal of a shape sedi-1 refuses is no anchor, and a later KEL event could still anchor it correctly, so this is a retry, never an accept.",
    "base": "VC-P",
    "patch": {
     "events": {
@@ -6805,10 +7254,10 @@
     "unresolved-grading",
     "seal-shape"
    ],
-   "triage": "Accepting it accepts a credential whose evidence fails a check.",
+   "triage": "Accepting it accepts a registry event no accepted seal anchors.",
    "pair": "VC-01",
    "expect": [
-    "F invalid/bup-anchor"
+    "F incomplete/bup-anchor"
    ]
   },
   {
@@ -11009,6 +11458,125 @@
    "pair": "VC-01",
    "expect": [
     "N:e.f invalid/edge-order"
+   ]
+  },
+  {
+   "id": "ACDC-0333",
+   "key": "VC-500",
+   "title": "A blinded registry that opens on a placeholder update",
+   "description": "As VC-01, but F's registry opens with the placeholder update ACDC line 2254 describes, whose td is empty, and issues F in a second update. A sedi-1 verifier should find it valid.",
+   "base": "VC-PH",
+   "choices": [
+    "valid-is-interop",
+    "registry-evidence"
+   ],
+   "triage": "None: an acceptance."
+  },
+  {
+   "id": "ACDC-0334",
+   "key": "VC-501",
+   "title": "A blinded registry whose issuance after its placeholder is withheld",
+   "description": "As VC-500, but the update that issues F is absent from the bundle, so F's registry head is still the placeholder. A sedi-1 verifier should find it incomplete: the issuance the placeholder awaits could be supplied.",
+   "base": "VC-PH",
+   "replace": {
+    "omit": [
+     "bup-F-2"
+    ]
+   },
+   "choices": [
+    "unresolved-grading",
+    "registry-evidence"
+   ],
+   "triage": "Answering invalid final-rejects a credential that the withheld issuance makes valid; accepting it accepts a credential no update issues.",
+   "pair": "VC-500",
+   "expect": [
+    "F incomplete/registry-state",
+    "F incomplete/registry-unseen"
+   ]
+  },
+  {
+   "id": "ACDC-0335",
+   "key": "VC-502",
+   "title": "A revoked credential reinstated by a later update",
+   "description": "As VC-01, but F's registry issues F, revokes it, and then moves it back to issued. A sedi-1 verifier should find it invalid: revocation is final.",
+   "base": "VC-P",
+   "choices": [
+    "revoked",
+    "registry-evidence"
+   ],
+   "triage": "Accepting it lets an issuer, or a holder replaying a reinstatement, undo a revocation a relying party has already acted on.",
+   "pair": "VC-01",
+   "append": {
+    "registries": [
+     {
+      "name": "bup-F-2",
+      "t": "bup",
+      "registry": "rip-F",
+      "disclose": true,
+      "state": {
+       "u": "s-F-2",
+       "td": {
+        "acdc": "F"
+       },
+       "ts": "revoked"
+      }
+     },
+     {
+      "name": "bup-F-3",
+      "t": "bup",
+      "registry": "rip-F",
+      "disclose": true,
+      "state": {
+       "u": "s-F-3",
+       "td": {
+        "acdc": "F"
+       },
+       "ts": "issued"
+      }
+     }
+    ],
+    "events": [
+     {
+      "name": "ixn-bup-F-2",
+      "aid": "Q",
+      "t": "ixn",
+      "a": [
+       {
+        "registry": "bup-F-2",
+        "shape": "isd"
+       }
+      ]
+     },
+     {
+      "name": "ixn-bup-F-3",
+      "aid": "Q",
+      "t": "ixn",
+      "a": [
+       {
+        "registry": "bup-F-3",
+        "shape": "isd"
+       }
+      ]
+     }
+    ],
+    "kels": [
+     {
+      "event": "ixn-bup-F-2",
+      "sigs": [
+       "Q0"
+      ]
+     },
+     {
+      "event": "ixn-bup-F-3",
+      "sigs": [
+       "Q0"
+      ]
+     }
+    ]
+   },
+   "expect": [
+    "F invalid/registry-reinstated",
+    "F invalid/revoked"
    ]
   }
  ]

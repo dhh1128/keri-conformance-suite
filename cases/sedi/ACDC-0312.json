@@ -10,7 +10,7 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 failure-precedence: Edge-groups and a node's findings reduce by strong Kleene tables. AND is invalid if any member is, else incomplete if any member is, else valid; OR is valid if any member is, else incomplete if any member is, else invalid. So within an AND a failed check outranks something absent, and within an OR something absent outranks a failed check. NOT's table, which sedi-1 version 1 does not apply, swaps valid and invalid and keeps incomplete. sedi-1 unknown-operator: An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, and an o that is not a string or a list of strings, is one sedi-1 does not evaluate, and no evidence changes that: the verdict is invalid.",
+      "basis": "sedi-1 failure-precedence: Edge-groups and a node's findings reduce by strong Kleene tables. AND is invalid if any member is, else incomplete if any member is, else valid; OR is valid if any member is, else incomplete if any member is, else invalid. So within an AND a failed check outranks something absent, and within an OR something absent outranks a failed check. sedi-1 unknown-operator: An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, and an o that is not a string or a list of strings, is one sedi-1 does not evaluate, and no evidence changes that: the verdict is invalid.",
       "check": "verdict",
       "choices": [
         "failure-precedence",

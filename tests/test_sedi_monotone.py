@@ -1,7 +1,10 @@
 """Monotonicity of sedi-1's verdict (test-plan item 16; this.i 4hk8qk32): an invalid verdict is
 final, so taking evidence out of a bundle never turns a verdict that was not invalid into
 invalid. For every sedi-1 verifier scenario, each far ACDC, registry event and schema is omitted
-in turn, and so is each AID's whole KEL, and the verdict is checked against the full bundle's."""
+in turn, and each AID's KEL is cut to each of its prefixes, the empty one included, and the
+verdict is checked against the full bundle's. The leaf rules this cannot reach by removal (a
+refused seal cured by a later one, a placeholder registry head, a reinstated revocation) are
+tested directly in test_generators_sedi_model.py (this.i 3cfkx4md)."""
 
 import json
 import os
@@ -49,10 +52,15 @@ def removals(frag: dict):
         if name not in omitted:
             yield f"omit {name}", {**frag, "omit": sorted(omitted | {name})}
     events = {e["name"]: e.get("aid") for e in frag.get("events", [])}
+    delivered = frag.get("kels", [])
     for aid in sorted({a for a in events.values() if a}):
-        kels = [k for k in frag.get("kels", []) if events.get(k["event"]) != aid]
-        if len(kels) != len(frag.get("kels", [])):
-            yield f"withhold {aid}'s KEL", {**frag, "kels": kels}
+        own = [k for k in delivered if events.get(k["event"]) == aid]
+        # The whole KEL withheld, and then each prefix of it: a holder that stops short of the
+        # events an issuer added later (KRT-F3).
+        for keep in range(len(own)):
+            dropped = {id(k) for k in own[keep:]}
+            kels = [k for k in delivered if id(k) not in dropped]
+            yield f"deliver {keep} of {aid}'s {len(own)} KEL events", {**frag, "kels": kels}
 
 
 def verdict(frag: dict):

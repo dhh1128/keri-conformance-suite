@@ -8,7 +8,7 @@
   },
   "assertions": [
     {
-      "basis": "sedi-1 seal-shape: A seal anchoring a registry event is the couple {s, d}, or the event seal {i, s, d} whose i is the registry's SAID; an i naming anything else, an extra field and a bare digest are refused. sedi-1 registry-head: A registry's current state is its highest-n event that chain-verifies from the inception and is sealed in the issuer's KEL; two sealed events claiming one n are refused. sedi-1 valid-is-interop: Accepting a valid ACDC is graded at INTEROP, so an implementation that refuses everything fails the profile.",
+      "basis": "sedi-1 seal-shape: A seal anchoring a registry event is the couple {s, d}, or the event seal {i, s, d} whose i is the registry's SAID; a seal naming the event with an i naming anything else, an extra field, or as a bare digest is no anchor, so an event anchored only by such seals is unanchored and incomplete, and such a seal beside an accepted one does no harm. sedi-1 registry-head: A registry's current state is its highest-n event that chain-verifies from the inception and is sealed in the issuer's KEL; two sealed events claiming one n are refused. sedi-1 valid-is-interop: Accepting a valid ACDC is graded at INTEROP, so an implementation that refuses everything fails the profile.",
       "check": "verdict",
       "choices": [
         "seal-shape",

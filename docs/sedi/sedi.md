@@ -23,9 +23,8 @@ A node's verdict combines its own findings and its edge section's; an edge-group
 |---|---|
 | `AND` (and a node's own findings) | any `invalid` gives `invalid`; else any `incomplete` gives `incomplete`; else `valid` |
 | `OR` | any `valid` gives `valid`; else any `incomplete` gives `incomplete`; else `invalid` |
-| `NOT`, not applied in version 1 | `valid` and `invalid` swap; `incomplete` stays |
 
-So within an `AND` a failed check outranks something absent, and adding an unknown operator to a forged credential cannot turn a reject into a retry. Within an `OR` something absent outranks a failed check, because the absent alternative might be valid: answering `invalid` would final-reject a credential that more evidence makes `valid`. Both follow from one property: an `invalid` verdict stays `invalid` however much evidence is added. `tests/test_sedi_monotone.py` checks it over every verifier case by taking each item of evidence out in turn.
+So within an `AND` a failed check outranks something absent, and adding an unknown operator to a forged credential cannot turn a reject into a retry. Within an `OR` something absent outranks a failed check, because the absent alternative might be valid: answering `invalid` would final-reject a credential that more evidence makes `valid`. Both follow from one property: an `invalid` verdict stays `invalid` however much evidence is added, including KEL events and registry updates the issuer adds later (this.i `3cfkx4md`). That is why a seal of a shape sedi-1 refuses is graded as no seal, a blinded registry whose head is still its placeholder is `incomplete`, and revocation is final. sedi-1 version 1 does not evaluate `NOT` and states no table for it: its `invalid` joins a failed check with a refusal, and negating a refusal would accept evidence sedi-1 never evaluated (this.i `6nhv864j`). `tests/test_sedi_monotone.py` checks it over every verifier case by taking each far node, registry event and schema out in turn and cutting each KEL to each of its prefixes.
 
 ### The verdict cases
 
@@ -41,11 +40,11 @@ So within an `AND` a failed check outranks something absent, and adding an unkno
 | An unsupported registry kind | ACDC-0242 | ACDC-0243 | ACDC-0244 to ACDC-0246 |
 | An undecidable edge | ACDC-0247 | ACDC-0248 | ACDC-0249 to ACDC-0251 |
 
-A KEL event whose signature fails is not part of the KEL, so a forged KEL reads as an absent one and is `incomplete`. The KEL's `invalid` case therefore corrupts what a correctly signed KEL says: its seal for the far node's registry update names the issuer instead of the registry. The KEL's other states are a gap before the anchors (ACDC-0252) and a KEL cut before an anchor (ACDC-0253), both `incomplete`. ACDC-0217 is the absent KEL.
+A KEL event whose signature fails is not part of the KEL, so a forged KEL reads as an absent one and is `incomplete`. The KEL's present case therefore corrupts what a correctly signed KEL says: its seal for the far node's registry update names the issuer instead of the registry. Since this.i `3cfkx4md` such a seal is no anchor rather than a failure, so ACDC-0218 is `incomplete` too: a later KEL event could still anchor the update. The KEL's other states are a gap before the anchors (ACDC-0252) and a KEL cut before an anchor (ACDC-0253), both `incomplete`. ACDC-0217 is the absent KEL.
 
 The nested-edge cases, ACDC-0254 to ACDC-0281, each pair a defect with its positive twin: a SAID mismatch, a schema mismatch and a missing far node at depth 2; a far node that is a registry event rather than a credential; a diamond with one revoked branch under `AND` and under `OR`; an `OR` whose first alternative is an operator sedi-1 does not evaluate; a cycle among claimed SAIDs; each of `I2I`, `NI2I`, `DI2I` and `E1E` in a nested edge-group; an aggregate far node whose issuee block is undisclosed; an edge at depth 2 under the default operator, to a far node issued to someone else; and the same edge to a far node whose attribute block is presented compact, which hides whether it has an issuee and so which operator the default appends. Edge-groups nested past the maximum depth are ACDC-0183, with ACDC-0182 at the maximum. A provenance chain longer than 8 edges cannot be a case, because the case format bounds every bundle's DAG.
 
-The `OR` cases, ACDC-0284 to ACDC-0314, are the ones that tell the tables apart (test-plan item 16). ACDC-0284 is a flat `OR` with both alternatives valid. For each curable cause (the far issuer's KEL, a registry event, the far node, its schema, a compacted edge), one alternative is absent beside a valid one (`valid`), beside a failed one (`incomplete`), and beside another absent one (`incomplete`), flat and in a nested group. Two failed alternatives are `invalid` (ACDC-0310), and so is an alternative sedi-1 does not evaluate (`NOT`, a `vcp` registry) beside a failed one, while beside a valid one it is `valid`. ACDC-0315 to ACDC-0317 take `DI2I` across a two-level delegation chain, to a credential outside the chain, and with the middle delegate's KEL withheld. ACDC-0322 and ACDC-0323 show `E1E` standing beside an issuer operator rather than replacing it. ACDC-0324 and ACDC-0325 read streams with no genus-version code, and ACDC-0328 and ACDC-0329 an attachments group that opens with one. ACDC-0330 to ACDC-0332 check that an edge's `d` comes first and, without it, its `n`.
+The `OR` cases, ACDC-0284 to ACDC-0314, are the ones that tell the tables apart (test-plan item 16). ACDC-0284 is a flat `OR` with both alternatives valid. For each curable cause (the far issuer's KEL, a registry event, the far node, its schema, a compacted edge), one alternative is absent beside a valid one (`valid`), beside a failed one (`incomplete`), and beside another absent one (`incomplete`), flat and in a nested group. Two failed alternatives are `invalid` (ACDC-0310), and so is an alternative sedi-1 does not evaluate (`NOT`, a `vcp` registry) beside a failed one, while beside a valid one it is `valid`. ACDC-0315 to ACDC-0317 take `DI2I` across a two-level delegation chain, to a credential outside the chain, and with the middle delegate's KEL withheld. ACDC-0322 and ACDC-0323 show `E1E` standing beside an issuer operator rather than replacing it. ACDC-0324 and ACDC-0325 read streams with no genus-version code, and ACDC-0328 and ACDC-0329 an attachments group that opens with one. ACDC-0330 to ACDC-0332 check that an edge's `d` comes first and, without it, its `n`. ACDC-0333 and ACDC-0334 open a blinded registry on its placeholder update, with the issuance carried and withheld, and ACDC-0335 reinstates a revoked credential.
 
 The always-X self-test, `tests/test_verdict_self_test.py`, runs a verifier that answers `valid` to everything, one that answers `invalid` and one that answers `incomplete` over every ACDC verifier case, read as if active. Each fails sedi-1, and acdc-v1.0 finds the last two conformant at MUST.
 
@@ -119,17 +118,17 @@ This choice is decided in this.i `3g4le6js`; security-relevant: getting it wrong
 
 #### `revoked`
 
-A credential whose registry head records it revoked is invalid.
+A credential whose registry head records it revoked is invalid, and revocation is final: a registry update that moves a revoked credential to any other state is refused, and the registry is invalid.
 
-Why: The specification has no revoked verdict and names issued and revoked only as example states; SEDI needs one.
+Why: The specification has no revoked verdict and names issued and revoked only as example states; SEDI needs one. ACDC leaves the states and their transitions to the registry (lines 2041 and 2092); sedi-1 makes revocation final so that a revoked verdict stays a reject whatever later updates a holder supplies (this.i 3cfkx4md).
 
-Overturned by: Specification text defining what a revoked state means for a verdict.
+Overturned by: Specification text defining what a revoked state means for a verdict, or a SEDI need to reinstate a revoked credential in its registry.
 
-This choice is decided in this.i `8fh68wt6`; security-relevant: getting it wrong admits what should be refused.
+This choice is decided in this.i `3cfkx4md`; security-relevant: getting it wrong admits what should be refused.
 
 #### `direct-issuance`
 
-A credential without rd whose schema forbids one (its top level lists no rd and closes with additionalProperties false) is committed by the digest seal {d} of its SAID in the issuer's KEL, and cannot be revoked; a seal naming its SAID in another shape is refused, and no seal leaves it unresolved. A credential without rd whose schema would admit one is not committed.
+A credential without rd whose schema forbids one (its top level lists no rd and closes with additionalProperties false) is committed by the digest seal {d} of its SAID in the issuer's KEL, and cannot be revoked; a seal naming its SAID in another shape is no anchor, so it, like no seal, leaves it incomplete. A credential without rd whose schema would admit one is not committed.
 
 Why: ACDC line 1667 describes direct issuance with no registry, by a digest seal of the ACDC's SAID. sedi-1 otherwise commits a credential only through its registry, but SEDI's identity assurance receipt schema closes its top level without an rd, so it can only be issued directly (this.i 947dh20t).
 
@@ -177,9 +176,9 @@ No case exercises it yet (this.i `2c8nsmr7`): its cases wait for a tagged specif
 
 #### `seal-shape`
 
-A seal anchoring a registry event is the couple {s, d}, or the event seal {i, s, d} whose i is the registry's SAID; an i naming anything else, an extra field and a bare digest are refused.
+A seal anchoring a registry event is the couple {s, d}, or the event seal {i, s, d} whose i is the registry's SAID; a seal naming the event with an i naming anything else, an extra field, or as a bare digest is no anchor, so an event anchored only by such seals is unanchored and incomplete, and such a seal beside an accepted one does no harm.
 
-Why: ACDC line 1922 says the seal's JSON representation MUST be the couple {s, d}; keripy's SEDI tests anchor with the event seal {i, s, d}, which names its registry where the couple cannot, so sedi-1 widens line 1922 to accept it and binds its claimants to do so (this.i 2082s6k4, 02s54tpy). Line 1918 says a seal can be as simple as the event's SAID; sedi-1 refuses that bare digest, because it names no sequence number.
+Why: ACDC line 1922 says the seal's JSON representation MUST be the couple {s, d}; keripy's SEDI tests anchor with the event seal {i, s, d}, which names its registry where the couple cannot, so sedi-1 widens line 1922 to accept it and binds its claimants to do so (this.i 2082s6k4, 02s54tpy). Line 1918 says a seal can be as simple as the event's SAID; sedi-1 refuses that bare digest, because it names no sequence number. A seal of a refused shape is graded as no seal rather than a failure, because the issuer's KEL may still anchor the event correctly, and a reject there would be cured by later evidence (this.i 3cfkx4md).
 
 Overturned by: Specification text that admits a bare digest as an issuance seal, or that refuses the event seal {i, s, d} in that position.
 
@@ -223,7 +222,7 @@ This choice is decided in this.i `02s54tpy`.
 
 An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, and an o that is not a string or a list of strings, is one sedi-1 does not evaluate, and no evidence changes that: the verdict is invalid.
 
-Why: Skipping an unknown unary operator would apply a more permissive rule than the issuer wrote, and since no evidence could make it evaluable, a retry could never succeed (this.i 4hk8qk32). NOT inverts validity (line 1195), and NOT over chain-strict would let a forged or revoked far node satisfy an edge, so sedi-1 version 1 does not evaluate it; its table is stated under failure-precedence, and 67i2 tracks it.
+Why: Skipping an unknown unary operator would apply a more permissive rule than the issuer wrote, and since no evidence could make it evaluable, a retry could never succeed (this.i 4hk8qk32). NOT inverts validity (line 1195), and NOT over chain-strict would let a forged or revoked far node satisfy an edge, so sedi-1 version 1 does not evaluate it and states no table for it: its invalid joins a failed check with a refusal, and negating a refusal would accept evidence sedi-1 never evaluated (this.i 6nhv864j). 67i2 tracks it.
 
 Overturned by: Specification text saying a validator skips operators it does not know, or giving NOT a meaning over a chain-strict verdict.
 
@@ -343,7 +342,7 @@ This choice is decided in this.i `3lq4zrr3`; security-relevant: getting it wrong
 
 #### `unresolved-grading`
 
-A verdict is the relying party's action: valid is accept, invalid is reject, incomplete is retry. invalid when a check failed or when something is permanently outside what sedi-1 evaluates (an unknown operator, NOT, a registry kind sedi-1 does not read, anything past a maximum); incomplete when something the verdict needs is absent and could be supplied (a KEL, a registry event, a far node, a schema, a disclosure). So no evidence added to a bundle turns invalid into valid.
+A verdict is the relying party's action: valid is accept, invalid is reject, incomplete is retry. invalid when a check failed or when something is permanently outside what sedi-1 evaluates (an unknown operator, NOT, a registry kind sedi-1 does not read, anything past a maximum); incomplete when something the verdict needs is absent and could be supplied, whether a KEL, a registry event, a far node, a schema, a disclosure, or a KEL event or registry update the issuer has yet to add. So no evidence added to a bundle turns invalid into valid.
 
 Why: Utah's KERI-012 asks for positive, negative and unresolved outcomes, which a relying party acts on as accept, reject and retry; acdc-v1.0 leaves the distinction informative.
 
@@ -365,7 +364,7 @@ This choice is decided in this.i `7qx6tl5p`; security-relevant: getting it wrong
 
 #### `failure-precedence`
 
-Edge-groups and a node's findings reduce by strong Kleene tables. AND is invalid if any member is, else incomplete if any member is, else valid; OR is valid if any member is, else incomplete if any member is, else invalid. So within an AND a failed check outranks something absent, and within an OR something absent outranks a failed check. NOT's table, which sedi-1 version 1 does not apply, swaps valid and invalid and keeps incomplete.
+Edge-groups and a node's findings reduce by strong Kleene tables. AND is invalid if any member is, else incomplete if any member is, else valid; OR is valid if any member is, else incomplete if any member is, else invalid. So within an AND a failed check outranks something absent, and within an OR something absent outranks a failed check.
 
 Why: Under AND, a forged credential with something withheld must stay a reject, or withholding turns a reject into a retry. Under OR, the absent alternative might be valid, so answering invalid would final-reject a credential that more evidence makes valid; incomplete is never an accept, so the retry costs no security (this.i 4hk8qk32).
 

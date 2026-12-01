@@ -714,14 +714,14 @@
    "id": "ACDC-0210",
    "key": "SD-03",
    "title": "Directly issued under a seal of another shape",
-   "description": "As SD-01, but the seal naming the credential's SAID carries an s as well, the shape of a registry event's seal, which is not the digest seal direct issuance uses. A sedi-1 verifier should find it invalid.",
+   "description": "As SD-01, but the seal naming the credential's SAID carries an s as well, the shape of a registry event's seal, which is not the digest seal direct issuance uses. A sedi-1 verifier should find it incomplete: a seal of a shape sedi-1 refuses is no anchor, and a later KEL event could still anchor it correctly, so this is a retry, never an accept.",
    "base": "SD-03",
    "choices": [
     "direct-issuance"
    ],
    "triage": "Accepting it lets a seal written for one purpose stand for another.",
    "expect": [
-    "A invalid/direct-seal"
+    "A incomplete/direct-seal"
    ],
    "pair": "SD-01"
   },

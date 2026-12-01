@@ -4147,7 +4147,7 @@
    ],
    "triage": "Presenting it puts before a verifier a credential whose issuance the profile refuses.",
    "expect": [
-    "A invalid/bup-anchor"
+    "A incomplete/bup-anchor"
    ],
    "pair": "SH-01"
   },

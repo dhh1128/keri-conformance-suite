@@ -100,8 +100,8 @@
     },
     {
       "id": "seal-shape",
-      "reading": "A seal anchoring a registry event is the couple {s, d}, or the event seal {i, s, d} whose i is the registry's SAID; an i naming anything else, an extra field and a bare digest are refused.",
-      "basis": "ACDC line 1922 says the seal's JSON representation MUST be the couple {s, d}; keripy's SEDI tests anchor with the event seal {i, s, d}, which names its registry where the couple cannot, so sedi-1 widens line 1922 to accept it and binds its claimants to do so (this.i 2082s6k4, 02s54tpy). Line 1918 says a seal can be as simple as the event's SAID; sedi-1 refuses that bare digest, because it names no sequence number.",
+      "reading": "A seal anchoring a registry event is the couple {s, d}, or the event seal {i, s, d} whose i is the registry's SAID; a seal naming the event with an i naming anything else, an extra field, or as a bare digest is no anchor, so an event anchored only by such seals is unanchored and incomplete, and such a seal beside an accepted one does no harm.",
+      "basis": "ACDC line 1922 says the seal's JSON representation MUST be the couple {s, d}; keripy's SEDI tests anchor with the event seal {i, s, d}, which names its registry where the couple cannot, so sedi-1 widens line 1922 to accept it and binds its claimants to do so (this.i 2082s6k4, 02s54tpy). Line 1918 says a seal can be as simple as the event's SAID; sedi-1 refuses that bare digest, because it names no sequence number. A seal of a refused shape is graded as no seal rather than a failure, because the issuer's KEL may still anchor the event correctly, and a reject there would be cured by later evidence (this.i 3cfkx4md).",
       "overturn": "Specification text that admits a bare digest as an issuance seal, or that refuses the event seal {i, s, d} in that position.",
       "decided": "2082s6k4"
     },
@@ -115,7 +115,7 @@
     {
       "id": "unknown-operator",
       "reading": "An edge operator outside I2I, NI2I, DI2I, E1E, AND and OR, including NOT, and an o that is not a string or a list of strings, is one sedi-1 does not evaluate, and no evidence changes that: the verdict is invalid.",
-      "basis": "Skipping an unknown unary operator would apply a more permissive rule than the issuer wrote, and since no evidence could make it evaluable, a retry could never succeed (this.i 4hk8qk32). NOT inverts validity (line 1195), and NOT over chain-strict would let a forged or revoked far node satisfy an edge, so sedi-1 version 1 does not evaluate it; its table is stated under failure-precedence, and 67i2 tracks it.",
+      "basis": "Skipping an unknown unary operator would apply a more permissive rule than the issuer wrote, and since no evidence could make it evaluable, a retry could never succeed (this.i 4hk8qk32). NOT inverts validity (line 1195), and NOT over chain-strict would let a forged or revoked far node satisfy an edge, so sedi-1 version 1 does not evaluate it and states no table for it: its invalid joins a failed check with a refusal, and negating a refusal would accept evidence sedi-1 never evaluated (this.i 6nhv864j). 67i2 tracks it.",
       "overturn": "Specification text saying a validator skips operators it does not know, or giving NOT a meaning over a chain-strict verdict.",
       "decided": "4hk8qk32"
     },
@@ -181,7 +181,7 @@
     },
     {
       "id": "unresolved-grading",
-      "reading": "A verdict is the relying party's action: valid is accept, invalid is reject, incomplete is retry. invalid when a check failed or when something is permanently outside what sedi-1 evaluates (an unknown operator, NOT, a registry kind sedi-1 does not read, anything past a maximum); incomplete when something the verdict needs is absent and could be supplied (a KEL, a registry event, a far node, a schema, a disclosure). So no evidence added to a bundle turns invalid into valid.",
+      "reading": "A verdict is the relying party's action: valid is accept, invalid is reject, incomplete is retry. invalid when a check failed or when something is permanently outside what sedi-1 evaluates (an unknown operator, NOT, a registry kind sedi-1 does not read, anything past a maximum); incomplete when something the verdict needs is absent and could be supplied, whether a KEL, a registry event, a far node, a schema, a disclosure, or a KEL event or registry update the issuer has yet to add. So no evidence added to a bundle turns invalid into valid.",
       "basis": "Utah's KERI-012 asks for positive, negative and unresolved outcomes, which a relying party acts on as accept, reject and retry; acdc-v1.0 leaves the distinction informative.",
       "overturn": "None from the specification: this is how SEDI reads a verdict.",
       "decided": "4hk8qk32"
@@ -195,7 +195,7 @@
     },
     {
       "id": "direct-issuance",
-      "reading": "A credential without rd whose schema forbids one (its top level lists no rd and closes with additionalProperties false) is committed by the digest seal {d} of its SAID in the issuer's KEL, and cannot be revoked; a seal naming its SAID in another shape is refused, and no seal leaves it unresolved. A credential without rd whose schema would admit one is not committed.",
+      "reading": "A credential without rd whose schema forbids one (its top level lists no rd and closes with additionalProperties false) is committed by the digest seal {d} of its SAID in the issuer's KEL, and cannot be revoked; a seal naming its SAID in another shape is no anchor, so it, like no seal, leaves it incomplete. A credential without rd whose schema would admit one is not committed.",
       "basis": "ACDC line 1667 describes direct issuance with no registry, by a digest seal of the ACDC's SAID. sedi-1 otherwise commits a credential only through its registry, but SEDI's identity assurance receipt schema closes its top level without an rd, so it can only be issued directly (this.i 947dh20t).",
       "overturn": "A SEDI schema change that gives the identity assurance receipt an rd, or specification text that limits direct issuance.",
       "decided": "947dh20t",
@@ -203,10 +203,10 @@
     },
     {
       "id": "revoked",
-      "reading": "A credential whose registry head records it revoked is invalid.",
-      "basis": "The specification has no revoked verdict and names issued and revoked only as example states; SEDI needs one.",
-      "overturn": "Specification text defining what a revoked state means for a verdict.",
-      "decided": "8fh68wt6",
+      "reading": "A credential whose registry head records it revoked is invalid, and revocation is final: a registry update that moves a revoked credential to any other state is refused, and the registry is invalid.",
+      "basis": "The specification has no revoked verdict and names issued and revoked only as example states; SEDI needs one. ACDC leaves the states and their transitions to the registry (lines 2041 and 2092); sedi-1 makes revocation final so that a revoked verdict stays a reject whatever later updates a holder supplies (this.i 3cfkx4md).",
+      "overturn": "Specification text defining what a revoked state means for a verdict, or a SEDI need to reinstate a revoked credential in its registry.",
+      "decided": "3cfkx4md",
       "security": true
     },
     {
@@ -227,7 +227,7 @@
     },
     {
       "id": "failure-precedence",
-      "reading": "Edge-groups and a node's findings reduce by strong Kleene tables. AND is invalid if any member is, else incomplete if any member is, else valid; OR is valid if any member is, else incomplete if any member is, else invalid. So within an AND a failed check outranks something absent, and within an OR something absent outranks a failed check. NOT's table, which sedi-1 version 1 does not apply, swaps valid and invalid and keeps incomplete.",
+      "reading": "Edge-groups and a node's findings reduce by strong Kleene tables. AND is invalid if any member is, else incomplete if any member is, else valid; OR is valid if any member is, else incomplete if any member is, else invalid. So within an AND a failed check outranks something absent, and within an OR something absent outranks a failed check.",
       "basis": "Under AND, a forged credential with something withheld must stay a reject, or withholding turns a reject into a retry. Under OR, the absent alternative might be valid, so answering invalid would final-reject a credential that more evidence makes valid; incomplete is never an accept, so the retry costs no security (this.i 4hk8qk32).",
       "overturn": "None from the specification.",
       "decided": "4hk8qk32",

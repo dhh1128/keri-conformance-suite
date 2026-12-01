@@ -4360,14 +4360,14 @@
    "id": "ACDC-0103",
    "key": "SV-03",
    "title": "Update anchored by a bare digest",
-   "description": "As SV-01, but the registry update that issues the credential is anchored only by a bare digest {d}, which sedi-1 does not accept as a seal. A sedi-1 verifier should find it invalid.",
+   "description": "As SV-01, but the registry update that issues the credential is anchored only by a bare digest {d}, which sedi-1 does not accept as a seal. A sedi-1 verifier should find it incomplete: a seal of a shape sedi-1 refuses is no anchor, and a later KEL event could still anchor it correctly, so this is a retry, never an accept.",
    "base": "SV-03",
    "choices": [
     "seal-shape"
    ],
-   "triage": "Accepting it accepts a registry event whose anchor the profile refuses.",
+   "triage": "Accepting it accepts a registry event no accepted seal anchors.",
    "expect": [
-    "A invalid/bup-anchor"
+    "A incomplete/bup-anchor"
    ],
    "pair": "SV-01"
   },
@@ -4375,14 +4375,14 @@
    "id": "ACDC-0104",
    "key": "SV-04",
    "title": "Event seal naming the issuer, not the registry",
-   "description": "As SV-01, but the update's event seal names the issuer's prefix in i rather than the registry's SAID. A sedi-1 verifier should find it invalid.",
+   "description": "As SV-01, but the update's event seal names the issuer's prefix in i rather than the registry's SAID. A sedi-1 verifier should find it incomplete: a seal of a shape sedi-1 refuses is no anchor, and a later KEL event could still anchor it correctly, so this is a retry, never an accept.",
    "base": "SV-04",
    "choices": [
     "seal-shape"
    ],
-   "triage": "Accepting it accepts a seal that names the wrong log.",
+   "triage": "Accepting it accepts a registry event no accepted seal anchors.",
    "expect": [
-    "A invalid/bup-anchor"
+    "A incomplete/bup-anchor"
    ],
    "pair": "SV-01"
   },
@@ -4390,14 +4390,14 @@
    "id": "ACDC-0105",
    "key": "SV-05",
    "title": "Seal couple with an extra field",
-   "description": "As SV-02, but the update's seal carries a field beyond s and d. A sedi-1 verifier should find it invalid.",
+   "description": "As SV-02, but the update's seal carries a field beyond s and d. A sedi-1 verifier should find it incomplete: a seal of a shape sedi-1 refuses is no anchor, and a later KEL event could still anchor it correctly, so this is a retry, never an accept.",
    "base": "SV-05",
    "choices": [
     "seal-shape"
    ],
-   "triage": "Accepting it accepts a seal of a shape the profile refuses.",
+   "triage": "Accepting it accepts a registry event no accepted seal anchors.",
    "expect": [
-    "A invalid/bup-anchor"
+    "A incomplete/bup-anchor"
    ],
    "pair": "SV-02"
   },

@@ -7,21 +7,23 @@ replaces what it does:
 - **Seals** (seal-shape, this.i 2082s6k4). A registry event is anchored by the couple ``{s, d}``
   or the event seal ``{i, s, d}`` whose ``i`` is the registry's SAID, in the issuer's KEL trunk. A seal
   that names the event's SAID in any other shape (a bare digest, an extra field, another ``i``,
-  the wrong ``s``) fails a check; no seal naming it at all leaves the anchor absent.
+  the wrong ``s``) is no anchor, so the event is unanchored and ``incomplete``, as with no seal at
+  all, because a later KEL event could anchor it (this.i 3cfkx4md).
 - **Commitment.** A SEDI credential is committed through its registry: the head of the registry
   its ``rd`` names must carry the credential's SAID as ``td``, in state ``issued`` (revoked). A
   digest seal of the ACDC does not commit it, since a bare digest is no seal under seal-shape.
   The exception is a credential whose schema forbids ``rd`` (direct-issuance, this.i 947dh20t),
   which is committed by the digest seal ``{d}`` of its SAID in the issuer's KEL trunk (ACDC line
-  1667) and cannot be revoked: a seal naming its SAID in another shape fails a check, and none
-  leaves it incomplete. Without its schema the verifier cannot tell which rule applies, so a
+  1667) and cannot be revoked; a seal naming its SAID in another shape, or none, leaves it
+  incomplete. Without its schema the verifier cannot tell which rule applies, so a
   credential without ``rd`` whose schema is absent is left to the schema's own finding.
 - **The registry** (tel-sequence, registry-head, registry-evidence). Events are walked by ``n``,
   not by delivery order. The head is the highest event that chain-verifies from the inception and
   is anchored. Evidence the walk cannot account for keeps the verdict from ``valid``: a gap or an
   unanchored event leaves it ``incomplete``, a failed check (a SAID, a prior, an anchored ``n``
   that skips past the head it names as prior, a repeated ``n`` anchored twice, an event of
-  another registry kind) makes it ``invalid``, and so does a later
+  another registry kind, an update moving a revoked credential to another state) makes it
+  ``invalid``, and so does a later
   event anchored in the issuer's KEL that the bundle does not carry, which is ``incomplete``. An
   inception of a registry kind sedi-1 does not read (``vcp``), in either framing, is ``invalid``.
 - **Edges** (edge-said, operator-list, operator-shape, default-operator, unknown-operator). An
@@ -102,7 +104,7 @@ MAXIMA = {"registry_events": 64, "aggregate_blocks": 32, "edge_group_depth": 8,
           "delegation_depth": 8}
 
 # How acdc_model's step failures grade under sedi-1. A failure not listed here fails a check.
-INCOMPLETE_REASONS = {"schema-absent", "issuer-kel", "direct-anchor"}
+INCOMPLETE_REASONS = {"schema-absent", "issuer-kel", "direct-anchor", "direct-seal"}
 
 
 @dataclass(frozen=True)
@@ -307,13 +309,6 @@ def combine(grades: list[str], operator: str = "AND") -> str:
     return VALID
 
 
-def negate(grade: str) -> str:
-    """NOT's table: valid and invalid swap and incomplete stays. sedi-1 states it but does not
-    evaluate NOT edges in version 1 (unknown-operator), since NOT over chain-strict would let a
-    forged far node satisfy an edge (this.i 4hk8qk32)."""
-    return {VALID: INVALID, INVALID: VALID}.get(grade, grade)
-
-
 def issuee(body: dict | None):
     """The issuee an ACDC discloses: ``a.i``, or for an aggregate ``A[1].i`` (aggregate-issuee).
     None when it has none; ``...`` (Ellipsis) when its attribute block is compact or the
@@ -392,9 +387,11 @@ class _SediModel(am._Model):
         return [seal for body in self.kels.trunks.get(issuer, []) for seal in body.get("a") or []]
 
     def anchor(self, issuer, rd, n: str | None, said) -> str | None:
-        """None when the issuer's trunk anchors the event in an accepted shape; else the grade:
-        invalid when a seal names its SAID in another shape, incomplete when none names it. A
-        directly issued credential (``n`` None) is anchored only by the digest seal ``{d}``."""
+        """None when the issuer's trunk anchors the event in an accepted shape; else why not:
+        ``seal`` when only seals of another shape name its SAID, ``anchor`` when none does. A
+        directly issued credential (``n`` None) is anchored only by the digest seal ``{d}``.
+        Either way the event is unanchored, which a later KEL event could cure, so it is
+        incomplete, never invalid (this.i 3cfkx4md)."""
         named = False
         accepted = ([{"d": said}] if n is None
                     else [{"s": n, "d": said}, {"i": rd, "s": n, "d": said}])
@@ -404,7 +401,7 @@ class _SediModel(am._Model):
             if seal in accepted:
                 return None
             named = True
-        return INVALID if named else INCOMPLETE
+        return "seal" if named else "anchor"
 
     # -- commitment: through the registry only -----------------------------------------------------
 
@@ -421,10 +418,10 @@ class _SediModel(am._Model):
             return []
         if not forbids_rd(schema):
             return [am.Failure(4, "no-registry")]
-        grade = self.anchor(body.get("i"), None, None, body.get("d"))
-        if grade is None:
+        why = self.anchor(body.get("i"), None, None, body.get("d"))
+        if why is None:
             return []
-        return [am.Failure(4, "direct-anchor" if grade == INCOMPLETE else "direct-seal")]
+        return [am.Failure(4, f"direct-{why}")]
 
     # -- the registry -------------------------------------------------------------------------------
 
@@ -464,9 +461,8 @@ class _SediModel(am._Model):
             return None, [(INVALID, "rip-attachments")]
         if body.get("i") != issuer:
             return None, [(INVALID, "rip-issuer")]
-        grade = self.anchor(issuer, rd, "0", rd)
-        if grade:
-            return None, [(grade, "rip-anchor")]
+        if self.anchor(issuer, rd, "0", rd):
+            return None, [(INCOMPLETE, "rip-anchor")]
         head, problems = Head(rd=rd, n=0, d=rd), []
         by_n: dict[int, list] = {}
         for p in events:
@@ -504,18 +500,15 @@ class _SediModel(am._Model):
                 problems.append((INVALID, "bup-sequence") if skipped(n)
                                 else (INCOMPLETE, "registry-gap"))
                 break
-            grades = {c[0]["d"]: self.anchor(issuer, rd, f"{n:x}", c[0]["d"]) for c in candidates}
-            anchored = [c for c in candidates if grades[c[0]["d"]] is None]
+            anchored = [c for c in candidates
+                        if self.anchor(issuer, rd, f"{n:x}", c[0]["d"]) is None]
             if len({c[0]["d"] for c in anchored}) > 1:
                 problems.append((INVALID, "registry-duplicity"))
                 break
             if not anchored:
                 # An unanchored event at n cannot hide a skip a later anchored event proves.
-                if INVALID not in grades.values() and skipped(n):
-                    problems.append((INVALID, "bup-sequence"))
-                else:
-                    problems.append((INVALID if INVALID in grades.values() else INCOMPLETE,
-                                     "bup-anchor"))
+                problems.append((INVALID, "bup-sequence") if skipped(n)
+                                else (INCOMPLETE, "bup-anchor"))
                 break
             update, _, attachments = anchored[0]
             if update.get("p") != head.d:
@@ -524,6 +517,11 @@ class _SediModel(am._Model):
             td, ts, block = self._block(update, attachments)
             if block:
                 problems.append((INVALID, block))
+                break
+            if head.ts == REVOKED and ts != REVOKED:
+                # Revocation is final (revoked, this.i 3cfkx4md): an update that moves a revoked
+                # credential to any other state is refused.
+                problems.append((INVALID, "registry-reinstated"))
                 break
             head = Head(rd=rd, n=n, d=update["d"], td=td, ts=ts)
         problems += self._unaccounted(issuer, head)
@@ -732,7 +730,9 @@ def evaluate(t: Tables, request: dict, trunks: am._Kels | None = None) -> Result
             # A walk that stopped before any state was disclosed has already said why.
             if head is not None and not (problems and head.td is None):
                 if head.td != said:
-                    found.append(Finding(INCOMPLETE if head.td is None else INVALID, said,
+                    # An undisclosed td, or the placeholder a blinded registry starts with (ACDC
+                    # line 2254), awaits an issuance a later update may carry (this.i 3cfkx4md).
+                    found.append(Finding(INCOMPLETE if head.td in (None, "") else INVALID, said,
                                          "registry-state"))
                 elif head.ts == REVOKED:
                     found.append(Finding(INVALID, said, "revoked"))
