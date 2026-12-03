@@ -316,6 +316,14 @@ Against the ACDC specification v1.0 (tag `v1.0`, commit `4a543c549fd9811c23bf97b
 - Effect. The cases treat keyworded Annex sentences as normative and Annex examples as examples.
 - The specification should say which parts of the Annex are normative.
 
+### A-G10. Whether `format` in an ACDC schema can fail validation (line 226)
+
+- Text. Line 226 fixes the schema dialect at JSON Schema 2020-12 and makes the validator responsible for the tooling dialect it runs. No sentence says whether the `format` keyword is an assertion or an annotation. JSON Schema 2020-12 (validation §7.2.1) makes format assertion optional and requires it to be off by default unless a schema declares the Format-Assertion vocabulary, which needs a meta-schema other than the one line 226 names. Draft 7 (validation §7.2) lets an implementation assert `format` or not.
+- Gap. Two validators that both follow line 226 can return different verdicts for an ACDC whose attribute value does not match its schema's `format`, such as a malformed `date-time`. Deployed vLEI schemas use `format`, including the custom `ISO 17442`, and keripy asserts no format.
+- A second gap sits beside it. Line 226 says a `$schema` naming another dialect SHOULD fail validation, and the cases grade a Draft 7 schema that way. Nothing says which dialect governs the schema of an ACDC with a 1.x version string, and the deployed 1.x schemas declare Draft 7.
+- Effect. No case grades `format` in either profile, and the generator's schema subset (`docs/design.md`, ACDC) excludes the keyword. Cases for ACDC 2.00 and 1.x schemas, and the generator support they need, wait for the specification's answer.
+- The specification should say whether `format` is an annotation or binds, and if it binds, which formats a validator must check and what happens to a format it does not know. It should also say which dialect governs a 1.x ACDC's schema. Raised as trustoverip/kswg-acdc-specification#226.
+
 ## Bytes the text leaves open
 
 ### A-B1. The bytes the most compact SAID is computed over (lines 62, 134-147; CESR lines 1194, 1276, 1289; line 3395)
