@@ -3,8 +3,8 @@
   "provenance": {
     "kind": "maintainer-run",
     "maintainer": "Daniel Hardman",
-    "commit": "819ecdd4f8d246330b12cd86faefc6627559c177",
-    "date": "2026-10-16"
+    "commit": "5cdaa30b69ca7b6c8d5e69f093a5b255168cc612",
+    "date": "2026-12-04"
   },
   "report": {
     "report_version": 1,
@@ -96,10 +96,15 @@
       "counts": {
         "draft": {
           "SHOULD": {
-            "not-supported": 85
+            "not-supported": 88
           },
           "MUST": {
-            "not-supported": 22
+            "not-supported": 23
+          }
+        },
+        "disputed": {
+          "SHOULD": {
+            "not-supported": 2
           }
         }
       },
@@ -2334,6 +2339,150 @@
             "level": "MUST",
             "outcome": "not-supported",
             "expected": false,
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0077",
+        "status": "disputed",
+        "profile": "acdc-v1.0",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "SHOULD",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0078",
+        "status": "draft",
+        "profile": "acdc-v1.0",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "MUST",
+            "outcome": "not-supported",
+            "expected": "not-valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0079",
+        "status": "draft",
+        "profile": "acdc-v1.0",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "SHOULD",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0080",
+        "status": "disputed",
+        "profile": "acdc-v1.0",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "SHOULD",
+            "outcome": "not-supported",
+            "expected": "not-valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0081",
+        "status": "draft",
+        "profile": "acdc-v1.0",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "SHOULD",
+            "outcome": "not-supported",
+            "expected": "valid",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "ACDC-0082",
+        "status": "draft",
+        "profile": "acdc-v1.0",
+        "operation": "acdc.verify",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_features": [
+          "acdc.version-2.x"
+        ],
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "verdict",
+            "level": "SHOULD",
+            "outcome": "not-supported",
+            "expected": "valid",
             "actual": null,
             "detail": null,
             "self_agreement": false
