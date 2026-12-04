@@ -254,7 +254,7 @@ Against the KERI specification v1.0.1 (tag `v1.0.1`, commit `71cb54ebb445dd9d8cb
 
 # ACDC specification issues found while designing the conformance cases
 
-Against the ACDC specification v1.0 (tag `v1.0`, commit `4a543c549fd9811c23bf97b0daaf48400f4005c2`, file `spec/spec-body.md`; line numbers are that file's). "KERI line" and "CESR line" refer to the pins above. The ACDC cases are designed but not yet generated, so no entry names a case id; each says what the cases will do. The grading rules are in `docs/design.md`, under ACDC, "How levels are derived". Entries are numbered A-G (gaps), A-B (bytes the text leaves open) and A-C (the specification against itself).
+Against the ACDC specification v1.0 (tag `v1.0`, commit `4a543c549fd9811c23bf97b0daaf48400f4005c2`, file `spec/spec-body.md`; line numbers are that file's). "KERI line" and "CESR line" refer to the pins above. Entries written before the ACDC cases were generated say what the cases will do; later entries name their case ids. The grading rules are in `docs/design.md`, under ACDC, "How levels are derived". Entries are numbered A-G (gaps), A-B (bytes the text leaves open) and A-C (the specification against itself).
 
 ## Gaps the ACDC cases depend on
 
@@ -316,6 +316,27 @@ Against the ACDC specification v1.0 (tag `v1.0`, commit `4a543c549fd9811c23bf97b
 - Effect. The cases treat keyworded Annex sentences as normative and Annex examples as examples.
 - The specification should say which parts of the Annex are normative.
 
+### A-G10. Whether JSON Schema's dynamic keywords are dynamic schema references (lines 194, 206, 220, 226; raised as trustoverip/kswg-acdc-specification#228)
+
+- Text. Line 194: "This means that dynamic Schema references or dynamic Schema generation mechanisms MUST NOT be used, i.e are not allowed." The paragraphs after it (lines 196 and 198) describe the threat as a referenced resource that can change. Line 206 forbids non-local `$id` and `$ref` references, and line 220 forbids references that fetch from online schema libraries. Line 226: "The Validator MUST control the tooling code dialect used for Schema validation and hence the tooling dialect version actually used."
+- Gap. JSON Schema 2020-12 has keywords named for dynamic resolution, `$dynamicRef` and `$dynamicAnchor`, and 2019-09 has `$recursiveRef` and `$recursiveAnchor`. They resolve inside the schema's own resources, so they fetch nothing, but they make a subschema's meaning depend on the path by which evaluation reached it rather than on the subschema's own text. Line 194 can be read either way. `unevaluatedProperties`, `unevaluatedItems`, `dependentSchemas` and Draft 7's `dependencies` raise the same question in a weaker form: what each one permits depends on which other subschemas applied during evaluation, so a reader cannot fix a schema's meaning from one subschema alone. Nothing says whether a validator must evaluate them.
+- Effect. The generator treats the four dynamic and recursive keywords as references that leave the schema (`json_schema_subset.NONLOCAL_KEYWORDS`), so a scenario schema that uses one is refused at step 2 at SHOULD, inferred from lines 194, 206 and 220, which bind schema authors. No case uses one yet. `unevaluatedProperties`, `unevaluatedItems`, `dependentSchemas` and `dependencies` are outside the evaluator's subset, so no scenario can use them and no case grades them. keripy's version 2 validator refuses the four dynamic keywords.
+- The specification should say in line 194 that `$dynamicRef`, `$dynamicAnchor`, `$recursiveRef` and `$recursiveAnchor` are dynamic schema references, and should list any other keyword an ACDC schema must not use.
+
+### A-G11. Whether `cargo` has a meaning inside an Aggregate member (lines 264, 276, 286, 663, 668; raised as trustoverip/kswg-acdc-specification#229)
+
+- Text. Line 264 reserves `d`, `u`, `i`, `rd` and `dt` "at all nested field map levels in the Attribute section", and line 276 reserves `cargo` "at the top-level only of the Attribute section". Line 286 makes cargo's value opaque: "The semantics of its cargo filed value is opaque to its ACDC as data container." Line 668 reserves `d`, `u`, `i` and `dt` "at all nested field map levels in the Aggregate section" and reserves nothing like `cargo`. Line 663 makes the expanded `A` "a list of blindable attribute blocks", which invites applying the Attribute section's conventions to each member.
+- Gap. A member such as `{"d": ..., "u": ..., "cargo": {"i": "not an AID"}}` is malformed if `cargo` is an ordinary label there, since its nested `i` is reserved, and valid if `cargo` keeps its Attribute-section meaning. Neither reservation table, nor the sentences that introduce them, carries a keyword, so neither reading makes a validator refuse anything.
+- Effect. Not graded. A case could grade a refusal only through a keyworded sentence, and a positive case whose member carries cargo with no reserved label inside it is valid under both readings and tests nothing.
+- The specification should say whether `cargo` is reserved in Aggregate members, and state with a keyword what a validator does with a reserved label whose value is not of its reserved type.
+
+### A-G12. A SAIDed block nested inside an Aggregate member (lines 140-149, 663, 692)
+
+- Text. Lines 140 to 149 compute a SAIDed block's SAID with every SAIDed subblock compacted to its own SAID, at any depth. Line 663 makes each member of `A` a blindable attribute block with its own `d`, and line 692 says "All fields in a given block MUST be disclosed together as a set."
+- Gap. Neither A-B4 nor A-C1 covers this: A-B4 asks about a SAIDed block that is an element of a list, and A-C1 about the aggregate's pre-image, while this is a SAIDed block that is a field of a member. Lines 140 to 149 fix the member's SAID unambiguously, but line 692 makes a nested SAIDed block useless for disclosure, and the text does not say whether a member may carry one, or whether a member may be presented with its nested block compact, which would be a partial disclosure of the member.
+- Effect. ACDC-0077 presents a member with a nested SAIDed block, expanded, with every SAID by the walk, and grades acceptance at SHOULD as ACDC-0063 does; ACDC-0078 alters the nested block's `d` and is refused at MUST. keripy's `Aggor` (at both 9a8b7aa and 2431730) hashes a member without compacting its nested block, leaves the nested `d` empty when it makes one, and refuses a member whose nested block carries its walk SAID, so ACDC-0077 is disputed (`generators/DISAGREEMENTS.md`). No case presents a member with its nested block compact. trustoverip/kswg-acdc-specification#229 raises the keripy divergence.
+- The specification should say whether a member of `A` may hold a SAIDed block, and if it may, that the block is compacted by lines 140 to 149 when the member's SAID is computed and is never presented compact.
+
 ## Bytes the text leaves open
 
 ### A-B1. The bytes the most compact SAID is computed over (lines 62, 134-147; CESR lines 1194, 1276, 1289; line 3395)
@@ -342,6 +363,20 @@ Against the ACDC specification v1.0 (tag `v1.0`, commit `4a543c549fd9811c23bf97b
 - Text. The most compact form compacts "any field within the block whose value is" a SAIDed block (lines 145-147). It says nothing about a SAIDed block that is an element of a list, as in an edge group listing several edges.
 - Effect. The generator leaves a SAIDed block inside a list uncompacted when computing the enclosing block's SAID, which is the literal reading and, in the cross-check, keripy's. A case whose expected SAID depends on the choice grades it at SHOULD, naming it, under the grading rule for bytes the text leaves open.
 - The specification should say whether list elements are compacted.
+
+### A-B5. How a number is written in a SAIDed map (lines 134, 583-597, 623-627; raised as trustoverip/kswg-acdc-specification#227)
+
+- Text. Line 134: "Therefore, there MUST be one and only one unambiguous way to compute the SAID of a compactifiable section or block with compactifiable nested blocks." Attribute values may be numbers: the schema at lines 583 to 597 types three grades `"type": "number"`. A validator that parses a block and serializes it again to recompute its SAID writes each number in its own serializer's spelling, and nothing pins it.
+- Resolution in the text, in part. The worked example at lines 623 to 627 gives the `grades` block, with `"english": 4.0` and `"math": 3.0`, the SAID `EFQnBFeKAeS4DAWYoKDwWXOT4h2-XaGk7-w4-2N4ktXy`. That digest verifies over the compact JSON `4.0` and `3.0`, Python's spelling, and not over `4` and `3`, the spelling RFC 8785 and ECMAScript give. The example says nothing about exponents: Python writes 1e-5 as `1e-05` and 1e-7 as `1e-07`, where RFC 8785 writes `0.00001` and `1e-7`, and no example has such a value. Nor does any text bound an integer: a parser that reads integers as doubles derives one SAID for two schemas that differ only in an integer beyond 2^53.
+- Effect. The generator writes numbers as Python's `json` module does (`acdc_saids.Readings.numbers`, `python`), the reading the worked example agrees with, and checks every case under the RFC 8785 reading (`ecmascript`) as well. An acceptance that depends on the choice is graded SHOULD, inferred from the reading: ACDC-0081 (`1e-05` and `1e-07`) and ACDC-0082 (`4.0`, as in the example). No refusal is graded on the choice. Integers beyond 64 bits are not graded, because both resolutions #227 proposes would make them invalid. CBOR and MGPK float widths are not graded, because the generator emits JSON only.
+- The specification should pin the spelling of a number in a SAIDed map, for JSON (shortest round-trip digits, and when to use exponent form) and for CBOR and MGPK (float width), bound integers, and say that a validator refuses a body whose numbers are not in that form rather than re-serializing them.
+
+### A-B6. A compact and a simple compact Edge or Rule are both strings (lines 142, 1136, 1225, 1281, 1307, 1323; raised as trustoverip/kswg-acdc-specification#230)
+
+- Text. A labeled child of an Edge-group or Rule-group may be a block or "in compact form, a string" (line 1281 for rules; line 1126 for edges). A compact Edge or Rule is the block's own SAID (line 1307). A simple compact Edge is the far node's SAID (line 1225) and a simple compact Rule its legal text (line 1323). Line 142 requires the SAID of the enclosing block to be computed over the expanded form of a simple compact child: "These are special cases, and the most detailed variant of the subblock MUST be the fully expanded form." The only discriminator is the schema: line 1136 says "The Edge subschema is used to differentiate these two compact forms from the block form", and lines 1225 and 1323 say the schema "MUST indicate in its description" which kind a string is.
+- Gap. A validator recomputing the SAID of an `e` or `r` section that holds a string child must know which kind it is, and the text tells it only through free-text descriptions that no validator is required to read. A compact Edge and a simple compact Edge are both digests, so nothing in the bytes tells them apart. keripy's `Compactor` (at both 9a8b7aa and 2431730) hashes every string child as given, so the simple compact and expanded disclosures of one Rule-group get different SAIDs, contrary to line 142.
+- Effect. ACDC-0079 presents a Rule-group whose child Rule is expanded, `{"l": ...}`, which every reading hashes alike, and grades acceptance at SHOULD as any acceptance is graded. No case presents a simple compact Edge or Rule: its SAID depends on reading a schema description, which no reading the generator can apply decides.
+- The specification should drop the simple compact forms, or make the kind of a string child machine-readable in the schema and say that a validator takes it from there.
 
 ## The specification against itself
 
@@ -387,6 +422,12 @@ Against the ACDC specification v1.0 (tag `v1.0`, commit `4a543c549fd9811c23bf97b
 - Gap. An ACDC with a non-empty `a` and an empty `A` is forbidden by line 106 and permitted by line 110, and both sentences carry the keyword, so the rule that a keyword sentence governs cannot decide.
 - Effect. The cases grade only an ACDC with both sections non-empty, which both sentences forbid, and record line 106 in `spec_conflicts`. No case grades an empty section.
 - Correction. Say which: presence, or non-empty values.
+
+### A-C8. A weight on the top-level Edge-group (line 1120 against lines 4234 and 4509)
+
+- Text. Line 1120: "The top-level Edge-group MUST NOT have a weight, `w` field, because it is not a member of another Edge-group." The Annex's transcript schemas give the Edge Section a `w` property, "Edge Section Weight" (lines 4234 and 4509).
+- Effect. ACDC-0080 follows line 1120, the keyworded sentence, and refuses an ACDC whose Edge Section carries `w` at SHOULD, inferred, because the sentence binds the issuer. The Annex lines appear twice in the text, identically, so no `spec_conflicts` record can quote one of them; they are recorded here.
+- Correction. Remove `w` from the Edge Section properties of the Annex schemas.
 
 ## Editorial (ACDC)
 
