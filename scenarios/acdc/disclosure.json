@@ -1,5 +1,5 @@
 {
-  "about": "ACDC scenarios for selective disclosure (docs/design.md, ACDC, Construction properties): an aggregate of blinded attribute blocks.",
+  "about": "ACDC scenarios for selective disclosure (docs/design.md, ACDC, Construction properties): an aggregate of blinded attribute blocks, including a member that holds a nested SAIDed block.",
   "profile": "acdc-v1.0",
   "fixtures": {
     "selective": {
@@ -210,6 +210,129 @@
         "aggregate-concat"
       ],
       "expect": []
+    },
+    {
+      "id": "ACDC-0077",
+      "key": "KS-54",
+      "title": "A disclosed aggregate member that holds a SAIDed block",
+      "description": "As KS-48, but the disclosed first member of the aggregate holds a nested SAIDed block, presented expanded. Lines 140 to 149 compute the member's SAID with the nested block compacted to its own SAID, and the AGID and the most compact SAID follow from that. Line 692 makes a member disclosed whole, so the nested block is never shown compact (generators/SPEC-ISSUES.md, A-G12). Accepting the ACDC depends on the aggregate's pre-image, as for KS-48, so it is graded SHOULD.",
+      "base": "selective",
+      "status": "disputed",
+      "dispute": {
+        "clauses": [
+          "said-verify"
+        ],
+        "summary": "Lines 140 to 149 compute a SAIDed block's SAID with every SAIDed subblock compacted to its own SAID, and CESR line 1194 makes verifying that SAID a validator's obligation, so the member verifies with its nested block carrying its own SAID. keripy main (9a8b7aa7, and 2431730d) computes an aggregate member's SAID in Aggor over the member with its nested block expanded, leaves the nested block's d empty when it makes a member, and refuses this member as not verifying (InvalidValueError from Aggor with verify=True), so keripy refuses the ACDC the text accepts.",
+        "raised_at": "trustoverip/kswg-acdc-specification#229, 2026-12-04, and generators/DISAGREEMENTS.md in this repository; not yet raised with keripy."
+      },
+      "accept_clause": "selective-support",
+      "spec_conflicts": [
+        "aggregate-concat"
+      ],
+      "patch": {
+        "acdcs": {
+          "A1": {
+            "A": [
+              {
+                "d": "",
+                "u": {
+                  "nonce": "sd0"
+                },
+                "name": "Zoe Doe",
+                "born": {
+                  "d": "",
+                  "u": {
+                    "nonce": "sd0b"
+                  },
+                  "place": "Lisbon",
+                  "date": "1990-01-02"
+                }
+              },
+              {
+                "d": "",
+                "u": {
+                  "nonce": "sd1"
+                },
+                "lei": "5493001KJTIIGC8Y1R12"
+              },
+              {
+                "d": "",
+                "u": {
+                  "nonce": "sd2"
+                },
+                "dt": "2025-07-04T17:50:00.000000+00:00"
+              }
+            ],
+            "form": {
+              "disclose": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      "expect": []
+    },
+    {
+      "id": "ACDC-0078",
+      "key": "KS-55",
+      "title": "Aggregate member whose nested SAIDed block does not verify",
+      "description": "As KS-54, but the nested block's d is replaced after every SAID was computed, keeping the length. The member, the AGID and the most compact SAID are computed with the nested block compacted to the SAID its content gives, so they still verify, and only the nested block's own SAID does not. A validator that hashes the member without verifying the blocks nested in it accepts the ACDC.",
+      "base": "selective",
+      "patch": {
+        "acdcs": {
+          "A1": {
+            "A": [
+              {
+                "d": "",
+                "u": {
+                  "nonce": "sd0"
+                },
+                "name": "Zoe Doe",
+                "born": {
+                  "d": "",
+                  "u": {
+                    "nonce": "sd0b"
+                  },
+                  "place": "Lisbon",
+                  "date": "1990-01-02"
+                }
+              },
+              {
+                "d": "",
+                "u": {
+                  "nonce": "sd1"
+                },
+                "lei": "5493001KJTIIGC8Y1R12"
+              },
+              {
+                "d": "",
+                "u": {
+                  "nonce": "sd2"
+                },
+                "dt": "2025-07-04T17:50:00.000000+00:00"
+              }
+            ],
+            "form": {
+              "disclose": [
+                0
+              ]
+            },
+            "alter": [
+              {
+                "path": "A.1.born.d",
+                "value": {
+                  "nothing": "KS-55 forged nested SAID"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expect": [
+        "A1 1/said"
+      ],
+      "pair": "KS-54"
     }
   ]
 }

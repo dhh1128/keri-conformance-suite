@@ -12,7 +12,8 @@ What it checks, for the presented ACDC and for every far node its edges reach:
 1. Intrinsic: the version string frames a 2.00 JSON body by its declared size (line 62) and
    names ACDC (line 64), checked no further when it names another protocol; the top-level fields
    are known and in the order of line 32; the required fields of line 36 are present; ``a`` and
-   ``A`` are not both non-empty (line 110); every SAIDed block, the aggregate's AGID and the
+   ``A`` are not both non-empty (line 110); an expanded Edge Section, the top-level Edge-group,
+   has no weight ``w`` (line 1120); every SAIDed block, the aggregate's AGID and the
    top-level most compact SAID verify (CESR line 1194; lines 134 to 147, 714). A body that does
    not frame is checked no further.
 2. Schema: a schema whose ``$id`` is the ACDC's ``s`` is in the bundle and verifies against that
@@ -307,6 +308,8 @@ class _Model:
             out.append(Failure(1, "required-field"))
         if body.get("a") and body.get("A"):
             out.append(Failure(1, "a-and-A"))
+        if isinstance(body.get("e"), dict) and "w" in body["e"]:
+            out.append(Failure(1, "edge-group-weight"))
         if not self._saids_verify(body):
             out.append(Failure(1, "said"))
         return out

@@ -84,6 +84,7 @@ def test_a_sealed_acdc_passes_every_check():
     ({"protocol": "KERI"}, ["1/protocol"]),
     ({"declared_size": "compact"}, ["1/unframeable"]),
     ({"A": [{"d": "", "u": {"nonce": "b0"}, "x": 0}]}, ["1/a-and-A"]),
+    ({"e": {"d": "", "w": 1}}, ["1/edge-group-weight"]),
 ])
 def test_intrinsic_failures(over, expected):
     frag = base()
@@ -91,6 +92,37 @@ def test_intrinsic_failures(over, expected):
     result, _ = run(frag)
     assert tags(result.presented) == expected
     assert result.failing()
+
+
+@pytest.mark.parametrize("e", [{"d": "", "grp": {"w": 1}}, {"d": ""}])
+def test_only_the_top_level_edge_group_may_not_carry_a_weight(e):
+    """Line 1120 forbids a weight on the top-level Edge-group only; a nested Edge-group may
+    carry one."""
+    frag = base()
+    frag["acdcs"][0]["e"] = e
+    result, _ = run(frag)
+    assert tags(result.presented) == []
+
+
+def test_a_compact_edge_section_carries_no_weight_to_check():
+    frag = base()
+    frag["acdcs"][0].update(e={"d": "", "w": 1}, form="compact")
+    result, _ = run(frag)
+    assert tags(result.presented) == []
+
+
+def test_numbers_are_verified_as_the_reading_spells_them():
+    """A body whose SAIDs were computed over Python's spelling of 1e-05 verifies under the
+    python reading and not under the ecmascript one, which writes 0.00001 (A-B5)."""
+    frag = base()
+    frag["acdcs"][0]["a"] = {"d": "", "i": {"aid": "H"}, "name": "Zoe", "tiny": 1e-05}
+    frag["schemas"][0]["schema"]["properties"]["a"] = {"oneOf": [{"type": "string"}, {
+        **ATTRS, "properties": {**ATTRS["properties"], "tiny": {"type": "number"}}}]}
+    result, b = run(frag)
+    assert b"1e-05" in bytes.fromhex(b.request["presented"]["stream"])
+    assert tags(result.presented) == []
+    result, _ = run(frag, sa.Readings(numbers="ecmascript"))
+    assert tags(result.presented) == ["1/said"]
 
 
 def test_an_unknown_top_level_field_is_out_of_order():

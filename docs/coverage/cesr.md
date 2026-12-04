@@ -500,7 +500,7 @@ The pinned text is [spec/spec-body.md at 037129608b9e](https://github.com/trusto
 
 > The SAID verification protocol MUST be implemented as follows:
 
-<span class="kcs-mark kcs-uncovered">○</span> [Line 1194](https://github.com/trustoverip/kswg-cesr-specification/blob/037129608b9e6960858b752019ac273d40d7386c/spec/spec-body.md?plain=1#L1194) · MUST · validator, security · cited by [ACDC-0003](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0003.json) (draft), [ACDC-0004](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0004.json) (draft), [ACDC-0005](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0005.json) (draft), [ACDC-0034](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0034.json) (draft) · 4 MUST assertions
+<span class="kcs-mark kcs-uncovered">○</span> [Line 1194](https://github.com/trustoverip/kswg-cesr-specification/blob/037129608b9e6960858b752019ac273d40d7386c/spec/spec-body.md?plain=1#L1194) · MUST · validator, security · cited by [ACDC-0003](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0003.json) (draft), [ACDC-0004](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0004.json) (draft), [ACDC-0005](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0005.json) (draft), [ACDC-0034](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0034.json) (draft), [ACDC-0078](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0078.json) (draft) · 5 MUST assertions
 
 #### Description and Usage
 

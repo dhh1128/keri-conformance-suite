@@ -5,7 +5,8 @@ acdc_build reads) and ``cases``. A case starts from a fixture (``base``) and cha
 ``replace`` (top-level keys), ``patch`` (fields of named items: ``null`` deletes a field),
 ``append`` and ``remove`` (named items, or KEL deliveries by event). It states, in ``expect``,
 every check the decision procedure fails on its bundle, and a refusal names its positive
-``pair``. The builder:
+``pair``. A case keripy contradicts names ``status`` ``disputed`` and a ``dispute`` record, whose
+clauses are keys of the clause registry. The builder:
 
 1. builds the bundle (acdc_build) and runs the model validator over its bytes (acdc_model),
    under the design's readings and under every other candidate reading of the bytes the text
@@ -79,6 +80,8 @@ REASONS = {
     "required-field": ("required-fields", "producer-required",
                        "line 36 requires the fields, a producer rule"),
     "a-and-A": ("a-and-A", "producer-a-and-A", "line 110 forbids both, a producer rule"),
+    "edge-group-weight": ("edge-group-weight", "producer-edge-group-weight",
+                          "line 1120 forbids a weight on the Edge Section, a producer rule"),
     "said": ("said-verify", None, ("CESR line 1194 makes SAID verification a validator's "
              "obligation, and ACDC lines 134 to 147 fix the most compact form it is over")),
     "schema-absent": ("schema-enforced", None, ("line 250 requires validation against the "
@@ -132,7 +135,7 @@ REASONS = {
 
 # When an acceptance depends on several readings, the inference names the most specific: the
 # version string's size touches every form but the compact one, so it comes last.
-PRIORITY = ("aggregate", "schema", "ts_code", "lists", "ascii", "compact_v")
+PRIORITY = ("aggregate", "schema", "ts_code", "lists", "numbers", "ascii", "compact_v")
 
 
 def alternatives() -> list[tuple[str, sa.Readings]]:
@@ -412,10 +415,11 @@ def _features(assertions, result) -> list[str]:
     return sorted(features)
 
 
-def _case(cid, title, description, case, features, assertions, ev, scenario_path, key) -> dict:
+def _case(cid, title, description, case, features, assertions, ev, scenario_path, key,
+          clauses) -> dict:
     b = ev.bundle
     wire = ["CESR-2.00"] + ([KERI_WIRE] if b.request["kels"] else []) + [WIRE]
-    return {
+    out = {
         "schema_version": SCHEMA_VERSION,
         "id": cid,
         "title": title,
@@ -434,6 +438,11 @@ def _case(cid, title, description, case, features, assertions, ev, scenario_path
         "dag": b.dag,
         "as_of": b.as_of,
     }
+    if "dispute" in case:
+        d = case["dispute"]
+        out["dispute"] = {"clauses": [clauses[k][1] for k in d["clauses"]],
+                          "summary": d["summary"], "raised_at": d["raised_at"]}
+    return out
 
 
 def build(t, fixtures: dict, case: dict) -> Evaluation:
@@ -498,12 +507,13 @@ def build_acdc_case(scenario_path: str, case: dict, ev: Evaluation, pairs: dict,
                                 f"description) to carry those ungated.")
         rest = [a for a in assertions if not _mover(a)]
         main = _case(case["id"], case["title"], description, case, features, rest, ev,
-                     scenario_path, key)
+                     scenario_path, key, clauses)
         companion = _case(comp["id"], comp["title"], comp["description"] + description[
                               len(case["description"]):], case,
-                          sorted(BASE_FEATURES), movers, ev, scenario_path, comp["key"])
+                          sorted(BASE_FEATURES), movers, ev, scenario_path, comp["key"],
+                          clauses)
         return [main, companion]
     if "companion" in case:
         raise ScenarioError(f"{key}: names a companion but has nothing to split.")
     return [_case(case["id"], case["title"], description, case, features, assertions, ev,
-                  scenario_path, key)]
+                  scenario_path, key, clauses)]

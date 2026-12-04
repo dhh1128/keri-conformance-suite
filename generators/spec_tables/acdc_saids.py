@@ -34,8 +34,13 @@ so that the keripy cross-check can show which choice explains any disagreement:
   (``opaque``), as lines 140 to 147, which speak only of fields whose values are blocks, read
   literally, or compacted like a field's block (``traverse``). The design names no reading for
   this; no first-batch scenario puts a block in a list.
+- ``numbers`` (A-B5): a JSON number is written as Python's ``json`` module writes it
+  (``python``: ``1e-05``, ``4.0``, integers exactly), the spelling the worked example at lines 623
+  to 627 verifies under, or as RFC 8785 and ECMAScript's Number::toString write it
+  (``ecmascript``: ``0.00001``, ``4``, every number as the nearest double).
 """
 
+import decimal
 import json
 import math
 from dataclasses import dataclass
@@ -62,6 +67,7 @@ CANDIDATES = {
     "ts_code": ("tag", "strb64", "bytes"),
     "aggregate": ("list", "concat"),
     "lists": ("opaque", "traverse"),
+    "numbers": ("python", "ecmascript"),
 }
 
 # Readings the text rules out but the keripy cross-check still reports, to explain a disagreement.
@@ -84,6 +90,7 @@ class Readings:
     ts_code: str = "tag"
     aggregate: str = "list"
     lists: str = "opaque"
+    numbers: str = "python"
 
     def __post_init__(self):
         for name, candidates in CANDIDATES.items():
@@ -104,7 +111,51 @@ def version_string(size: int) -> str:
 
 
 def serialize(value, readings: Readings = DEFAULT) -> bytes:
+    if readings.numbers == "ecmascript":
+        return _ecmascript(value, readings).encode("utf-8")
     return json.dumps(value, separators=(",", ":"), ensure_ascii=readings.ascii).encode("utf-8")
+
+
+def _ecmascript(value, readings: Readings) -> str:
+    """Compact JSON with every number written as RFC 8785 (section 3.2.2.3) writes it, and
+    everything else as the ``python`` reading writes it."""
+    if isinstance(value, dict):
+        return "{" + ",".join(f"{_ecmascript(k, readings)}:{_ecmascript(v, readings)}"
+                              for k, v in value.items()) + "}"
+    if isinstance(value, list):
+        return "[" + ",".join(_ecmascript(v, readings) for v in value) + "]"
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return ecmascript_number(value)
+    return json.dumps(value, ensure_ascii=readings.ascii)
+
+
+def ecmascript_number(value: float) -> str:
+    """ECMAScript's Number::toString of the double nearest ``value``. Python's ``repr`` of a
+    float gives the shortest digits that round-trip, which is the digit string the ECMAScript
+    algorithm asks for; only the layout differs."""
+    try:
+        x = float(value)
+    except OverflowError:
+        x = math.inf
+    if not math.isfinite(x):
+        raise ScenarioError(f"The number {value!r} is no finite double, so the ecmascript "
+                            f"reading cannot write it.", E_READING)
+    if x == 0:
+        return "0"
+    if x < 0:
+        return "-" + ecmascript_number(-x)
+    _, digits, exponent = decimal.Decimal(repr(x)).normalize().as_tuple()
+    s = "".join(map(str, digits))
+    k, n = len(s), len(s) + exponent
+    if k <= n <= 21:
+        return s + "0" * (n - k)
+    if 0 < n <= 21:
+        return s[:n] + "." + s[n:]
+    if -6 < n <= 0:
+        return "0." + "0" * -n + s
+    e = n - 1
+    mantissa = s if k == 1 else s[0] + "." + s[1:]
+    return f"{mantissa}e{'+' if e >= 0 else '-'}{abs(e)}"
 
 
 def digest(t: Tables, data: bytes) -> str:

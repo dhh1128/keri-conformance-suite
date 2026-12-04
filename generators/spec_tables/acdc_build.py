@@ -361,9 +361,9 @@ class _Builder:
 
     def _alter(self, sad: dict, alterations: list, what: str, sized: bool = True) -> dict:
         """``sad`` with each alteration applied after its SAIDs were computed: a value set at a
-        dotted path, then the SAIDs of any blocks named in ``resaid`` recomputed. Nothing else
-        is recomputed, and a SAD with a version string must keep its length, so the tamper
-        changes no framing."""
+        dotted path, whose parts are map labels or indices into a list, then the SAIDs of any
+        blocks named in ``resaid`` recomputed. Nothing else is recomputed, and a SAD with a
+        version string must keep its length, so the tamper changes no framing."""
         if not alterations:
             return sad
         out = json.loads(json.dumps(sad))
@@ -385,19 +385,31 @@ class _Builder:
                                 f"value of the same length.")
         return out
 
+    @staticmethod
+    def _key(node, part: str):
+        """The key ``part`` names in ``node``: a label in a map, or a decimal index in a list (an
+        aggregate's members sit in a list), or None if it names nothing there."""
+        if isinstance(node, dict):
+            return part if part in node else None
+        if isinstance(node, list) and part.isdecimal() and int(part) < len(node):
+            return int(part)
+        return None
+
     def _get(self, node, parts: list[str], path: str, what: str):
         for part in parts:
-            if not isinstance(node, dict) or part not in node:
+            key = self._key(node, part)
+            if key is None:
                 raise ScenarioError(f"The path {path!r} names nothing in {what}.")
-            node = node[part]
+            node = node[key]
         return node
 
     def _set(self, node: dict, path: str, value, what: str) -> None:
         *head, last = path.split(".")
         parent = self._get(node, head, path, what)
-        if not isinstance(parent, dict) or last not in parent:
+        key = self._key(parent, last)
+        if key is None:
             raise ScenarioError(f"The path {path!r} names nothing in {what}.")
-        parent[last] = value
+        parent[key] = value
 
     def form(self, name: str) -> dict:
         """The ACDC as it is presented, after any alteration the scenario asks for."""

@@ -8,9 +8,9 @@ keripy is never the authority here (docs/design.md, ACDC, "Construction properti
 fixture is computed twice, once by the generator (``generators/spec_tables``, standard library
 only) under the readings docs/design.md fixes, and once by keripy, and the two are compared. A
 disagreement is reported, with the generator's value under every candidate reading of the bytes
-the text leaves open (``acdc_saids.CANDIDATES``: A-B1, A-B2, A-B3 and A-C1), so the report says
-which choice explains it, if one does. It never changes an expected value; a maintainer records
-it in ``generators/DISAGREEMENTS.md``.
+the text leaves open (``acdc_saids.CANDIDATES``: A-B1, A-B2, A-B3, A-B5 and A-C1), so the report
+says which choice explains it, if one does. It never changes an expected value; a maintainer
+records it in ``generators/DISAGREEMENTS.md``.
 
 Primitives and the keripy computation each is compared with:
 
@@ -254,6 +254,10 @@ def spec_examples(rep: Report):
         acdc = _json_at(line)
         rep.keripy("most-compact", f"spec line {line}", lambda a=acdc: _keripy_acdc_said(a),
                    sa.acdc_said(T, acdc), lambda r, a=acdc: sa.acdc_said(T, a, r))
+    # The grades block, whose SAID verifies only with 4.0 and 3.0 spelled as written (A-B5).
+    grades = _json_at(622)
+    rep.keripy("block-said", "spec line 622", lambda: _keripy_block(grades),
+               sa.block_said(T, grades), lambda r: sa.block_said(T, grades, r))
     preimage = _json_at(954)
     rep.keripy("agid", "spec line 954",
                lambda: mapping.Aggor(ael=list(preimage), makify=True, kind="JSON").agid,

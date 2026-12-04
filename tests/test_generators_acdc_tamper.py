@@ -125,6 +125,39 @@ def test_an_alteration_may_recompute_a_block_said_and_resolve_a_reference():
     assert acdc["d"] == clean["d"]
 
 
+def test_an_alteration_path_may_index_into_a_list():
+    """An aggregate's members sit in a list, so a tamper of a member, or of a block nested in
+    one, names the member by its index in the presented A list (0 is the AGID)."""
+    member = {"d": "", "u": {"nonce": "m0"}, "box": {"d": "", "x": "inner"}}
+    clean = presented(ab.build_bundle(T, frag(a=None, A=[member])))[0]
+    nested = clean["A"][1]["box"]["d"]
+    other = ab.label_digest(T, "other")
+    b = ab.build_bundle(T, frag(a=None, A=[member],
+                                alter=[{"path": "A.1.box.d", "value": other}]))
+    acdc, _, _ = presented(b)
+    assert acdc["A"][1]["box"]["d"] == other != nested
+    assert acdc["A"][1]["d"] == clean["A"][1]["d"] and acdc["d"] == clean["d"]
+    b = ab.build_bundle(T, frag(a=None, A=[member],
+                                alter=[{"path": "A.1.box.x", "value": "outer",
+                                        "resaid": ["A.1.box"]}]))
+    acdc, _, _ = presented(b)
+    assert acdc["A"][1]["box"]["d"] == sa.block_said(T, acdc["A"][1]["box"]) != nested
+
+
+@pytest.mark.parametrize("alter,words", [
+    ([{"path": "A.9.box.d", "value": "x"}], ("A.9.box.d",)),
+    ([{"path": "A.one.box.d", "value": "x"}], ("A.one.box.d",)),
+    ([{"path": "A.-1.box.d", "value": "x"}], ("A.-1.box.d",)),
+    ([{"path": "A.1", "value": "x"}], ("length",)),
+])
+def test_a_list_index_in_an_alteration_path_must_name_an_item(alter, words):
+    member = {"d": "", "u": {"nonce": "m0"}, "box": {"d": "", "x": "inner"}}
+    with pytest.raises(ScenarioError) as e:
+        ab.build_bundle(T, frag(a=None, A=[member], alter=alter))
+    for w in words:
+        assert w in e.value.message
+
+
 @pytest.mark.parametrize("alter,words", [
     ([{"path": "a.name", "value": "Zoe Doe"}], ("length",)),
     ([{"path": "a.nope.x", "value": "1"}], ("a.nope.x",)),

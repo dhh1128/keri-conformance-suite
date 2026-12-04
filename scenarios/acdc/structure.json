@@ -382,6 +382,87 @@
         "presented 1/protocol"
       ],
       "pair": "KS-01"
+    },
+    {
+      "id": "ACDC-0079",
+      "key": "KS-56",
+      "title": "Rule section with an expanded child Rule",
+      "description": "The ACDC of KS-02 with a Rule section, presented expanded: a Rule-group whose child Rule has only its legal language and is shown as the block {\"l\": ...}. Line 142 requires the enclosing block's SAID to be computed over that expanded form, and as presented it is that form, so a validator should find the ACDC valid. The same Rule written in simple compact form, as the bare legal text, is not graded: telling it from a compact Rule's SAID depends on the schema's description (generators/SPEC-ISSUES.md, A-B6).",
+      "base": "direct",
+      "patch": {
+        "acdcs": {
+          "A1": {
+            "form": "expanded",
+            "r": {
+              "d": "",
+              "l": "The issuer warrants the attributes of this ACDC.",
+              "warranty": {
+                "l": "The warranty lapses one year after issuance."
+              }
+            }
+          }
+        }
+      },
+      "expect": []
+    },
+    {
+      "id": "ACDC-0081",
+      "key": "KS-58",
+      "title": "Attribute values whose spelling differs between serializers",
+      "description": "The ACDC of KS-02 with two more attributes, the numbers 1e-5 and 1e-7, written as Python writes them, 1e-05 and 1e-07, with every SAID computed over that spelling. RFC 8785 writes them 0.00001 and 1e-7, and a validator that re-serializes the attribute block that way computes other SAIDs. The text does not pin the spelling (generators/SPEC-ISSUES.md, A-B5), so accepting the ACDC rests on the generator's reading and is graded SHOULD.",
+      "base": "direct",
+      "patch": {
+        "acdcs": {
+          "A1": {
+            "form": "expanded",
+            "a": {
+              "d": "",
+              "i": {
+                "aid": "H"
+              },
+              "dt": "2025-07-04T17:50:00.000000+00:00",
+              "name": "Zoe Doe",
+              "lei": "5493001KJTIIGC8Y1R12",
+              "tolerance": 1e-05,
+              "drift": 1e-07
+            }
+          }
+        }
+      },
+      "expect": []
+    },
+    {
+      "id": "ACDC-0082",
+      "key": "KS-59",
+      "title": "Integral numbers written with a fraction, as in the grades example",
+      "description": "The ACDC of KS-02 with a nested grades block shaped like the worked example at lines 623 to 627, whose values 3.5, 4.0 and 3.0 are written as there, with every SAID computed over that spelling. That example's SAID verifies only with 4.0 and 3.0 written so; RFC 8785 writes them 4 and 3 (generators/SPEC-ISSUES.md, A-B5). Accepting the ACDC rests on that reading, which only the example supports, so it is graded SHOULD.",
+      "base": "direct",
+      "patch": {
+        "acdcs": {
+          "A1": {
+            "form": "expanded",
+            "a": {
+              "d": "",
+              "i": {
+                "aid": "H"
+              },
+              "dt": "2025-07-04T17:50:00.000000+00:00",
+              "name": "Zoe Doe",
+              "lei": "5493001KJTIIGC8Y1R12",
+              "grades": {
+                "d": "",
+                "u": {
+                  "nonce": "KS-59 grades"
+                },
+                "history": 3.5,
+                "english": 4.0,
+                "math": 3.0
+              }
+            }
+          }
+        }
+      },
+      "expect": []
     }
   ]
 }

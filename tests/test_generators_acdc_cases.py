@@ -199,6 +199,33 @@ def test_an_acceptance_that_depends_on_a_reading_names_it():
     assert case["assertions"][0]["inferred_from"] == INFERENCES["reading-aggregate"]
 
 
+def test_an_acceptance_that_depends_on_the_spelling_of_numbers_names_it():
+    for key in ("KS-58", "KS-59"):
+        [case] = grade(STRUCTURE, key)
+        [a] = case["assertions"]
+        assert (a["level"], a["expected"]) == ("SHOULD", "valid")
+        assert a["inferred_from"] == INFERENCES["reading-numbers"]
+
+
+def test_a_weight_on_the_edge_section_is_refused_as_a_producer_rule():
+    [case] = grade(EDGES, "KS-57")
+    [a] = case["assertions"]
+    assert (a["level"], a["expected"]) == ("SHOULD", "not-valid")
+    assert a["clause"] == CLAUSES["edge-group-weight"][1]
+    assert a["inferred_from"] == INFERENCES["producer-edge-group-weight"]
+
+
+def test_a_disputed_scenario_carries_its_dispute_with_its_clauses_resolved():
+    disclosure = scenario("disclosure")
+    [case] = grade(disclosure, "KS-54")
+    assert case["status"] == "disputed"
+    assert case["dispute"]["clauses"] == [CLAUSES["said-verify"][1]]
+    assert "#229" in case["dispute"]["raised_at"] and "Aggor" in case["dispute"]["summary"]
+    [case] = grade(disclosure, "KS-55", pairs={"KS-54": ("ACDC-0077", False)})
+    assert case["status"] == "draft" and "dispute" not in case
+    assert [(a["level"], a["expected"]) for a in case["assertions"]] == [("MUST", "not-valid")]
+
+
 def test_an_expanded_acdc_is_accepted_as_liveness_alone():
     # Line 134 leaves one reading of the compact form's size field (A-B1), so accepting an
     # expanded ACDC depends on no open reading.

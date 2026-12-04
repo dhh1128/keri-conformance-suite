@@ -161,6 +161,59 @@ def test_a_block_inside_a_list_is_left_alone_unless_the_traverse_reading_is_chos
     assert sa.block_said(T, group, traverse) == sa.said(T, {"d": "", "m": [leaf_said]})
 
 
+# -- numbers (A-B5) ---------------------------------------------------------------------------
+
+ECMASCRIPT = sa.Readings(numbers="ecmascript")
+
+
+def test_the_grades_example_verifies_only_with_numbers_spelled_as_python_writes_them():
+    """The worked example at lines 623 to 627 writes 4.0 and 3.0, and its SAID verifies over
+    compact JSON with those spellings, not over RFC 8785's 4 and 3 (A-B5)."""
+    _says(623, "EFQnBFeKAeS4DAWYoKDwWXOT4h2-XaGk7-w4-2N4ktXy")
+    _says(626, '"english": 4.0')
+    grades = {"d": "", "u": "0ABhY2Rjc3BlY3dvcmtyYXcx", "history": 3.5, "english": 4.0,
+              "math": 3.0}
+    assert sa.block_said(T, grades) == "EFQnBFeKAeS4DAWYoKDwWXOT4h2-XaGk7-w4-2N4ktXy"
+    assert sa.block_said(T, grades, ECMASCRIPT) != "EFQnBFeKAeS4DAWYoKDwWXOT4h2-XaGk7-w4-2N4ktXy"
+
+
+@pytest.mark.parametrize("value,python,ecmascript", [
+    (1e-05, "1e-05", "0.00001"),
+    (1e-07, "1e-07", "1e-7"),
+    (1.5e-07, "1.5e-07", "1.5e-7"),
+    (1e-06, "1e-06", "0.000001"),
+    (4.0, "4.0", "4"),
+    (3.5, "3.5", "3.5"),
+    (-1.5, "-1.5", "-1.5"),
+    (0.0, "0.0", "0"),
+    (-0.0, "-0.0", "0"),
+    (1e16, "1e+16", "10000000000000000"),
+    (1e20, "1e+20", "100000000000000000000"),
+    (1e21, "1e+21", "1e+21"),
+    (123.456, "123.456", "123.456"),
+    (7, "7", "7"),
+    (2 ** 64 + 1, "18446744073709551617", "18446744073709552000"),
+])
+def test_numbers_are_spelled_by_the_reading(value, python, ecmascript):
+    assert sa.serialize({"x": value}) == f'{{"x":{python}}}'.encode()
+    assert sa.serialize({"x": value}, ECMASCRIPT) == f'{{"x":{ecmascript}}}'.encode()
+
+
+def test_the_ecmascript_reading_changes_only_numbers():
+    value = {"s": "Zoë \"q\"", "t": True, "f": False, "n": None, "l": [1, "a", {"k": []}],
+             "o": {}}
+    assert sa.serialize(value, ECMASCRIPT) == sa.serialize(value)
+    both = sa.Readings(numbers="ecmascript", ascii=True)
+    assert sa.serialize(value, both) == sa.serialize(value, sa.Readings(ascii=True))
+
+
+@pytest.mark.parametrize("value", [10 ** 400, float("inf"), float("nan")])
+def test_the_ecmascript_reading_refuses_a_number_no_finite_double_holds(value):
+    with pytest.raises(GeneratorError) as e:
+        sa.serialize({"x": value}, ECMASCRIPT)
+    assert e.value.code == sa.E_READING
+
+
 def test_partial_disclosure_variants_share_the_top_level_said():
     acdc = {"v": "", "d": "", "i": "EIssuer", "s": "ESchema",
             "a": {"d": "", "u": "0ABhY2Rjc3BlY3dvcmtyYXcw", "name": "n",
@@ -398,7 +451,8 @@ def test_a_transaction_said_must_be_a_qualified_digest_or_empty():
 
 @pytest.mark.parametrize("field,value", [("compact_v", "both"), ("schema", "pretty"),
                                          ("ts_code", "label"), ("aggregate", "merkle"),
-                                         ("ascii", "yes"), ("lists", "flatten")])
+                                         ("ascii", "yes"), ("lists", "flatten"),
+                                         ("numbers", "decimal")])
 def test_an_unknown_reading_is_refused(field, value):
     with pytest.raises(GeneratorError) as e:
         sa.Readings(**{field: value})
@@ -407,10 +461,10 @@ def test_an_unknown_reading_is_refused(field, value):
 
 def test_the_default_readings_are_the_designs():
     d = sa.DEFAULT
-    assert (d.compact_v, d.ascii, d.schema, d.ts_code, d.aggregate, d.lists) == (
-        "own", False, "compact", "tag", "list", "opaque")
+    assert (d.compact_v, d.ascii, d.schema, d.ts_code, d.aggregate, d.lists, d.numbers) == (
+        "own", False, "compact", "tag", "list", "opaque", "python")
     assert set(sa.CANDIDATES) == {"compact_v", "ascii", "schema", "ts_code", "aggregate",
-                                  "lists"}
+                                  "lists", "numbers"}
     for field, values in sa.CANDIDATES.items():
         assert getattr(d, field) == values[0]
 

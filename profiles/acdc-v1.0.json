@@ -76,7 +76,13 @@
     "ACDC-0073",
     "ACDC-0074",
     "ACDC-0075",
-    "ACDC-0076"
+    "ACDC-0076",
+    "ACDC-0077",
+    "ACDC-0078",
+    "ACDC-0079",
+    "ACDC-0080",
+    "ACDC-0081",
+    "ACDC-0082"
   ],
   "name": "acdc-v1.0",
   "normative": true,

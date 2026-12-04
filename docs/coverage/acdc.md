@@ -188,7 +188,7 @@ The pinned text is [spec/spec-body.md at 4a543c549fd9](https://github.com/trusto
 
 > Therefore, there MUST be one and only one unambiguous way to compute the SAID of a compactifiable section or block with compactifiable nested blocks.
 
-<span class="kcs-mark kcs-uncovered">○</span> [Line 134](https://github.com/trustoverip/kswg-acdc-specification/blob/4a543c549fd9811c23bf97b0daaf48400f4005c2/spec/spec-body.md?plain=1#L134) · MUST · validator, security · not covered
+<span class="kcs-mark kcs-uncovered">○</span> [Line 134](https://github.com/trustoverip/kswg-acdc-specification/blob/4a543c549fd9811c23bf97b0daaf48400f4005c2/spec/spec-body.md?plain=1#L134) · MUST · validator, security · cited by [ACDC-0081](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0081.json) (inferred, draft), [ACDC-0082](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0082.json) (inferred, draft) · 2 SHOULD assertions
 
 > This compact form MUST appear as the first variant in the `oneOf` subschema list for its labeled field.
 
@@ -396,7 +396,7 @@ The pinned text is [spec/spec-body.md at 4a543c549fd9](https://github.com/trusto
 
 > The compliance of the provided non-schema attribute, `a`, edge, `e`, and rule, `r`, sections MUST be enforced by validating against the composed Schema.
 
-<span class="kcs-mark kcs-uncovered">○</span> [Line 250](https://github.com/trustoverip/kswg-acdc-specification/blob/4a543c549fd9811c23bf97b0daaf48400f4005c2/spec/spec-body.md?plain=1#L250) · MUST · validator, security · cited by [ACDC-0001](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0001.json) (inferred, draft), [ACDC-0002](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0002.json) (inferred, draft), [ACDC-0007](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0007.json) (draft), [ACDC-0011](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0011.json) (draft), [ACDC-0015](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0015.json) (draft), [ACDC-0024](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0024.json) (inferred, draft), [ACDC-0025](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0025.json) (inferred, draft), [ACDC-0043](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0043.json) (inferred, draft), [ACDC-0048](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0048.json) (inferred, draft), [ACDC-0059](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0059.json) (inferred, draft), [ACDC-0062](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0062.json) (inferred, draft), [ACDC-0065](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0065.json) (inferred, draft), [ACDC-0067](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0067.json) (inferred, draft), [ACDC-0072](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0072.json) (inferred, draft) · 3 MUST and 11 SHOULD assertions
+<span class="kcs-mark kcs-uncovered">○</span> [Line 250](https://github.com/trustoverip/kswg-acdc-specification/blob/4a543c549fd9811c23bf97b0daaf48400f4005c2/spec/spec-body.md?plain=1#L250) · MUST · validator, security · cited by [ACDC-0001](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0001.json) (inferred, draft), [ACDC-0002](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0002.json) (inferred, draft), [ACDC-0007](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0007.json) (draft), [ACDC-0011](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0011.json) (draft), [ACDC-0015](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0015.json) (draft), [ACDC-0024](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0024.json) (inferred, draft), [ACDC-0025](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0025.json) (inferred, draft), [ACDC-0043](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0043.json) (inferred, draft), [ACDC-0048](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0048.json) (inferred, draft), [ACDC-0059](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0059.json) (inferred, draft), [ACDC-0062](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0062.json) (inferred, draft), [ACDC-0065](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0065.json) (inferred, draft), [ACDC-0067](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0067.json) (inferred, draft), [ACDC-0072](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0072.json) (inferred, draft), [ACDC-0079](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0079.json) (inferred, draft), [ACDC-0081](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0081.json) (inferred, draft), [ACDC-0082](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0082.json) (inferred, draft) · 3 MUST and 14 SHOULD assertions
 
 > In contrast, the compliance of the provided composed schema for an expected ACDC type SHOULD be enforced by the Validator.
 
@@ -564,7 +564,7 @@ The pinned text is [spec/spec-body.md at 4a543c549fd9](https://github.com/trusto
 
 > The top-level Edge-group MUST NOT have a weight, `w` field, because it is not a member of another Edge-group.
 
-<span class="kcs-mark kcs-uncovered">○</span> [Line 1120](https://github.com/trustoverip/kswg-acdc-specification/blob/4a543c549fd9811c23bf97b0daaf48400f4005c2/spec/spec-body.md?plain=1#L1120) · MUST · validator · not covered
+<span class="kcs-mark kcs-uncovered">○</span> [Line 1120](https://github.com/trustoverip/kswg-acdc-specification/blob/4a543c549fd9811c23bf97b0daaf48400f4005c2/spec/spec-body.md?plain=1#L1120) · MUST · validator · cited by [ACDC-0080](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0080.json) (inferred, disputed) · 1 SHOULD assertion
 
 > To simplify the semantics for such Operators, the Weight, `w`, field MUST be the reserved field label for weighting.
 
@@ -1168,7 +1168,7 @@ The pinned text is [spec/spec-body.md at 4a543c549fd9](https://github.com/trusto
 
 > To clarify, not all instances of an ACDC MUST employ the minimal Selective Disclosure mechanisms as described herein but all ACDC implementations MUST support any instance of an ACDC that employs the minimal Selective Disclosure mechanisms as described above.
 
-<span class="kcs-mark kcs-uncovered">○</span> [Line 2735](https://github.com/trustoverip/kswg-acdc-specification/blob/4a543c549fd9811c23bf97b0daaf48400f4005c2/spec/spec-body.md?plain=1#L2735) · MUST · validator · cited by [ACDC-0063](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0063.json) (inferred, draft) · 1 SHOULD assertion
+<span class="kcs-mark kcs-uncovered">○</span> [Line 2735](https://github.com/trustoverip/kswg-acdc-specification/blob/4a543c549fd9811c23bf97b0daaf48400f4005c2/spec/spec-body.md?plain=1#L2735) · MUST · validator · cited by [ACDC-0063](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0063.json) (inferred, draft), [ACDC-0077](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0077.json) (inferred, disputed) · 2 SHOULD assertions
 
 #### Basic Bulk Issuance Procedure
 
@@ -2244,7 +2244,7 @@ These quotes are cited by cases but contain no keyword sentence of the pinned te
 
 > This list is then serialized as a list in whatever serialization kind is used by the enclosing ACDC (CESR, JSON, CBOR, MGPK).
 
-[Line 714](https://github.com/trustoverip/kswg-acdc-specification/blob/4a543c549fd9811c23bf97b0daaf48400f4005c2/spec/spec-body.md?plain=1#L714) · cited as inference by [ACDC-0063](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0063.json)
+[Line 714](https://github.com/trustoverip/kswg-acdc-specification/blob/4a543c549fd9811c23bf97b0daaf48400f4005c2/spec/spec-body.md?plain=1#L714) · cited as inference by [ACDC-0063](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0063.json), [ACDC-0077](https://github.com/bakobo/keri-conformance-suite/blob/main/cases/acdc/ACDC-0077.json)
 
 > To protect against later forgery in the event of a future compromise of the Issuer's signing keys, the Issuer must anchor an *issuance* proof digest seal to the ACDC in its KEL either directly or indirectly.
 

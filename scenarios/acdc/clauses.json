@@ -21,6 +21,11 @@
       "level": "MUST",
       "quote": "In order for a given Edge to be valid, at the very least, a Validator MUST confirm that the SAID of the provided far node ACDC matches the node, `n` field value given in the near node ACDC Edge block and MUST confirm that the provided far node ACDC satisfies its own schema."
     },
+    "edge-group-weight": {
+      "section": "Weight, `w` field",
+      "level": "MUST",
+      "quote": "The top-level Edge-group MUST NOT have a weight, `w` field, because it is not a member of another Edge-group."
+    },
     "edge-i2i": {
       "section": "Operator, `o` field",
       "level": "MUST",
@@ -164,6 +169,11 @@
       "quote": "An ACDC MUST not have both a non-empty `a` field value and a non-empty `A` field value (see next section) when it has either.",
       "inference": "The sentence describes what an issuer emits; it binds the producer, not a validator (docs/design.md, \"How levels are derived\"), so that a validator should refuse a message that breaks it is inferred and graded SHOULD, and the gap is raised in generators/SPEC-ISSUES.md."
     },
+    "producer-edge-group-weight": {
+      "section": "Weight, `w` field",
+      "quote": "The top-level Edge-group MUST NOT have a weight, `w` field, because it is not a member of another Edge-group.",
+      "inference": "The sentence describes the Edge Section an issuer writes; it binds the producer, not a validator (docs/design.md, \"How levels are derived\"), so that a validator should refuse an ACDC whose Edge Section carries a weight is inferred and graded SHOULD, and the gap is raised in generators/SPEC-ISSUES.md. The Annex's transcript schemas give the Edge Section a weight property (lines 4234 and 4509); the keyworded sentence governs (A-C8)."
+    },
     "producer-nonlocal": {
       "section": "Static (Immutable) Schema",
       "quote": "ACDC Sub-Schema indicated by non-local URI references (`$id` or `$ref`) MUST NOT be used because they are not cryptographically end-verifiable.",
@@ -213,6 +223,11 @@
       "section": "Computation of the AGID (Aggregate ID)",
       "quote": "This list is then serialized as a list in whatever serialization kind is used by the enclosing ACDC (CESR, JSON, CBOR, MGPK).",
       "inference": "Neither this sentence nor line 110 has a keyword, and they describe different pre-images for the aggregate. The worked example at lines 951 to 956 settles JSON: its pre-image is the serialized list with a dummied first entry. Accepting a selectively disclosed ACDC depends on that reading, which rests on an example, so it is graded SHOULD (generators/SPEC-ISSUES.md, A-C1)."
+    },
+    "reading-numbers": {
+      "section": "Most compact form SAID",
+      "quote": "Therefore, there MUST be one and only one unambiguous way to compute the SAID of a compactifiable section or block with compactifiable nested blocks.",
+      "inference": "The sentence requires one way to compute a block's SAID, but nothing pins how a number is written in the serialization it is computed over. The generator writes numbers as Python's json module does, the spelling under which the worked example at lines 623 to 627 verifies. Under RFC 8785's spelling this ACDC's SAIDs do not verify, so accepting it rests on that reading, which only an example supports, and it is graded SHOULD (generators/SPEC-ISSUES.md, A-B5)."
     },
     "registry-head": {
       "section": "Prior event SAID, `p` field",

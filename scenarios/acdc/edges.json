@@ -2281,6 +2281,45 @@
         "title": "Diamond, the edge from F1 into the shared root fails I2I: the edge",
         "description": "The MUST half of KS-53, ungated: the failing edge, if reported, is not valid."
       }
+    },
+    {
+      "id": "ACDC-0080",
+      "key": "KS-57",
+      "title": "Edge Section with a weight",
+      "description": "As KS-39, but the presented ACDC's Edge Section, the top-level Edge-group, carries a weight w, with every SAID computed over it and the ACDC sealed. Line 1120 says the top-level Edge-group MUST NOT have one, a rule for the issuer, so the refusal is inferred. The Annex's transcript schemas allow the field (generators/SPEC-ISSUES.md, A-C8), and the keyworded sentence governs.",
+      "base": "chain",
+      "status": "disputed",
+      "dispute": {
+        "clauses": [
+          "edge-group-weight"
+        ],
+        "summary": "Line 1120 says the top-level Edge-group MUST NOT have a weight, a rule for the issuer, so a validator should refuse an ACDC whose Edge Section carries one. keripy main (9a8b7aa7, and 2431730d) verifies the presented ACDC through SerderACDC(raw=..., verify=True), which checks its fields and SAIDs and accepts it, and no code under src/keri/vdr or src/keri/core reads an Edge Section's w, so keripy accepts the ACDC the text says it should refuse. The Annex's transcript schemas (lines 4234 and 4509) allow the field, which may be where the practice comes from.",
+        "raised_at": "generators/DISAGREEMENTS.md in this repository, 2026-12-04, and generators/SPEC-ISSUES.md (A-C8); not yet raised with keripy or the ACDC specification working group."
+      },
+      "patch": {
+        "acdcs": {
+          "N": {
+            "e": {
+              "d": "",
+              "w": 1,
+              "le": {
+                "d": "",
+                "n": {
+                  "acdc": "F"
+                },
+                "s": {
+                  "schema": "S1"
+                },
+                "o": "I2I"
+              }
+            }
+          }
+        }
+      },
+      "expect": [
+        "N 1/edge-group-weight"
+      ],
+      "pair": "KS-39"
     }
   ]
 }
