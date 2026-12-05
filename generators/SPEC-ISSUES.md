@@ -423,7 +423,7 @@ Against the ACDC specification v1.0 (tag `v1.0`, commit `4a543c549fd9811c23bf97b
 - Effect. The cases grade only an ACDC with both sections non-empty, which both sentences forbid, and record line 106 in `spec_conflicts`. No case grades an empty section.
 - Correction. Say which: presence, or non-empty values.
 
-### A-C8. A weight on the top-level Edge-group (line 1120 against lines 4234 and 4509)
+### A-C8. A weight on the top-level Edge-group (line 1120 against lines 4234 and 4509; raised as trustoverip/kswg-acdc-specification#231)
 
 - Text. Line 1120: "The top-level Edge-group MUST NOT have a weight, `w` field, because it is not a member of another Edge-group." The Annex's transcript schemas give the Edge Section a `w` property, "Edge Section Weight" (lines 4234 and 4509).
 - Effect. ACDC-0080 follows line 1120, the keyworded sentence, and refuses an ACDC whose Edge Section carries `w` at SHOULD, inferred, because the sentence binds the issuer. The Annex lines appear twice in the text, identically, so no `spec_conflicts` record can quote one of them; they are recorded here.
