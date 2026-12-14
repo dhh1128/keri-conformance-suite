@@ -1,6 +1,6 @@
 # Design
 
-This document is the reference for how the suite works and why. It is written to stand on its own: the repository's `this.i` records the same decisions while the suite incubates at Bakobo, but `this.i` will be removed when the suite moves to the KERI Foundation, and this file will remain.
+This document is the reference for how the suite works and why. It is written to stand on its own: the repository's `this.i` records the same decisions, but this file does not depend on it.
 
 The adapter wire protocol has its own document, [`adapter-protocol.md`](adapter-protocol.md). Terms with a meaning specific to the suite are defined at the end of this document, under Terms.
 

@@ -12,8 +12,8 @@
 [project]
 site_name = "KERI conformance suite"
 site_description = "Conformance cases, a runner and published results for CESR, KERI, ACDC and IPEX implementations."
-site_url = "https://bakobo.github.io/keri-conformance-suite/"
-repo_url = "https://github.com/bakobo/keri-conformance-suite"
+site_url = "https://keri-foundation.github.io/keri-conformance-suite/"
+repo_url = "https://github.com/keri-foundation/keri-conformance-suite"
 repo_name = "bakobo/keri-conformance-suite"
 docs_dir = "_site/src"
 # Colours taken from keri.one; the stylesheet says which.

@@ -1,6 +1,6 @@
 ## This repository
 
-`keri-conformance-suite` is a conformance suite for implementations of CESR, KERI, ACDC and IPEX: fixed test cases with implementation-neutral expected verdicts, a runner, and adapters that connect implementations to the runner. It is incubating at Bakobo and is intended to be offered to the KERI Foundation.
+`keri-conformance-suite` is a conformance suite for implementations of CESR, KERI, ACDC and IPEX: fixed test cases with implementation-neutral expected verdicts, a runner, and adapters that connect implementations to the runner. It belongs to the KERI Foundation.
 
 Rules specific to this repo, on top of the standards below:
 
@@ -12,7 +12,7 @@ Rules specific to this repo, on top of the standards below:
 - **The spec text is the authority.** Where keripy's output contradicts the spec, the case is marked `disputed`; it is not resolved here.
 - **Enable the embargo guard in every clone:** `git config core.hooksPath .githooks`. Its pre-push hook (`tools/embargo_guard.py`) refuses a push whose added lines or commit messages mention anything on the embargo list. A maintainer who holds the list names it with `git config kcs.embargoPatterns <path>` or the `KCS_EMBARGO_PATTERNS` environment variable; a list named that way and missing refuses the push. With nothing configured the guard looks for `.git/info/embargo-patterns.txt`, and without it warns and lets the push through. `docs/design.md` (Security) has the detail.
 - **This repo is public.** Review-panel output never lands in this tree; it goes to a private archive.
-- **Bakobo methodology is incubation-only.** `this.i`, the `tick` ledger and the Bakobo standards block below will be removed when the suite is contributed to the KERI Foundation. Everything a future maintainer needs must therefore also be stated in plain prose under `docs/`; `this.i` may record why, but it must never be the only place a rule lives.
+- **Prose under `docs/` stands on its own.** The suite now belongs to the KERI Foundation, and it keeps `this.i` and the `tick` ledger. Not every maintainer will use them, so everything a future maintainer needs must also be stated in plain prose under `docs/`; `this.i` may record why, but it must never be the only place a rule lives.
 
 <!-- >>> bakobo standards >>> (managed by dev/sync-tier1) -->
 
