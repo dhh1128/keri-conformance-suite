@@ -4,7 +4,7 @@
 
 **Please do not open a public issue, pull request, or discussion for a security problem.**
 
-Use GitHub private vulnerability reporting: the *Report a vulnerability* button under this repository's **Security** tab. It keeps the report, the discussion and the fix in one place, and it lets us credit you when an advisory is published. If the problem spans more than one repository, report it in any one of them and say which others it affects.
+Use GitHub private vulnerability reporting: the *Report a vulnerability* button under this repository's **Security** tab, or send email to `security@keri.foundation`. Private vulnerability reporting keeps the report, the discussion and the fix in one place, and it lets us credit you when an advisory is published. If the problem spans more than one repository, report it in any one of them and say which others it affects.
 
 ## What to include
 
@@ -26,7 +26,7 @@ This repository is responsible for the conformance runner, the case generators, 
 
 A vulnerability in an implementation under test — keripy, keriox, affinidi-keri-rs, devrandom-labs/cesr, keri-go, signify-ts, cesrixir, KERIA or any other — belongs to that project. Report it to them, not to us.
 
-**Cases can disclose vulnerabilities.** A released implementation that fails a conformance case, by accepting what it must reject or rejecting what it must accept, is published in the results like any other outcome; when the failure bypasses a security control, we tell its maintainers as we publish. A case that makes a released implementation crash, hang or corrupt memory on hostile input is different: it is, in effect, a working exploit. If you are contributing such a case against an unpatched release, report it to that project privately first, and to us through the channel above. We hold such a case out of the public tree until the affected project has had a chance to ship a fix, on the same 90-day default described below.
+**Cases can disclose vulnerabilities.** A released implementation that fails a conformance case, by accepting what it must reject or rejecting what it must accept, is published in the results like any other outcome; when the failure bypasses a security control, we tell its maintainers as we publish. A case that makes a released implementation crash, hang or corrupt memory on hostile input is different: it is, in effect, a working exploit. If you are contributing such a case against an unpatched release, report it to that project privately first, and to us through the channels above. We hold such a case out of the public tree until the affected project has had a chance to ship a fix, on the same 90-day default described below.
 
 A vulnerability in a dependency should go to that project, not to us. If you are not sure which side of the line something falls on, report it here and we will route it — that is our job, not yours.
 
@@ -38,7 +38,7 @@ If a vulnerability is being actively exploited, tell us that up front and we wil
 
 ## Safe harbour
 
-We will not pursue or support legal action against anyone who reports a vulnerability in good faith through the channel above, and who does not access, modify or destroy data belonging to anyone else, degrade a service other people are relying on, or use the finding for anything except the report. Testing against your own deployment is always fine.
+We will not pursue or support legal action against anyone who reports a vulnerability in good faith through the channels above, and who does not access, modify or destroy data belonging to anyone else, degrade a service other people are relying on, or use the finding for anything except the report. Testing against your own deployment is always fine.
 
 There is no bug bounty. We are not able to pay for reports, and we would rather say so plainly than imply otherwise.
 
