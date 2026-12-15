@@ -298,6 +298,17 @@ def test_refresh_refuses_a_stale_result_no_refresh_can_replace(repo, doc):
     assert runs.calls == []
 
 
+def test_refresh_refuses_a_stale_result_its_build_ran_but_did_not_replace(repo):
+    # The build no longer takes the profile, so no run lands on the stale file or supersedes it.
+    committed(repo, stale(report(profile="cesr-strict")))
+    with pytest.raises(RunnerError) as exc:
+        refresh(repo, names=["alpha"])
+    assert exc.value.code == P.E_STALE_UNREPLACED
+    assert "results/keripy/2.1.0.dev1/cesr-strict.json" in exc.value.message
+    assert "alpha" in exc.value.message
+    assert not (repo / "results/keripy/2.1.0.dev1/cesr-v1.0.json").exists()
+
+
 def test_refresh_stale_runs_only_the_builds_that_left_stale_results(repo):
     committed(repo, stale())
     runs = Runs(default_reports())

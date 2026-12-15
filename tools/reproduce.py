@@ -26,8 +26,10 @@ anything while a run holds a case on the maintainers' private embargo list
 contributor who holds no list is told so and the refresh goes ahead. A committed result the suite
 has since made unpublishable (stale: well formed, but a layered profile's case lists, its verdict
 or its claim no longer check out) does not stop a refresh of the build that made it, which
-replaces it; one from a build the refresh does not run refuses before anything runs, and
---stale adds every build that made one, so a case change's reach need not be worked out by hand
+replaces it; one from a build the refresh does not run refuses before anything runs.
+--stale runs every build that made one, beside any --adapter named, and without --adapter runs
+only those builds, so a case change's reach need not be worked out by hand; it does not notice a
+change that moves outcomes but leaves every committed result publishable, which check finds
 (this.i, decision 3luc90ff). check builds and reruns them
 and compares each run, outcome by outcome, with the committed maintainer-run result
 (tools/outcomes.py); any difference fails, an improvement included, until a refresh records it.
@@ -80,6 +82,7 @@ E_REGRESSION = "e.state.conflict.result-regression.f"
 E_STALE = "e.state.conflict.result-stale.f"
 E_STALE_UNRUN = "e.state.conflict.result-stale.unrun.f"
 E_STALE_UNREPLACEABLE = "e.state.conflict.result-stale.unreplaceable.f"
+E_STALE_UNREPLACED = "e.state.conflict.result-stale.unreplaced.f"
 E_UNCOMMITTED = "e.state.missing.committed-result.f"
 E_UNSHIPPED = "e.rule.result.unshipped-adapter.f"
 
@@ -357,6 +360,7 @@ def refresh(repo, names=(), *, maintainer: str, day: str, run=kcs_run,
             # wrap checks the report as the site build will and refuses to overwrite, so each run
             # is staged in its own directory and moved into place only once all of them passed.
             staged.append(wrap(source, provenance, work / f"{n}.out").relative_to(work / f"{n}.out"))
+        _replaced_all(stale_results, runs, {s.as_posix() for s in staged})
         written = []
         for n, relative in enumerate(staged):
             _install(work / f"{n}.out" / relative, results / relative)
@@ -439,21 +443,45 @@ def build_of(hello: dict) -> str | None:
     return None
 
 
+def _supersedes(runs) -> set[tuple]:
+    """What the runs supersede: each run's build, implementation name and profile."""
+    return {(instance.name, r["hello"]["implementation"]["name"], r["filters"]["profile"])
+            for instance, _, r in runs}
+
+
+def _superseded_by(entry, ran: set[tuple]) -> bool:
+    report = entry.doc["report"]
+    key = (build_of(report["hello"]), report["hello"]["implementation"]["name"],
+           report["filters"]["profile"])
+    return entry.doc["provenance"]["kind"] == "maintainer-run" and key in ran
+
+
+def _replaced_all(stale_results, runs, kept: set[str]) -> None:
+    """Refuse, before anything is written, a stale result that the runs neither overwrite nor
+    supersede, since the README tables could not be written while it stayed."""
+    ran = _supersedes(runs)
+    left = [s for s in stale_results
+            if s.path.as_posix() not in kept and not _superseded_by(s, ran)]
+    if left:
+        builds = ", ".join(sorted({_owner(s) for s in left}))
+        raise RunnerError(E_STALE_UNREPLACED, f"{_listing(left)} no longer pass the publication "
+                                              f"check ({left[0].problem}), and no run of {builds} "
+                                              "replaced them: the build no longer takes that "
+                                              "profile, or reports another implementation name. "
+                                              "Nothing was written; remove them in the change "
+                                              "that stopped the build making them.")
+
+
 def _remove_superseded(results: Path, runs, kept: set[str]) -> list[str]:
     """Committed maintainer-run results that a run just replaced under a new version: the same
     implementation and profile, from the same build, at another path. A result another build of
     the same adapter made is that build's, and stays."""
-    ran = {(instance.name, r["hello"]["implementation"]["name"], r["filters"]["profile"])
-           for instance, _, r in runs}
+    ran = _supersedes(runs)
     removed = []
     stale: list = []
     found = load_results(results, kinds=COMMITTED_KINDS, stale=stale)
     for result in sorted([*found, *stale], key=lambda r: r.path):
-        report = result.doc["report"]
-        key = (build_of(report["hello"]), report["hello"]["implementation"]["name"],
-               report["filters"]["profile"])
-        if (result.doc["provenance"]["kind"] == "maintainer-run" and key in ran
-                and result.path.as_posix() not in kept):
+        if _superseded_by(result, ran) and result.path.as_posix() not in kept:
             (results / result.path).unlink()
             with contextlib.suppress(OSError):
                 (results / result.path).parent.rmdir()
@@ -661,8 +689,9 @@ def _parser() -> argparse.ArgumentParser:
         sub.add_argument("--adapter", action="append", choices=names, default=[],
                          help="only this adapter build (repeatable; default: every one)")
     refresh_.add_argument("--stale", action="store_true",
-                          help="also run every build that made a committed result the suite has "
-                               "since made unpublishable")
+                          help="run every build that made a committed result the suite has "
+                               "since made unpublishable, beside any --adapter named; without "
+                               "--adapter, only those builds")
     refresh_.add_argument("--maintainer", help="who ran it (default: git config user.name)")
     refresh_.add_argument("--date", default=_today(), help="YYYY-MM-DD")
     readmes = commands.add_parser("readmes", help="rewrite the adapter READMEs' results tables "
