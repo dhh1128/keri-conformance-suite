@@ -245,6 +245,84 @@ def test_refresh_selects_adapters(repo):
     assert runs.calls == [("beta", "cesr-v1.0")]
 
 
+# --- stale results (this.i, decision 3luc90ff) ---------------------------------------------------
+
+def stale(rep=None, provenance=MAINTAINER_RUN):
+    """A committed result whose verdict its cases no longer imply, as a layered result's case
+    lists stop matching once a prerequisite profile gains a case."""
+    doc = result(rep or report(), provenance)
+    doc["report"]["verdict"] = "not-conformant"
+    return doc
+
+
+def test_refresh_replaces_a_stale_result_of_a_build_it_runs(repo):
+    path = committed(repo, stale())
+    lines = refresh(repo, names=["alpha"])
+    assert "wrote results/keripy/2.1.0.dev1/cesr-v1.0.json" in lines
+    assert json.loads(path.read_text())["report"]["verdict"] == "conformant"
+    assert [r.path.as_posix() for r in load_results(repo / "results", kinds=COMMITTED_KINDS)] == [
+        "keripy/2.1.0.dev1/cesr-v1.0.json", "keripy/2.1.0.dev1/keri-v1.0.1.json"]
+
+
+def test_refresh_removes_a_stale_result_its_new_run_supersedes(repo):
+    old = committed(repo, stale(report(version="2.0.0")))
+    lines = refresh(repo, names=["alpha"])
+    assert "removed results/keripy/2.0.0/cesr-v1.0.json, superseded" in lines
+    assert not old.exists() and not old.parent.exists()
+
+
+def test_refresh_refuses_before_running_when_a_build_it_skips_left_a_stale_result(repo):
+    path = committed(repo, stale())
+    runs = Runs(default_reports())
+    with pytest.raises(RunnerError) as exc:
+        refresh(repo, runs, ["beta"])
+    assert exc.value.code == P.E_STALE_UNRUN
+    assert "results/keripy/2.1.0.dev1/cesr-v1.0.json" in exc.value.message
+    assert "--adapter alpha" in exc.value.message and "--stale" in exc.value.message
+    assert runs.calls == [] and json.loads(path.read_text())["report"]["verdict"] == "not-conformant"
+    assert not (repo / "results/betaimpl").exists()
+
+
+@pytest.mark.parametrize("doc", [stale(provenance=SUBMITTED),
+                                 stale(report(name="gamma"), MAINTAINER_RUN)],
+                         ids=["submitted", "unshipped"])
+def test_refresh_refuses_a_stale_result_no_refresh_can_replace(repo, doc):
+    if doc["provenance"]["kind"] == "maintainer-run":
+        doc["report"]["hello"]["adapter"]["name"] = "kcs-adapter-gamma"
+    committed(repo, doc)
+    runs = Runs(default_reports())
+    with pytest.raises(RunnerError) as exc:
+        P.refresh(repo, (), maintainer="Daniel Hardman", day="2026-10-15", run=runs, stale=True)
+    assert exc.value.code == P.E_STALE_UNREPLACEABLE
+    assert f"results/{result_path(doc).as_posix()}" in exc.value.message
+    assert runs.calls == []
+
+
+def test_refresh_stale_runs_only_the_builds_that_left_stale_results(repo):
+    committed(repo, stale())
+    runs = Runs(default_reports())
+    lines = P.refresh(repo, (), maintainer="Daniel Hardman", day="2026-10-15", run=runs,
+                      stale=True)
+    assert runs.calls == [("alpha", "cesr-v1.0"), ("alpha", "keri-v1.0.1")]
+    assert "wrote results/keripy/2.1.0.dev1/cesr-v1.0.json" in lines
+
+
+def test_refresh_stale_adds_to_the_builds_named(repo):
+    committed(repo, stale())
+    runs = Runs(default_reports())
+    P.refresh(repo, ("beta",), maintainer="Daniel Hardman", day="2026-10-15", run=runs,
+              stale=True)
+    assert {adapter for adapter, _ in runs.calls} == {"alpha", "beta"}
+
+
+def test_refresh_stale_with_nothing_stale_runs_nothing(repo, builds):
+    runs = Runs(default_reports())
+    lines = P.refresh(repo, (), maintainer="Daniel Hardman", day="2026-10-15", run=runs,
+                      stale=True)
+    assert lines == ["No committed result is stale, so no adapter was run."]
+    assert runs.calls == [] and builds == []
+
+
 def test_refresh_refuses_a_tree_with_changes_outside_what_it_writes(repo):
     (repo / ALPHA.readme).write_text(TABLE + "edited\n")
     (repo / "results" / "README.md").write_text("edited\n")
@@ -715,6 +793,13 @@ def test_main_refresh_then_check(repo, fake_runs, capsys):
     (repo / BETA.readme).write_text(TABLE)
     assert main(repo, "check", "--adapter", "beta") == 1
     assert P.E_STALE in capsys.readouterr().out
+
+
+def test_main_refresh_stale(repo, fake_runs, capsys):
+    committed(repo, stale())
+    assert main(repo, "refresh", "--stale", "--maintainer", "Someone") == 0
+    assert "wrote results/keripy/2.1.0.dev1/cesr-v1.0.json" in capsys.readouterr().out
+    assert {adapter for adapter, _ in fake_runs.calls} == {"alpha"}
 
 
 def test_main_refresh_with_a_named_maintainer(repo, fake_runs):
