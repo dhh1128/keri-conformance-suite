@@ -214,11 +214,8 @@ SUITE = Path(__file__).resolve().parent.parent
 
 
 def _meaning_problem(report: dict, suite=SUITE) -> str | None:
-    impl = report["hello"]["implementation"]
-    for field in ("name", "version"):
-        if slug(impl[field]) is None:
-            return (f"the implementation {field} {json.dumps(impl[field][:80])} leaves no "
-                    f"usable path segment of at most {MAX_SLUG} letters, digits and . + _ -")
+    """What is wrong with a well-formed report's meaning: its parts disagree with each other or
+    with the suite's profiles. A committed result with only such a problem is stale."""
     hello = report["hello"]
     if report["negotiated_protocol"] != hello["protocol"]:
         return (f"its negotiated_protocol is {report['negotiated_protocol']}, but its hello "
@@ -285,6 +282,13 @@ def _meaning_problem(report: dict, suite=SUITE) -> str | None:
 def result_problem(doc, suite=SUITE) -> str | None:
     """None if `doc` may be published, else a sentence fragment saying why not. Shape is checked
     before meaning, so the meaning checks can rely on every field being present and typed."""
+    return _form_problem(doc) or _meaning_problem(doc["report"], suite)
+
+
+def _form_problem(doc) -> str | None:
+    """What makes `doc` malformed: not Unicode, not the result schema, a day not on the calendar,
+    or an implementation name or version that leaves no path segment. None for a well-formed
+    result, whose path result_path can give."""
     try:
         json.dumps(doc, ensure_ascii=False).encode("utf-8")
     except UnicodeEncodeError:
@@ -300,13 +304,27 @@ def result_problem(doc, suite=SUITE) -> str | None:
         date.fromisoformat(doc["provenance"]["date"])
     except ValueError:
         return f"provenance.date {doc['provenance']['date']} is not a day on the calendar"
-    return _meaning_problem(doc["report"], suite)
+    impl = doc["report"]["hello"]["implementation"]
+    for field in ("name", "version"):
+        if slug(impl[field]) is None:
+            return (f"the implementation {field} {json.dumps(impl[field][:80])} leaves no "
+                    f"usable path segment of at most {MAX_SLUG} letters, digits and . + _ -")
+    return None
 
 
 @dataclass(frozen=True)
 class Result:
     path: Path  # relative to the results directory it was loaded from
     doc: dict
+
+
+@dataclass(frozen=True)
+class Stale:
+    """A well-formed result at its own path whose meaning no longer checks out against the
+    suite, and why (this.i, decision 3luc90ff)."""
+    path: Path  # relative to the results directory it was loaded from
+    doc: dict
+    problem: str
 
 
 def _read_error(path: Path, exc: JsonFileError) -> RunnerError:
@@ -368,9 +386,11 @@ def _discover(root: Path, max_files: int, max_total_bytes: int) -> list[Path]:
 
 
 def load_results(root, *, kinds: tuple[str, ...], max_bytes: int = MAX_RESULT_BYTES,
-                 max_files: int = MAX_RESULT_FILES,
-                 max_total_bytes: int = MAX_RESULTS_BYTES) -> list[Result]:
-    """Every result under `root`, sorted by path, each of a provenance kind in `kinds`."""
+                 max_files: int = MAX_RESULT_FILES, max_total_bytes: int = MAX_RESULTS_BYTES,
+                 stale: list | None = None) -> list[Result]:
+    """Every result under `root`, sorted by path, each of a provenance kind in `kinds`. A stale
+    result refuses like any unpublishable one, unless `stale` is a list: then it is appended there,
+    in path order, and left out of what is returned. A malformed result always refuses."""
     root = Path(root)
     if not root.is_dir():
         raise RunnerError(E_RESULTS_MISSING, f"The results directory {root} does not exist.")
@@ -380,7 +400,9 @@ def load_results(root, *, kinds: tuple[str, ...], max_bytes: int = MAX_RESULT_BY
             doc = read_json(path, max_bytes)
         except JsonFileError as exc:
             raise _read_error(path, exc) from exc
-        problem = result_problem(doc)
+        malformed = _form_problem(doc)
+        meaning = None if malformed else _meaning_problem(doc["report"])
+        problem = malformed or (meaning if stale is None else None)
         if problem:
             raise RunnerError(E_RESULT_FORMAT, f"The result file {path} cannot be published: "
                                                f"{problem}.")
@@ -397,7 +419,10 @@ def load_results(root, *, kinds: tuple[str, ...], max_bytes: int = MAX_RESULT_BY
             raise RunnerError(E_RESULT_PATH, f"The result file {path} is at {relative.as_posix()}, "
                                              f"but its report places it at "
                                              f"{expected.as_posix()}.")
-        loaded.append(Result(relative, doc))
+        if meaning:
+            stale.append(Stale(relative, doc, meaning))
+        else:
+            loaded.append(Result(relative, doc))
     return loaded
 
 

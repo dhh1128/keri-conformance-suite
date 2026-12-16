@@ -380,6 +380,60 @@ def test_a_result_at_the_wrong_path_is_refused(tmp_path):
     assert "keripy/2.1.0.dev1/cesr-v1.0.json" in message
 
 
+def stale_doc(provenance=None):
+    """A well-formed result whose meaning no longer checks out against the suite: here its verdict
+    disagrees with its cases, which is what a layered result's case lists do once a prerequisite
+    profile gains a case."""
+    doc = result(provenance=provenance)
+    doc["report"]["verdict"] = "not-conformant"
+    return doc
+
+
+def test_a_stale_result_is_refused_unless_stale_ones_are_collected(tmp_path):
+    put(tmp_path, result(report(name="alpha")))
+    put(tmp_path, stale_doc())
+    message = refused(R.E_RESULT_FORMAT, R.load_results, tmp_path, kinds=("submitted",))
+    assert "verdict" in message
+    stale = []
+    loaded = R.load_results(tmp_path, kinds=("submitted",), stale=stale)
+    assert [r.path.as_posix() for r in loaded] == ["alpha/2.1.0.dev1/cesr-v1.0.json"]
+    assert [(s.path.as_posix(), s.doc["report"]["verdict"]) for s in stale] == [
+        ("keripy/2.1.0.dev1/cesr-v1.0.json", "not-conformant")]
+    assert "verdict" in stale[0].problem
+
+
+def _unicode(doc):
+    doc["report"]["session_stderr"] = "\ud800"
+
+
+def _schema(doc):
+    del doc["report"]["summary"]
+
+
+def _date(doc):
+    doc["provenance"]["date"] = "2026-02-30"
+
+
+def _slug(doc):
+    doc["report"]["hello"]["implementation"]["name"] = "()"
+
+
+@pytest.mark.parametrize("malform", [_unicode, _schema, _date, _slug])
+def test_a_malformed_result_is_refused_even_when_stale_ones_are_collected(tmp_path, malform):
+    doc = stale_doc()
+    malform(doc)
+    put(tmp_path, doc, "keripy/2.1.0.dev1/cesr-v1.0.json")
+    refused(R.E_RESULT_FORMAT, R.load_results, tmp_path, kinds=("submitted",), stale=[])
+
+
+def test_a_stale_result_still_has_to_be_of_an_allowed_kind_at_its_own_path(tmp_path):
+    put(tmp_path, stale_doc(REPRODUCED))
+    refused(R.E_RESULT_PROVENANCE, R.load_results, tmp_path, kinds=("submitted",), stale=[])
+    other = tmp_path / "other"
+    put(other, stale_doc(), "keripy/9.9.9/cesr-v1.0.json")
+    refused(R.E_RESULT_PATH, R.load_results, other, kinds=("submitted",), stale=[])
+
+
 @pytest.mark.parametrize("rel", ["stray.json", "keripy/x.json", "keripy/2/cesr/x.json",
                                  "keripy/2/notes.txt", "keripy/README.md", ".hidden.json"])
 def test_anything_outside_the_layout_is_refused(tmp_path, rel):
