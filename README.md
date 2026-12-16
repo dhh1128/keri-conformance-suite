@@ -1,6 +1,8 @@
 # keri-conformance-suite
 
 [![CI](https://github.com/keri-foundation/keri-conformance-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/keri-foundation/keri-conformance-suite/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/keri-foundation/keri-conformance-suite/actions/workflows/codeql.yml/badge.svg)](https://github.com/keri-foundation/keri-conformance-suite/actions/workflows/codeql.yml)
+[![Pages](https://github.com/keri-foundation/keri-conformance-suite/actions/workflows/pages.yml/badge.svg)](https://github.com/keri-foundation/keri-conformance-suite/actions/workflows/pages.yml)
 
 A conformance suite for implementations of [CESR](https://github.com/trustoverip/kswg-cesr-specification), [KERI](https://github.com/trustoverip/kswg-keri-specification), [ACDC](https://github.com/trustoverip/kswg-acdc-specification) and [IPEX](https://trustoverip.github.io/kswg-acdc-specification/#issuance-and-presentation-exchange-ipex). See the [published results](https://keri-foundation.github.io/keri-conformance-suite/results/).
 
