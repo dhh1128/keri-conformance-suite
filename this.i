@@ -454,6 +454,25 @@ Prove that KERI-family implementations agree = goal:
           nid: 28skqjhx
           why: >-
             Between two texts of one spec, each keyword sentence is classed as unchanged, moved, changed, added or removed. Triage is keyed by a sentence's exact text (0xd8xuzx), so unchanged and moved sentences keep their triage and changed ones lose it. A similarity match within one section shows the old triage beside a changed sentence as a hint and carries nothing over, because a small rewording can change who a sentence binds. Clauses and inferences whose quotes no longer resolve verbatim are listed with the cases that cite them. The count of untriaged sentences for a pin is the drift measure. Chose exact text over line numbers, which move with each edit, and over sentence ids, which the specs do not have. Rejected carrying triage across a fuzzy match, which would let a reworded MUST inherit a judgment made about different words. Tradeoff: an editorial rewording costs a re-triage.
+          children:
+            spec-drift reads git ls-remote output without a size bound = tension:
+              nid: 5x9hvt2v
+              nature: >-
+                Raised in the 2026-12-16 adversarial review of the drift branch (Codex R03, HIGH): the input-handling standard bounds input before it is trusted, and _git captures ls-remote's whole output before anything bounds it. The same finding's git show half was fixed (the blob is sized with cat-file first).
+              resolution: >-
+                Rebutted, with the maintainer's agreement on 2026-12-16 (Q-J728). The only remotes ls-remote is pointed at are the three trustoverip specification repositories named in generators/spec_tables/spec_source.py, which a user of the tool cannot change; a remote lookup asks for at most four exact ref names, so its answer is at most four lines; and every git call is cut off after 60 seconds. A listing large enough to matter would need one of those repositories to be compromised, and the tool reads only ref names from it. Revisit if the tool ever accepts a remote from its command line.
+            An unwritable spec-drift report path is coded as not retryable = tension:
+              nid: 7c8qypeh
+              nature: >-
+                Raised in the 2026-12-16 review (Codex R11): writing --out can succeed on retry once the filesystem is fixed, so E_OUT might be .r rather than .f.
+              resolution: >-
+                Rebutted, with the maintainer's agreement on 2026-12-16 (Q-J728). In Bakobo's error-code standard the trailing token says whether retrying the same call, unchanged, could help. An unwritable path succeeds only after someone changes the filesystem or the path, so the call is not retryable as it stands, and .f is right; E_GIT is .r because the same ls-remote can succeed once the network returns.
+            spec-drift tags ignores release-candidate tags = tension:
+              nid: 8v0susjq
+              nature: >-
+                Raised in the 2026-12-16 review (Claude CR-10): a tag such as v1.2-rc1 is not a version by _version, so a scheduled run says nothing when the working group tags a release candidate.
+              resolution: >-
+                Rebutted, with the maintainer's agreement on 2026-12-16 (Q-J728). The tags command watches for releases, because a release is what gets a pin and a profile (7w5m4p36). A release candidate is unreleased text, which spec-drift diff already reports on demand (72fwsj2d), and treating one as a release would ask for a repin to text that can still change.
         Unreleased spec text is diffed and reported, not made into cases = decision:
           nid: 72fwsj2d
           why: >-
@@ -462,11 +481,37 @@ Prove that KERI-family implementations agree = goal:
           nid: 4c482nrj
           why: >-
             A language model may draft triage proposals and scenarios for untriaged sentences, in the formats scenarios/*/triage.json and the scenario files already use. It writes inputs and expectations, and three gates it has no part in decide what becomes a case: the generator refuses a scenario whose expect differs from the reference model's verdict, and a scenario the model cannot express becomes a model-gap tick; a drafted refusal needs a positive pair the model accepts; and a drafted case that cites a clause has to change its outcome under the mutant that skips that clause's check. Triage, readings and disputed marks stay with the maintainer, through review. Rejected letting a drafting model's verdict stand in for the reference model's, which would make the suite's law whatever that model believes, and rejected drafting before the mutation gate exists, because a plausible case that passes under its mutant tests nothing. Tradeoff: drafting waits for KERI mutation acceptance, and drafts in areas the reference model does not cover produce ticks rather than cases.
+          children:
+            Nothing yet enforces the drafted-case admission gate = tension:
+              nid: 2pd0gsfv
+              nature: >-
+                Raised in the 2026-12-16 review (Codex R10): the gate a drafted case must pass (its citing assertion catches the mutant for its clause) is stated here, but no generator or test enforces it. Deferred, with the maintainer's agreement on 2026-12-16 (Q-J728), to the drafting step itself, tick ~76jp: the gate belongs to the code that admits drafts, which does not exist yet, and docs/design.md says drafting is not built.
         KERI cases are checked by mutation acceptance = decision:
           nid: 3ereqr27
           why: >-
             The coverage report counts which sentences cases cite, which says nothing about whether a case would catch an implementation that ignores the sentence. SEDI already answers that with a mutation matrix (docs/sedi/sedi-mutation.md): a wrong variant of the model per choice, and the cases whose outcome it changes. The KERI layer gets the same: for each check keri_model makes, keyed by the clause or inference the check cites, a mutant skips that check, and the matrix records which KERI cases change outcome under it. A check whose mutant changes no case is a check the suite does not test. Chose patching the model to drop one check at a time, as the SEDI tool does, over hand-written wrong implementations, because a patch follows the model as it changes. Tradeoff: the matrix runs the KERI scenarios once per mutant, which is slow, and what it reports depends on how the model factors its checks.
+          children:
+            The mutation matrix runs each case only in its own delivery order = tension:
+              nid: 962wm077
+              nature: >-
+                Raised as a suspicion in the 2026-12-16 review (Claude): a check that matters only when messages arrive in another order, or with recovery declined, would show as uncaught.
+              resolution: >-
+                Rebutted, with the maintainer's agreement on 2026-12-16 (Q-J728). Each case fixes the order its messages arrive in, and the runner sends them to an adapter in that order with the adapter's own recovery choice, so the matrix grades a mutant exactly as a run would grade an implementation with that defect. A check that matters only in another order is a check no case exercises, which is a case gap and is reported as one; adding an order is adding a case.
+            Seven KERI mutants are hand-written variants, not a dropped check = tension:
+              nid: 6469n547
+              nature: >-
+                Raised in the 2026-12-16 review (Claude CR-11): this decision chose patching the model to drop one check because a patch follows the model as it changes, and seven mutants (conflict, recovery, recovery-delegated, wit-list-order, controlling-keys, prior-digest, accepts-nothing) instead replace a model method by hand. Deferred with the maintainer's agreement on 2026-12-16 (Q-J728): each changes behavior that enforced() cannot express, such as keeping a conflicting event or verifying against the wrong keys, and the guard test in tests/test_keri_mutation.py fails when the model gains a check with no mutant. Revisit if keri_model is refactored so those behaviors become named checks.
+            Moving an enforced() call within its condition is not guarded = tension:
+              nid: 6e2mnflu
+              nature: >-
+                Raised as a suspicion in the 2026-12-16 review (Claude): what a mutant drops depends on where enforced(name) sits in its boolean expression, and the guard test checks only that each name has a mutant. Deferred with the maintainer's agreement on 2026-12-16 (Q-J728) as LOW: the refactor that placed each call was checked line by line and by running the old and new models side by side, and a later move would show in the per-mutant scenario test only if it changed a graded reading.
         An independent semantics is cross-checked against the cases from outside the suite = decision:
           nid: 72rxtuc4
           why: >-
             The suite's reference models and its scenarios are written from one reading, so they can agree and both be wrong. An executable semantics of KERI written independently, from the spec text and without reading the suite, can run the keri.process cases through the adapter protocol, and each disagreement points at a defect in one of the two models or a reading the text leaves open. Such a semantics stays outside this repository, and its results stay out of results/. What reaches the suite is a disagreement report, which becomes a tick for a keri_model defect or a SPEC-ISSUES entry for an open reading. Neither model is changed to match the other unless the change cites the spec text that shows the other is right. Rejected importing an outside semantics as a second generator, which would couple two models whose value is that they are independent, and rejected running one in CI, which would put another project's code and results in this repository's logs. Tradeoff: the cross-check runs on its own maintainer's schedule rather than the suite's.
+        The drift decisions describe parts that are not built = tension:
+          nid: 5pudwxnp
+          nature: >-
+            Raised in the 2026-12-16 review (Codex R12): 0ty3r0qr and 7w5m4p36 describe a repin job, plural pins and profile carry-over, and 4c482nrj describes drafting gates, while the branch delivers only spec-drift and the KERI mutation matrix.
+          resolution: >-
+            Rebutted, with the maintainer's agreement on 2026-12-16 (Q-J728). A decision node records what was decided and why, not what has shipped; these were approved as the design. docs/design.md, Following the specifications, marks each part that is not built, and each has a tick: plural pins ~4ndg, the drafting step ~76jp, the table-driven CESR family ~3ywd.
