@@ -82,7 +82,8 @@ class DriftError(GeneratorError):
 
 
 def pins() -> dict[str, spec_source.Pin]:
-    """The pin of each spec, by label, as spec_source.py states them now."""
+    """The pin of each spec, by label, as spec_source.py states them now. One per spec until a
+    release gives a spec a second pin (~4ndg)."""
     return {"cesr": spec_source.cesr_pin(), "keri": spec_source.KERI, "acdc": spec_source.ACDC}
 
 
@@ -373,6 +374,7 @@ def remote_text(pin: spec_source.Pin, ref: str) -> Text:
             raise spec_source.SpecUnavailable(
                 spec_source.E_FETCH, f"The {pin.name} text at {ref} could not be fetched from "
                                      f"{url} ({e}). Retry later.") from None
+        # A spec can move its text to other files (~4whm).
         raise DriftError(f"There is no {pin.file} at {ref} ({commit}) in {pin.repo}. The "
                          f"specification may keep its text in other files at that commit; "
                          f"compare a local clone with --repo-dir after checking.",
