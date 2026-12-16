@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""Find where a specification has moved past the text the suite pins. The logic, usage and exit
+statuses are in generators/spec_tables/spec_drift.py, where the tests measure them."""
+
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+
+from generators.spec_tables.spec_drift import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())

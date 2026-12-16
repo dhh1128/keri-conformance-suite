@@ -1,0 +1,485 @@
+"""Find where a specification has moved past the text the suite pins (this.i 0ty3r0qr).
+
+    scripts/spec-drift tags
+        list each spec's release tags that sort after its pinned tag; exit 1 if there are any
+    scripts/spec-drift diff --spec keri --ref v1.1 [--repo-dir DIR] [--out FILE]
+        compare the keyword sentences of the pinned text with the text at REF, and check that
+        every quote a case cites from the pinned text still resolves there
+
+The compared text comes from the spec's GitHub repository, at the commit REF names when the
+command runs (``git ls-remote``, then the raw file at that commit), or from a local clone given
+with ``--repo-dir``. It is not hash-pinned, since the point is to see it move; the report records
+the commit and SHA-256 it read (this.i 72fwsj2d). The report is written to standard output or to
+FILE, and is not committed.
+
+Classes (this.i 28skqjhx). Each keyword sentence of the pinned text (``clause_coverage``'s
+enumeration) is paired with at most one sentence of the compared text, in this order:
+
+- unchanged: the same text under the same heading;
+- moved: the same text under another heading;
+- changed: the closest remaining sentence, when the two sentences' words have a similarity of at
+  least SAME_SECTION under the same heading or CROSS_SECTION under another;
+- removed and added: what is left on each side.
+
+Triage is keyed by a sentence's exact text, so an unchanged or moved sentence keeps its triage
+and a changed one loses it. The report shows a changed sentence's old triage beside it as a hint
+and carries nothing over. A moved sentence whose triage names its section is flagged, because
+the section it names is no longer where the sentence is.
+
+Exit status: 0 success (for ``tags``, no newer release); 1 ``tags`` found a newer release; 2 a
+text is unavailable, or git failed in a way retrying could clear; 3 an input was refused (a ref
+that names nothing or names two things, a case or triage file the coverage tool cannot read);
+4 the report could not be written. Errors print a coded message on standard error.
+"""
+
+import argparse
+import dataclasses
+import difflib
+import pathlib
+import re
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from collections import defaultdict, deque
+from dataclasses import dataclass
+
+from . import clause_coverage as cc
+from . import spec_source
+from .errors import GeneratorError
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+COMMAND = "scripts/spec-drift"
+GIT_TIMEOUT_SECONDS = 60
+
+# The least similarity, over the two sentences' words, at which a remaining sentence counts as a
+# rewording of a removed one: under the same heading, and under another heading. They route a
+# sentence to a reader and decide nothing, so they are deliberately crude.
+SAME_SECTION = 0.6
+CROSS_SECTION = 0.85
+
+# Error codes, per Bakobo's error-code standard: the obstacle, then whether retrying could help.
+# A ref that names no branch, tag or commit.
+E_REF = "e.input.range.kcs-drift-ref.f"
+# A ref that names both a branch and a tag.
+E_REF_AMBIGUOUS = "e.input.range.kcs-drift-ref-ambiguous.f"
+# git could not be run, timed out, or failed to list or show what was asked.
+E_GIT = "e.env.kcs-drift.git.r"
+# The spec's text file does not exist at the commit a ref names.
+E_NO_FILE = "e.input.range.kcs-drift-file.f"
+# A compared text that is not UTF-8.
+E_TEXT = "e.input.format.kcs-drift-text.f"
+# The report file could not be written.
+E_OUT = "e.env.filesystem.kcs-drift-out.f"
+
+OBLIGATIONS = ("MUST", "SHOULD")
+_COMMIT = re.compile(r"[0-9a-f]{40}")
+_VERSION = re.compile(r"v?(\d+(?:\.\d+)*)")
+
+
+class DriftError(GeneratorError):
+    pass
+
+
+def pins() -> dict[str, spec_source.Pin]:
+    """The pin of each spec, by label, as spec_source.py states them now."""
+    return {"cesr": spec_source.cesr_pin(), "keri": spec_source.KERI, "acdc": spec_source.ACDC}
+
+
+@dataclass(frozen=True)
+class Text:
+    """One text of a spec. ``pin.tag`` is the ref it was read at and ``pin.sha256`` its hash."""
+
+    pin: spec_source.Pin
+    text: str
+
+
+# --- Classifying sentences ----------------------------------------------------------------------
+
+
+def section_text(s: cc.Sentence) -> str | None:
+    return s.section.text if s.section else None
+
+
+_WORDS = re.compile(r"[\w'-]+")
+
+
+def similarity(a: str, b: str) -> float:
+    """How alike two sentences' words are, from 0 to 1, ignoring punctuation."""
+    return difflib.SequenceMatcher(None, _WORDS.findall(a), _WORDS.findall(b),
+                                   autojunk=False).ratio()
+
+
+@dataclass
+class Drift:
+    unchanged: list[tuple[cc.Sentence, cc.Sentence]]
+    moved: list[tuple[cc.Sentence, cc.Sentence]]
+    changed: list[tuple[cc.Sentence, cc.Sentence, float]]
+    added: list[cc.Sentence]
+    removed: list[cc.Sentence]
+
+
+def _pair_by(key, old: list, new: list) -> tuple[list, list, list]:
+    """Pair each sentence of ``old`` with the first unpaired sentence of ``new`` that has the
+    same ``key``; return the pairs and what is left on each side, in text order."""
+    waiting: dict = defaultdict(deque)
+    for n in new:
+        waiting[key(n)].append(n)
+    pairs, old_left, taken = [], [], set()
+    for o in old:
+        if waiting[key(o)]:
+            n = waiting[key(o)].popleft()
+            pairs.append((o, n))
+            taken.add(id(n))
+        else:
+            old_left.append(o)
+    return pairs, old_left, [n for n in new if id(n) not in taken]
+
+
+def classify(old: list[cc.Sentence], new: list[cc.Sentence]) -> Drift:
+    unchanged, old, new = _pair_by(lambda s: (s.text, section_text(s)), old, new)
+    moved, old, new = _pair_by(lambda s: s.text, old, new)
+    candidates = []
+    for i, o in enumerate(old):
+        for j, n in enumerate(new):
+            ratio = similarity(o.text, n.text)
+            least = SAME_SECTION if section_text(o) == section_text(n) else CROSS_SECTION
+            if ratio >= least:
+                candidates.append((-ratio, i, j))
+    changed, used_old, used_new = [], set(), set()
+    for neg, i, j in sorted(candidates):
+        if i not in used_old and j not in used_new:
+            used_old.add(i)
+            used_new.add(j)
+            changed.append((old[i], new[j], -neg))
+    changed.sort(key=lambda c: c[0].line)
+    return Drift(unchanged, moved, changed,
+                 [n for j, n in enumerate(new) if j not in used_new],
+                 [o for i, o in enumerate(old) if i not in used_old])
+
+
+# --- Quotes the cases cite ----------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Unresolved:
+    quote: str
+    section: str | None  # the heading the case records for it, if it records one
+    cited_as: str  # clause, inference or basis
+    problem: str
+    cases: tuple[str, ...]
+
+
+def _cited(a: dict, label: str, commit: str):
+    """The (cited_as, quote, section) of each quote ``a`` cites from the text (label, commit)."""
+    clause = a.get("clause")
+    if clause and (clause["spec"], clause["commit"]) == (label, commit):
+        yield "clause", clause["quote"], clause.get("section")
+        if "inferred_from" in a:
+            yield "inference", a["inferred_from"]["quote"], None
+    basis = cc._quoted_basis(a)
+    if basis and (basis["spec"], basis["commit"]) == (label, commit):
+        yield "basis", basis["quote"], basis["section"]
+
+
+def _problem(text: str, quote: str, section: str | None) -> str | None:
+    lines = [n for n, line in enumerate(text.splitlines(), start=1) if quote in line]
+    if not lines:
+        return "not found"
+    if len(lines) > 1 or text.splitlines()[lines[0] - 1].count(quote) > 1:
+        return f"found more than once (lines {', '.join(map(str, lines))})"
+    if section is None:
+        return None
+    try:
+        heading = spec_source.section_of_line(text, lines[0]).text
+    except LookupError:
+        return "now under no heading"
+    return None if heading == section else f"now under the heading {heading!r}"
+
+
+def unresolved_quotes(cases: list[dict], label: str, commit: str, text: str) -> list[Unresolved]:
+    """Each quote the cases cite from the pinned text (label, commit) that does not appear exactly
+    once in ``text``, or that appears there under a heading other than the one the case records."""
+    found: dict[tuple, set[str]] = {}
+    for case in cases:
+        for a in case["assertions"]:
+            for cited_as, quote, section in _cited(a, label, commit):
+                problem = _problem(text, quote, section)
+                if problem:
+                    found.setdefault((quote, section, cited_as, problem), set()).add(case["id"])
+    return [Unresolved(*key, tuple(sorted(ids))) for key, ids in found.items()]
+
+
+# --- The report ---------------------------------------------------------------------------------
+
+
+def _judgment(entries: dict, s: cc.Sentence) -> dict | None:
+    """The triage judgment that applies to ``s`` by its text and section, if any."""
+    value = entries.get(s.text)
+    if value is None:
+        return None
+    judgments = cc._judgments(value)
+    for j in judgments:
+        if j.get("section") in (None, section_text(s)):
+            return j
+    return judgments[0]
+
+
+def _describe(j: dict) -> str:
+    words = [f"scope {j['scope']}",
+             "security-bearing" if j["security"] else "not security-bearing"]
+    out = ", ".join(words)
+    for field in ("reason", "note"):
+        if j.get(field):
+            out += f"; {j[field]}"
+    return out
+
+
+def _where(s: cc.Sentence) -> str:
+    heading = section_text(s)
+    return f"line {s.line}, under {heading!r}" if heading else f"line {s.line}, before any heading"
+
+
+def _quote(text: str) -> str:
+    return f"> {text}"
+
+
+def render(base: Text, compared: Text, drift: Drift, entries: dict,
+           unresolved: list[Unresolved]) -> str:
+    name = base.pin.name
+    out = [f"# Drift of the {name} specification from {base.pin.tag} to {compared.pin.tag}", "",
+           (f"Generated by `{COMMAND}`, which compares the keyword sentences of the text the suite "
+           f"pins with another text of the same specification (this.i 28skqjhx). The compared "
+           f"text is not pinned, so this report describes the commit below and is not "
+           f"committed."), "",
+           "| Text | Ref | Commit | SHA-256 |", "|---|---|---|---|",
+           f"| pinned | {base.pin.tag} | `{base.pin.commit}` | `{base.pin.sha256}` |",
+           (f"| compared | {compared.pin.tag} | `{compared.pin.commit}` | "
+           f"`{compared.pin.sha256}` |"), "",
+           "## Summary", "", "| Class | MUST | SHOULD | MAY | All |", "|---|---:|---:|---:|---:|"]
+    classes = [("unchanged", [o for o, _ in drift.unchanged]), ("moved", [o for o, _ in drift.moved]),
+               ("changed", [o for o, _, _ in drift.changed]), ("added", drift.added),
+               ("removed", drift.removed)]
+    for label, group in classes:
+        counts = [sum(s.level == level for s in group) for level in cc.LEVELS]
+        out.append(f"| {label} | {' | '.join(map(str, counts))} | {len(group)} |")
+    new_sentences = ([n for _, n in drift.unchanged] + [n for _, n in drift.moved]
+                     + [n for _, n, _ in drift.changed] + drift.added)
+    # Obligations only, as the coverage report counts "obligations not yet assessed": a MAY
+    # sentence is a permission, and the triage files judge it only when it states practice.
+    def untriaged(group):
+        return [s for s in group if s.level in OBLIGATIONS and s.text not in entries]
+
+    total = untriaged(new_sentences)
+    by_drift = untriaged([n for _, n, _ in drift.changed] + drift.added)
+    out += ["", (f"{len(total)} obligations (MUST and SHOULD sentences) of the compared text "
+                 f"have no triage, {len(by_drift)} of them changed or added by this drift.")]
+    if not (drift.moved or drift.changed or drift.added or drift.removed):
+        out += ["", "The two texts have the same keyword sentences."]
+    if drift.changed:
+        out += ["", "## Changed sentences"]
+        for o, n, ratio in drift.changed:
+            levels = o.level if o.level == n.level else f"{o.level} to {n.level}"
+            out += ["", f"From {_where(o)} to {_where(n)}, {levels}, similarity {ratio:.2f}.", "",
+                    _quote(o.text), "", _quote(n.text)]
+            j = _judgment(entries, o)
+            if j:
+                out += ["", f"Old triage, as a hint only: {_describe(j)}."]
+    if drift.added:
+        out += ["", "## Added sentences"]
+        for s in drift.added:
+            out += ["", f"At {_where(s)}, {s.level}:", "", _quote(s.text)]
+    if drift.removed:
+        out += ["", "## Removed sentences"]
+        for s in drift.removed:
+            j = _judgment(entries, s)
+            retired = f" The triage retired for the compared text: {_describe(j)}." if j else ""
+            out += ["", f"From {_where(s)}, {s.level}.{retired}", "", _quote(s.text)]
+    if drift.moved:
+        out += ["", "## Moved sentences"]
+        for o, n in drift.moved:
+            value = entries.get(o.text)
+            flag = ""
+            if value is not None and any("section" in j for j in cc._judgments(value)):
+                flag = " Its triage names a section, so it needs correcting."
+            out += ["", f"From {_where(o)} to {_where(n)}.{flag}", "", _quote(o.text)]
+    if unresolved:
+        out += ["", "## Cited quotes that do not resolve", "",
+                ("Each quote below is cited from the pinned text by the cases named. A case whose "
+                "quote does not resolve stays in the pinned text's profile (this.i 7w5m4p36).")]
+        for u in unresolved:
+            where = f" under {u.section!r}" if u.section else ""
+            out += ["", (f"Cited as {u.cited_as}{where}: {u.problem}. Cases: "
+                        f"{', '.join(u.cases)}."), "", _quote(u.quote)]
+    return "\n".join(out) + "\n"
+
+
+# --- Where the compared text comes from ---------------------------------------------------------
+
+
+def _git(argv: list[str]) -> subprocess.CompletedProcess:
+    try:
+        return subprocess.run(argv, check=False, capture_output=True, timeout=GIT_TIMEOUT_SECONDS)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise DriftError(f"git could not be run ({e}). Check that git is installed and retry.",
+                         E_GIT) from None
+
+
+def _refs(output: bytes) -> list[tuple[str, str]]:
+    return [tuple(line.split("\t", 1)) for line in output.decode().splitlines() if "\t" in line]
+
+
+def resolve_remote(repo: str, ref: str) -> str:
+    """The commit ``ref`` names in ``repo``: a full commit id as it is, else the commit of the
+    branch or tag of exactly that name (the tagged commit for an annotated tag)."""
+    if _COMMIT.fullmatch(ref):
+        return ref
+    proc = _git(["git", "ls-remote", repo, ref])
+    if proc.returncode != 0:
+        raise DriftError(f"git ls-remote {repo} {ref} failed. Retry when the network is "
+                         f"available.", E_GIT)
+    refs = {name: sha for sha, name in _refs(proc.stdout)}
+    head = refs.get(f"refs/heads/{ref}")
+    tag = refs.get(f"refs/tags/{ref}^{{}}") or refs.get(f"refs/tags/{ref}")
+    if head and tag:
+        raise DriftError(f"{ref} names both a branch and a tag in {repo}. Give refs/heads/{ref}'s "
+                         f"or refs/tags/{ref}'s commit id instead.", E_REF_AMBIGUOUS)
+    if not (head or tag):
+        raise DriftError(f"{ref} names no branch, tag or commit in {repo}.", E_REF)
+    return head or tag
+
+
+def _decoded(data: bytes, origin: str) -> str:
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        raise DriftError(f"The text from {origin} is not UTF-8.", E_TEXT) from None
+
+
+def _record(pin: spec_source.Pin, ref: str, commit: str, data: bytes, origin: str) -> Text:
+    text = _decoded(spec_source._bounded(data, origin), origin)
+    return Text(dataclasses.replace(pin, tag=ref, commit=commit,
+                                    sha256=spec_source.sha256(text)), text)
+
+
+def remote_text(pin: spec_source.Pin, ref: str) -> Text:
+    commit = resolve_remote(pin.repo, ref)
+    url = dataclasses.replace(pin, commit=commit).raw_url
+    try:
+        with urllib.request.urlopen(url, timeout=spec_source.FETCH_TIMEOUT_SECONDS) as response:
+            data = response.read(spec_source.MAX_SPEC_BYTES + 1)
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise spec_source.SpecUnavailable(
+                spec_source.E_FETCH, f"The {pin.name} text at {ref} could not be fetched from "
+                                     f"{url} ({e}). Retry later.") from None
+        raise DriftError(f"There is no {pin.file} at {ref} ({commit}) in {pin.repo}. The "
+                         f"specification may keep its text in other files at that commit; "
+                         f"compare a local clone with --repo-dir after checking.",
+                         E_NO_FILE) from None
+    except (urllib.error.URLError, OSError) as e:
+        raise spec_source.SpecUnavailable(
+            spec_source.E_FETCH, f"The {pin.name} text at {ref} could not be fetched from {url} "
+                                 f"({e}). Retry when the network is available.") from None
+    return _record(pin, ref, commit, data, url)
+
+
+def local_text(pin: spec_source.Pin, ref: str, repo_dir: pathlib.Path) -> Text:
+    where = str(repo_dir)
+    proc = _git(["git", "-C", where, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"])
+    if proc.returncode != 0:
+        raise DriftError(f"{ref} names no commit in the clone at {where}.", E_REF)
+    commit = proc.stdout.decode().strip()
+    shown = _git(["git", "-C", where, "show", f"{commit}:{pin.file}"])
+    if shown.returncode != 0:
+        raise DriftError(f"git could not show {pin.file} at {commit} in {where}.", E_GIT)
+    return _record(pin, ref, commit, shown.stdout, f"{where}@{commit}")
+
+
+def load_pinned(pin: spec_source.Pin) -> str:
+    return spec_source.load_spec(pin=pin)
+
+
+# --- Release tags -------------------------------------------------------------------------------
+
+
+def _version(tag: str) -> tuple[int, ...] | None:
+    m = _VERSION.fullmatch(tag)
+    return tuple(int(p) for p in m.group(1).split(".")) if m else None
+
+
+def newer_tags(pin: spec_source.Pin) -> list[tuple[str, str]]:
+    """Each version tag of the pin's repository that sorts after the pinned tag, with the commit
+    it tags, in version order. A pin whose tag is not a version has none."""
+    pinned = _version(pin.tag)
+    if pinned is None:
+        return []
+    proc = _git(["git", "ls-remote", "--tags", pin.repo])
+    if proc.returncode != 0:
+        raise DriftError(f"git ls-remote --tags {pin.repo} failed. Retry when the network is "
+                         f"available.", E_GIT)
+    tags: dict[str, str] = {}
+    for sha, name in _refs(proc.stdout):
+        name = name.removeprefix("refs/tags/")
+        if name.endswith("^{}"):
+            tags[name[:-3]] = sha
+        else:
+            tags.setdefault(name, sha)
+    newer = [(name, sha) for name, sha in tags.items()
+             if (v := _version(name)) is not None and v > pinned]
+    return sorted(newer, key=lambda t: _version(t[0]))
+
+
+# --- The command line ---------------------------------------------------------------------------
+
+
+def _tags() -> int:
+    status = 0
+    for pin in pins().values():
+        newer = newer_tags(pin)
+        if not newer:
+            print(f"{pin.name}: no release tag after {pin.tag}")
+        for tag, sha in newer:
+            print(f"{pin.name}: {tag} ({sha}) is after the pinned {pin.tag}")
+            status = 1
+    return status
+
+
+def _diff(args) -> int:
+    pin = pins()[args.spec]
+    compared = (local_text(pin, args.ref, args.repo_dir) if args.repo_dir
+                else remote_text(pin, args.ref))
+    base = Text(pin, load_pinned(pin))
+    drift = classify(cc.keyword_sentences(base.text), cc.keyword_sentences(compared.text))
+    unresolved = unresolved_quotes(cc.load_cases(ROOT), args.spec, pin.commit, compared.text)
+    report = render(base, compared, drift, cc.load_triage(ROOT, args.spec), unresolved)
+    if args.out is None:
+        sys.stdout.write(report)
+        return 0
+    try:
+        args.out.write_text(report, encoding="utf-8")
+    except OSError as e:
+        print(f"{E_OUT}: The report could not be written to {args.out} ({e}).", file=sys.stderr)
+        return 4
+    print(f"Wrote {args.out}.")
+    return 0
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("tags", help="list release tags after each pin")
+    diff = sub.add_parser("diff", help="compare the pinned text with another")
+    diff.add_argument("--spec", choices=sorted(pins()), required=True)
+    diff.add_argument("--ref", required=True, help="a branch, tag or commit id")
+    diff.add_argument("--repo-dir", type=pathlib.Path, help="a local clone to read REF from")
+    diff.add_argument("--out", type=pathlib.Path, help="write the report here")
+    args = parser.parse_args(argv)
+    try:
+        return _tags() if args.command == "tags" else _diff(args)
+    except spec_source.SpecUnavailable as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    except GeneratorError as e:
+        print(str(e), file=sys.stderr)
+        return 2 if e.code.endswith(".r") else 3
