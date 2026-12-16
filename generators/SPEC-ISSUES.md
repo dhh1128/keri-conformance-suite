@@ -4,7 +4,7 @@ Against the CESR specification v1.0 (tag `v1.0`, commit `037129608b9e6960858b752
 
 The suite's policy (decided 2026-10-01):
 
-- **Inferred consumer obligations.** Where the specification states a MUST about what a stream is but not what a parser does with a stream that breaks it, the case's rejection assertion is graded SHOULD and carries an `inferred_from` record. If the specification states the parser rule, those cases are re-issued at MUST. Expectations are immutable once published, so re-issuing means new case ids, with the SHOULD cases deprecated in their favour.
+- **Inferred consumer obligations.** Where the specification states a MUST about what a stream is but not what a parser does with a stream that breaks it, the case's rejection assertion is graded SHOULD and carries an `inferred_from` record. If the specification states the parser rule, those cases are re-issued at MUST. Expectations are immutable once published, so re-issuing means new case ids, with the SHOULD cases deprecated in their favor.
 - **Spec-internal conflicts.** An assertion resting on a sentence with an RFC 2119 keyword keeps that sentence's level and stays active. Conflicting tables, legends or examples are recorded in the assertion's `spec_conflicts` and do not make the case disputed. A correction to the conflicting text changes no case.
 
 ## Inferred consumer obligations (cases graded SHOULD)
@@ -140,7 +140,7 @@ The suite's policy (decided 2026-10-01):
 
 # KERI specification issues found while building the conformance cases
 
-Against the KERI specification v1.0.1 (tag `v1.0.1`, commit `71cb54ebb445dd9d8cb33cd29a5f50894fafc569`, file `spec/spec-body.md`; line numbers are that file's). The KERI cases grade by the decision procedure and the grading rules in `docs/design.md` ("KERI"). Each entry gives the text, what the specification should state, and what the cases do until it does. Entries are numbered K-G (gaps: behaviour no keyworded sentence states), K-I (inferred or interpreted text) and K-C (the specification against itself).
+Against the KERI specification v1.0.1 (tag `v1.0.1`, commit `71cb54ebb445dd9d8cb33cd29a5f50894fafc569`, file `spec/spec-body.md`; line numbers are that file's). The KERI cases grade by the decision procedure and the grading rules in `docs/design.md` ("KERI"). Each entry gives the text, what the specification should state, and what the cases do until it does. Entries are numbered K-G (gaps: behavior no keyworded sentence states), K-I (inferred or interpreted text) and K-C (the specification against itself).
 
 ## Gaps the KERI cases depend on
 
@@ -208,10 +208,10 @@ Against the KERI specification v1.0.1 (tag `v1.0.1`, commit `71cb54ebb445dd9d8cb
 - **Reading the cases take.** A non-delegated KEL is its own root, so a rotation that tries to supersede outside rules A and B is discarded at MUST, graded `rejected` (design, "What MUST means here"). The sentence sits under rule C, about delegation chains, so a reader could take it to bind only delegated KELs.
 - **The specification should state** the discard rule for every KEL, outside rule C.
 
-### K-I3. A non-transferable identifier's key and prefix (lines 340, 353; catalogue G15)
+### K-I3. A non-transferable identifier's key and prefix (lines 340, 353; catalog G15)
 
 - **Text.** Line 340 makes an inception with empty next keys non-transferable. Nothing states what code its prefix or its key must carry, or whether a basic prefix must equal its single key.
-- **Effect.** KERI-0024 uses a basic non-transferable prefix whose key is qualified as non-transferable too; KERI-0025 uses a self-addressing prefix with empty next keys. Both must refuse a later rotation under line 340. keripy refuses the first while parsing, by its own basic-prefix rules (`DISAGREEMENTS.md`). The model derives a prefix's kind from its derivation code: any digest code (the master table's `E`, `F`, `0D` and the rest) is self-addressing and its `d` must equal `i`; a basic code (`D`, `B`) must equal the inception's only key; any other prefix code, or a basic prefix that is not the single key, is refused as not modelled rather than passed.
+- **Effect.** KERI-0024 uses a basic non-transferable prefix whose key is qualified as non-transferable too; KERI-0025 uses a self-addressing prefix with empty next keys. Both must refuse a later rotation under line 340. keripy refuses the first while parsing, by its own basic-prefix rules (`DISAGREEMENTS.md`). The model derives a prefix's kind from its derivation code: any digest code (the master table's `E`, `F`, `0D` and the rest) is self-addressing and its `d` must equal `i`; a basic code (`D`, `B`) must equal the inception's only key; any other prefix code, or a basic prefix that is not the single key, is refused as not modeled rather than passed.
 - **The specification should state** the rules for basic prefixes: which codes a prefix may carry, and that a basic prefix MUST equal the inception's single key.
 
 ### K-I4. Whether a non-canonical JSON body is valid
@@ -219,7 +219,7 @@ Against the KERI specification v1.0.1 (tag `v1.0.1`, commit `71cb54ebb445dd9d8cb
 - **Text.** The CESR SAID protocol fixes the SAID over "the serialization" of the body. KERI message bodies are shown as compact JSON (no whitespace), for example at L596-607, but no keyworded sentence says a validator must reject a body that carries the right SAID over bytes that are not the compact serialization: extra whitespace, a `\u` escape, or a repeated label.
 - **Gap.** A body that is self-consistent (its SAID is correct over its own bytes) but not compact has an unclear status. Duplicate top-level labels (CSR-F2) are the case with a safety consequence: two validators parsing `{...,"k":[A],...,"k":[B],...}` first-wins and last-wins derive different key states from one signed, same-SAID body, with no second KEL anyone can hold up as evidence of duplicity.
 - **The specification should state** that a validator MUST reject a KERI body that is not the canonical (compact, unique-label) serialization its SAID is taken over.
-- **Effect.** The generator's model refuses such a body as not modelled rather than grading it (`keri_model.intrinsic`), so no case depends on the reading, and no duplicate-label case is built. The duplicate-label divergence is a reason to rule L253's field-order obligation (K-I-field-order) a validator rule.
+- **Effect.** The generator's model refuses such a body as not modeled rather than grading it (`keri_model.intrinsic`), so no case depends on the reading, and no duplicate-label case is built. The duplicate-label divergence is a reason to rule L253's field-order obligation (K-I-field-order) a validator rule.
 
 ### K-I5. Value rules that bind only a producer (lines 323, 335, 353, 539, 1252)
 
@@ -250,7 +250,7 @@ Against the KERI specification v1.0.1 (tag `v1.0.1`, commit `71cb54ebb445dd9d8cb
 
 - **Text.** Line 541: "A Validator MAY drop any provided key event message body that does not have at least one attached signature from the current controlling key state". Line 1266 makes the same drop a MUST.
 - **Effect.** The cases follow line 1266, the later and more specific sentence, and record line 541 in `spec_conflicts` (`unsigned-may`): KERI-0006, KERI-0007, KERI-0020.
-- **Correction.** Make line 541 a MUST, or delete it in favour of line 1266.
+- **Correction.** Make line 541 a MUST, or delete it in favor of line 1266.
 
 ## Editorial (KERI)
 

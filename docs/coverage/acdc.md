@@ -592,7 +592,7 @@ The pinned text is [spec/spec-body.md at 4a543c549fd9](https://github.com/trusto
 
 > Because ACDCs MUST have a Schema, they SHOULD leverage it to provide property graph edge types with a cleaner separation of concerns.
 
-<span class="kcs-mark kcs-uncovered">○</span> [Line 1130](https://github.com/trustoverip/kswg-acdc-specification/blob/4a543c549fd9811c23bf97b0daaf48400f4005c2/spec/spec-body.md?plain=1#L1130) · MUST · untestable: Restates that an ACDC has a schema, covered at line 36, and advises schema authors on modelling edge types; neither half names a check. · not covered
+<span class="kcs-mark kcs-uncovered">○</span> [Line 1130](https://github.com/trustoverip/kswg-acdc-specification/blob/4a543c549fd9811c23bf97b0daaf48400f4005c2/spec/spec-body.md?plain=1#L1130) · MUST · untestable: Restates that an ACDC has a schema, covered at line 36, and advises schema authors on modeling edge types; neither half names a check. · not covered
 
 > Each labeled Edge and Edge-group type MUST be defined by the subschema designated by its label.
 

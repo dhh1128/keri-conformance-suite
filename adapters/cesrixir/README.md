@@ -15,7 +15,7 @@ Every hex package is resolved in `mix.lock` and checked against its checksums wh
 
 The build fetches `hex` and `rebar3` with `mix local.hex` and `mix local.rebar`, which install the newest of each. They are build tools, not code the adapter runs, and every package they fetch is still checked against `mix.lock`.
 
-## Licence
+## License
 
 The adapter's own source is Apache-2.0, like the rest of this repository. cesrixir is MIT, as are ord_map and cbor_ordmap; jason is Apache-2.0, and msgpack declares "Apache" on hex.pm. Each is as its hex.pm metadata states. This repository distributes no built image; `bin/build` builds one locally and CI builds one, uses it, and discards it.
 
@@ -52,7 +52,7 @@ Declared: `cesr.domain.binary`, `cesr.genus-1.00`, `cesr.genus-2.00`, `cesr.item
 Not declared, and why:
 
 - `cesr.native`. cesrixir's stream encoder leaves a native CESR body (`kind: :cesr`) not implemented, and no case yet has one.
-- `crypto.*`, `kel.*`, `keri.*` behaviours, `acdc.*`. cesrixir verifies no signature and has no KERI or ACDC layer.
+- `crypto.*`, `kel.*`, `keri.*` behaviors, `acdc.*`. cesrixir verifies no signature and has no KERI or ACDC layer.
 
 **CBOR and MessagePack (assessment gap 12).** cesrixir frames CBOR and MessagePack field maps by their version strings and decodes them, with the `cbor_ordmap` and `msgpack` packages, so the adapter declares both serializations and reports such a body as a `message` item with `serialization` `CBOR` or `MGPK`. That makes cesrixir the first implementation here that could take cases for gap 12 of [`docs/coverage/assessment-2026-10.md`](../../docs/coverage/assessment-2026-10.md); no such case exists yet, so nothing has tested the claim beyond the adapter's own tests.
 
