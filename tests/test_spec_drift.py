@@ -191,6 +191,14 @@ def test_a_quote_before_any_heading_is_listed_as_under_none():
     assert u.problem == "now under no heading"
 
 
+def test_an_inference_under_another_heading_is_listed():
+    a = {"id": "a1", "clause": clause(QUOTE, "Delegation"),
+         "inferred_from": {"quote": QUOTE, "line": 1, "section": "Witnesses"}}
+    found = sd.unresolved_quotes([case("KERI-0009", a)], "keri", "c0", OLD)
+    assert [(u.cited_as, u.problem) for u in found] == [
+        ("inference", "now under the heading 'Delegation'")]
+
+
 def test_inferences_and_bases_are_checked_and_other_texts_are_not():
     cases = [case("KERI-0001",
                   {"id": "a1", "clause": clause("A validator MUST refuse a witness threshold",
@@ -224,7 +232,7 @@ def test_the_report_names_both_texts_and_counts_each_class():
         "A controller MAY name any number of witnesses in an inception event.": {
             "scope": "validator", "security": False},
         "A validator MUST refuse a witness threshold larger than the witness list.": [
-            {"scope": "validator", "security": True, "section": "Witnesses"}],
+            {"scope": "validator", "security": True}],
     }
     base, compared = text_record("v1.0.1", "a" * 40, OLD), text_record("v1.1", "b" * 40, NEW)
     drift = sd.classify(sentences(OLD), sentences(NEW))
@@ -272,9 +280,27 @@ def test_sentences_with_no_triage_or_a_mismatched_one_render_without_a_hint():
                                          ("KERI-0003",))])
     assert "From line 1, before any heading to line 1, before any heading, MUST," in report
     assert "Old triage" not in report
-    assert ("The triage retired for the compared text: scope untestable, not security-bearing; "
-            "no observable.") in report
+    # The judgment names a section the sentence is not under, so the coverage tool would not
+    # apply it, and the report does not either.
+    assert "The triage retired" not in report
     assert "Cited as inference: not found. Cases: KERI-0003." in report
+
+
+def test_triage_is_applied_by_section_and_occurrence_and_what_would_be_refused_is_listed():
+    old = "## A\n\nA parser MUST refuse it.\n"
+    new = ("## A\n\nA parser MUST refuse it.\n\n## B\n\nA parser MUST refuse it.\n\n"
+           "A parser MUST drop it.\n")
+    entries = {"A parser MUST refuse it.": {"scope": "validator", "security": False},
+               "A parser MUST drop it.": [{"scope": "validator", "security": False},
+                                          {"scope": "validator", "security": True}]}
+    report = sd.render(text_record("v1", "a" * 40, old), text_record("v2", "b" * 40, new),
+                       sd.classify(sentences(old), sentences(new)), entries, [])
+    # The one judgment of the repeated sentence names no section, so neither occurrence is
+    # judged in the compared text; the twice-judged sentence still counts as judged.
+    assert "2 obligations (MUST and SHOULD sentences) of the compared text have no triage" in report
+    assert "## Triage the compared text would refuse" in report
+    assert "occurs more than once in a pinned keri text, so its entry needs a section" in report
+    assert "Two triage entries for 'A parser MUST drop it.' judge the occurrence on line 9." in report
 
 
 def test_a_removed_sentence_with_no_triage_retires_nothing():
@@ -338,9 +364,41 @@ def test_a_branch_resolves_to_its_commit(monkeypatch):
 
 
 def test_an_annotated_tag_resolves_to_the_commit_it_tags(monkeypatch):
-    fake_git(monkeypatch, (["git", "ls-remote"], ls(
+    git = fake_git(monkeypatch, (["git", "ls-remote"], ls(
         (C2, "refs/tags/v1.1"), (C1, "refs/tags/v1.1^{}"))))
     assert sd.resolve_remote(REPO, "v1.1") == C1
+    # git ls-remote prints a peeled tag only when its peeled name is asked for.
+    assert git.calls == [["git", "ls-remote", REPO, "refs/heads/v1.1", "refs/tags/v1.1",
+                          "refs/heads/v1.1^{}", "refs/tags/v1.1^{}"]]
+
+
+def test_a_full_ref_name_means_only_itself(monkeypatch):
+    git = fake_git(monkeypatch, (["git", "ls-remote"], ls((C1, "refs/heads/v1.1"))))
+    assert sd.resolve_remote(REPO, "refs/heads/v1.1") == C1
+    assert git.calls[0][3:] == ["refs/heads/v1.1", "refs/heads/v1.1^{}"]
+
+
+def test_an_upper_case_commit_id_is_used_in_lower_case(monkeypatch):
+    fake_git(monkeypatch)
+    assert sd.resolve_remote(REPO, "AB" * 20) == "ab" * 20
+
+
+@pytest.mark.parametrize("ref", ["--upload-pack=x", " "])
+def test_a_ref_git_would_read_as_an_option_or_an_empty_ref_is_refused(monkeypatch, tmp_path, ref):
+    git = fake_git(monkeypatch)
+    for resolve in (lambda: sd.resolve_remote(REPO, ref),
+                    lambda: sd.local_text(spec_source.KERI, ref, tmp_path)):
+        with pytest.raises(sd.DriftError) as e:
+            resolve()
+        assert e.value.code == sd.E_REF
+    assert git.calls == []
+
+
+def test_a_ref_name_that_is_not_utf8_matches_nothing(monkeypatch):
+    fake_git(monkeypatch, (["git", "ls-remote"], (0, b"%s\trefs/heads/v\xff\n" % C1.encode())))
+    with pytest.raises(sd.DriftError) as e:
+        sd.resolve_remote(REPO, "v1.1")
+    assert e.value.code == sd.E_REF
 
 
 def test_a_lightweight_tag_resolves_to_its_commit(monkeypatch):
@@ -409,6 +467,15 @@ def test_a_commit_without_the_spec_file_is_refused_as_permanent(monkeypatch):
     with pytest.raises(sd.DriftError) as e:
         sd.remote_text(spec_source.KERI, "v1.1")
     assert e.value.code == sd.E_NO_FILE
+    assert "no such commit" not in str(e.value)
+
+
+def test_a_commit_id_that_is_not_found_may_be_no_commit_at_all(monkeypatch):
+    fake_git(monkeypatch)
+    serve(monkeypatch, error=urllib.error.HTTPError("u", 404, "Not Found", {}, None))
+    with pytest.raises(sd.DriftError) as e:
+        sd.remote_text(spec_source.KERI, C1)
+    assert e.value.code == sd.E_NO_FILE and "or there is no such commit" in str(e.value)
 
 
 def test_another_http_error_is_retryable(monkeypatch):
@@ -429,15 +496,53 @@ def test_an_oversized_remote_text_is_refused(monkeypatch):
 
 def test_a_local_clone_supplies_the_text_at_the_commit_its_ref_names(monkeypatch, tmp_path):
     git = fake_git(monkeypatch,
+                   (["git", "-C", str(tmp_path), "for-each-ref"], (0, b"")),
                    (["git", "-C", str(tmp_path), "rev-parse"], (0, f"{C1}\n".encode())),
+                   (["git", "-C", str(tmp_path), "cat-file"], (0, b"%d\n" % len(NEW))),
                    (["git", "-C", str(tmp_path), "show"], (0, NEW.encode())))
     text = sd.local_text(spec_source.KERI, "upstream/v1.1", tmp_path)
     assert (text.pin.tag, text.pin.commit, text.text) == ("upstream/v1.1", C1, NEW)
-    assert git.calls[1][-1] == f"{C1}:spec/spec-body.md"
+    assert git.calls[1][-2:] == ["--end-of-options", "upstream/v1.1^{commit}"]
+    assert git.calls[3][-1] == f"{C1}:spec/spec-body.md"
+
+
+def test_a_local_commit_id_is_not_looked_up_as_a_ref(monkeypatch, tmp_path):
+    git = fake_git(monkeypatch,
+                   (["git", "-C", str(tmp_path), "rev-parse"], (0, f"{C1}\n".encode())),
+                   (["git", "-C", str(tmp_path), "cat-file"], (0, b"%d\n" % len(NEW))),
+                   (["git", "-C", str(tmp_path), "show"], (0, NEW.encode())))
+    assert sd.local_text(spec_source.KERI, C1.upper(), tmp_path).pin.commit == C1
+    assert [c[3] for c in git.calls] == ["rev-parse", "cat-file", "show"]
+
+
+def test_a_local_name_that_is_both_a_branch_and_a_tag_is_refused(monkeypatch, tmp_path):
+    fake_git(monkeypatch, (["git", "-C", str(tmp_path), "for-each-ref"],
+                           (0, b"refs/heads/v1.1\nrefs/tags/v1.1\n")))
+    with pytest.raises(sd.DriftError) as e:
+        sd.local_text(spec_source.KERI, "v1.1", tmp_path)
+    assert e.value.code == sd.E_REF_AMBIGUOUS
+
+
+def test_a_clone_whose_refs_git_cannot_list_is_a_git_error(monkeypatch, tmp_path):
+    fake_git(monkeypatch, (["git", "-C", str(tmp_path), "for-each-ref"], (128, b"")))
+    with pytest.raises(sd.DriftError) as e:
+        sd.local_text(spec_source.KERI, "v1.1", tmp_path)
+    assert e.value.code == sd.E_GIT
+
+
+def test_a_local_commit_without_the_spec_file_is_refused_as_permanent(monkeypatch, tmp_path):
+    fake_git(monkeypatch,
+             (["git", "-C", str(tmp_path), "for-each-ref"], (0, b"refs/tags/v1.1\n")),
+             (["git", "-C", str(tmp_path), "rev-parse"], (0, f"{C1}\n".encode())),
+             (["git", "-C", str(tmp_path), "cat-file"], (128, b"")))
+    with pytest.raises(sd.DriftError) as e:
+        sd.local_text(spec_source.KERI, "v1.1", tmp_path)
+    assert e.value.code == sd.E_NO_FILE
 
 
 def test_a_local_ref_that_names_nothing_is_refused(monkeypatch, tmp_path):
-    fake_git(monkeypatch, (["git", "-C", str(tmp_path), "rev-parse"], (1, b"")))
+    fake_git(monkeypatch, (["git", "-C", str(tmp_path), "for-each-ref"], (0, b"")),
+             (["git", "-C", str(tmp_path), "rev-parse"], (1, b"")))
     with pytest.raises(sd.DriftError) as e:
         sd.local_text(spec_source.KERI, "nope", tmp_path)
     assert e.value.code == sd.E_REF
@@ -445,7 +550,9 @@ def test_a_local_ref_that_names_nothing_is_refused(monkeypatch, tmp_path):
 
 def test_a_local_file_git_cannot_show_is_a_git_error(monkeypatch, tmp_path):
     fake_git(monkeypatch,
+             (["git", "-C", str(tmp_path), "for-each-ref"], (0, b"")),
              (["git", "-C", str(tmp_path), "rev-parse"], (0, f"{C1}\n".encode())),
+             (["git", "-C", str(tmp_path), "cat-file"], (0, b"10\n")),
              (["git", "-C", str(tmp_path), "show"], (128, b"")))
     with pytest.raises(sd.DriftError) as e:
         sd.local_text(spec_source.KERI, "v1.1", tmp_path)
@@ -453,11 +560,15 @@ def test_a_local_file_git_cannot_show_is_a_git_error(monkeypatch, tmp_path):
 
 
 def test_an_oversized_local_text_is_refused(monkeypatch, tmp_path):
-    fake_git(monkeypatch,
-             (["git", "-C", str(tmp_path), "rev-parse"], (0, f"{C1}\n".encode())),
-             (["git", "-C", str(tmp_path), "show"], (0, b"x" * (spec_source.MAX_SPEC_BYTES + 1))))
-    with pytest.raises(spec_source.SpecUnavailable):
+    git = fake_git(monkeypatch,
+                   (["git", "-C", str(tmp_path), "for-each-ref"], (0, b"")),
+                   (["git", "-C", str(tmp_path), "rev-parse"], (0, f"{C1}\n".encode())),
+                   (["git", "-C", str(tmp_path), "cat-file"],
+                    (0, b"%d\n" % (spec_source.MAX_SPEC_BYTES + 1))))
+    with pytest.raises(spec_source.SpecUnavailable) as e:
         sd.local_text(spec_source.KERI, "v1.1", tmp_path)
+    assert e.value.code == spec_source.E_OVERSIZE
+    assert [c[3] for c in git.calls] == ["for-each-ref", "rev-parse", "cat-file"]  # never shown
 
 
 # --- Release tags -------------------------------------------------------------------------------
@@ -467,7 +578,8 @@ def test_only_version_tags_after_the_pin_are_newer(monkeypatch):
     fake_git(monkeypatch, (["git", "ls-remote", "--tags"], ls(
         (C1, "refs/tags/0.9"), (C1, "refs/tags/draft-ssmith-keri-00"), (C1, "refs/tags/v1.0"),
         (C1, "refs/tags/v1.0.1"), (C2, "refs/tags/v1.1"), (C1, "refs/tags/v1.1^{}"),
-        (C2, "refs/tags/v1.0.2"))))
+        (C2, "refs/tags/v1.0.2"), (C1, "refs/tags/v1.0.1.0"), (C2, "refs/tags/v1.2-rc1"))))
+    # v1.0.1.0 is v1.0.1 again, and a release candidate is not a release.
     assert sd.newer_tags(spec_source.KERI) == [("v1.0.2", C2), ("v1.1", C1)]
 
 
@@ -486,10 +598,11 @@ def test_a_compared_text_that_is_not_utf8_is_refused(monkeypatch):
     assert e.value.code == sd.E_TEXT
 
 
-def test_a_pin_whose_tag_is_not_a_version_has_no_newer_tags(monkeypatch):
-    fake_git(monkeypatch, (["git", "ls-remote", "--tags"], ls((C1, "refs/tags/v9"))))
-    pin = dataclasses.replace(spec_source.KERI, tag="draft")
-    assert sd.newer_tags(pin) == []
+def test_a_pin_whose_tag_is_not_a_version_is_refused(monkeypatch):
+    git = fake_git(monkeypatch)
+    with pytest.raises(sd.DriftError) as e:
+        sd.newer_tags(dataclasses.replace(spec_source.KERI, tag="draft"))
+    assert e.value.code == sd.E_PIN_TAG and git.calls == []
 
 
 # --- The command line ---------------------------------------------------------------------------
