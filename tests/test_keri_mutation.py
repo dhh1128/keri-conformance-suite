@@ -2,8 +2,10 @@
 skips it, each mutant changes what the model does on a minimal scenario that exercises its check,
 and the committed matrix docs/coverage/keri-mutation.md is what the KERI cases give."""
 
+import ast
 import contextlib
 import copy
+import dataclasses
 import json
 import os
 import pathlib
@@ -15,6 +17,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from generators.spec_tables import (
+    digests,
+    encoding,
     keri_build,
     keri_events,
     keri_model,
@@ -23,7 +27,7 @@ from generators.spec_tables import (
     spec_source,
     tables,
 )
-from generators.spec_tables.errors import E_SCENARIO, ScenarioError
+from generators.spec_tables.errors import E_SCENARIO, GeneratorError, ScenarioError
 
 try:
     CESR_TEXT = spec_source.load_spec()
@@ -58,18 +62,37 @@ B1 = ([DELEGATOR, ev("Dixn1", "ixn", aid="D", a=[{"event": "Edip"}]),
        msg("Dixn2", ["d0"]), msg("Dixn3", ["d0"]), msg("Edrt1", ["e1"], source_seal="Dixn2"),
        msg("Edrt1b", ["e1"], source_seal="Dixn3")])
 
-# For each mutant, a minimal scenario that exercises its check: events, deliveries and the keep
-# policy under which the mutant must read it differently from the reference model.
+
+
+def _di_differs():
+    """An inception whose SAID is the digest of its body with both d and i dummied, as a
+    self-addressing inception's is, but whose i is another digest: only the d-i check refuses it,
+    and the event builder cannot make it."""
+    eb = keri_events.EventBuilder(T, [ICP])
+    icp = eb.event("icp")
+    fields = dict(icp.body)
+    fields["d"] = fields["i"] = keri_events.DUMMY
+    said = encoding.primitive(T, digests.DEFAULT,
+                              digests.raw(digests.DEFAULT, keri_events.sized(fields)))
+    fields["d"], fields["i"] = said, keri_events.label_digest(T, "other-prefix")
+    raw = keri_events.sized(fields)
+    forged = dataclasses.replace(icp, raw=raw, body=fields, said=said, pre=fields["i"])
+    return keri_events.V2.prefix + raw + eb.attachments(forged, {"sigs": ["a0"]}).encode()
+
+
+# For each mutant, a minimal scenario that exercises its check: events and deliveries (or a
+# function giving the streams), and the keep policy under which the mutant must change what an
+# adapter would report, unless the mutant is declared shadowed.
 MINIMAL = {
     "ilk": ([ICP, ev("ixn1", "ixn", tamper={"fields": {"set": {"t": "ixx"}}})],
             [SIGNED, msg("ixn1", ["a0"])], "all"),
     "field-order": ([{**ICP, "tamper": {"fields": {"swap": ["kt", "k"]}}}], [SIGNED], "all"),
     "said": ([ICP, ev("ixn1", "ixn", tamper={"d": "other"})], [SIGNED, msg("ixn1", ["a0"])],
              "all"),
-    "d-i": ([{**ICP, "tamper": {"i": "other-prefix"}}], [SIGNED], "all"),
+    "d-i": (lambda: [_di_differs()], None, "all"),
     "inception-sn": ([{**ICP, "s": 1}], [SIGNED], "all"),
     "sn": ([ICP, ev("rot1", "rot", keys=["a1"], next=["a2"], s=0)],
-           [SIGNED, msg("rot1", ["a1"])], "all"),
+           [msg("rot1", ["a1"]), SIGNED], "all"),
     "sn-max": ([ICP, ev("ixn1", "ixn", s=keri_model.MAX_SN + 2)],
                [SIGNED, msg("ixn1", ["a0"])], "all"),
     "trait-inception-only": ([ICP, ev("rot1", "rot", keys=["a1"], next=["a2"], c=["EO"])],
@@ -83,7 +106,7 @@ MINIMAL = {
                              [msg("icp", ["a0"], wigs=["w1"])], "all"),
     "backer-threshold": ([{**ICP, "wits": ["w1"], "bt": "2"}],
                          [msg("icp", ["a0"], wigs=["w1"])], "all"),
-    "unsigned": ([ICP], [msg("icp", [])], "all"),
+    "unsigned": ([ICP, ev("ixn1", "ixn")], [msg("ixn1", []), SIGNED], "all"),
     "unverified": ([ICP], [msg("icp", [{"key": "a0", "forged": True}])], "all"),
     "nontransferable": ([{**ICP, "prefix": "nontransferable", "next": []}, ev("ixn1", "ixn")],
                         [SIGNED, msg("ixn1", ["a0"])], "all"),
@@ -101,7 +124,7 @@ MINIMAL = {
     "prior-digest": ([ICP, ev("ixn1", "ixn", tamper={"p": "other"})],
                      [SIGNED, msg("ixn1", ["a0"])], "all"),
     "pre-rotation": ([ICP, ev("rot1", "rot", keys=["x"], next=["x2"])],
-                     [SIGNED, msg("rot1", [{"key": "x", "code": "A"}])], "all"),
+                     [SIGNED, msg("rot1", [{"key": "x", "code": "A"}])], "thresholds"),
     "prior-next-threshold": ([{**ICP, "next": ["a1", "b1"], "nt": "2"},
                               ev("rot1", "rot", keys=["a1", "b1"], next=["a2"], kt="1")],
                              [SIGNED, msg("rot1", ["a1"])], "all"),
@@ -131,11 +154,23 @@ MINIMAL = {
 }
 
 
-def observe(events, deliveries, policy):
+def _streams(events, deliveries):
+    if callable(events):
+        return events()
     eb = keri_events.EventBuilder(T, events)
-    m = keri_model.run(T, [eb.message(d).stream for d in deliveries], policy)
-    return ([[a.state, a.tag, b.state, b.tag] for a, b in zip(m.initial, m.outcome, strict=True)],
-            {pre: m.key_state(pre) for pre in m.kels})
+    return [eb.message(d).stream for d in deliveries]
+
+
+def observe(name, policy=None):
+    """What the model does with a mutant's scenario: the graded reading an adapter would report
+    for every key event (receipts are graded only through their event) and every key state, and
+    the model's internal step and reason for each message."""
+    events, deliveries, default = MINIMAL[name]
+    m = keri_model.run(T, _streams(events, deliveries), policy or default)
+    result = keri_mutation._result(m)
+    graded = ([r for r, p in zip(result["dispositions"], m.parsed, strict=True) if p.ilk != "rct"],
+              result["key_states"])
+    return graded, [[a.tag, b.tag] for a, b in zip(m.initial, m.outcome, strict=True)]
 
 
 def test_every_mutant_has_a_minimal_scenario():
@@ -143,31 +178,146 @@ def test_every_mutant_has_a_minimal_scenario():
 
 
 @pytest.mark.parametrize("name", sorted(MINIMAL))
-def test_each_mutant_changes_what_the_model_does_on_its_own_scenario(name):
-    events, deliveries, policy = MINIMAL[name]
-    reference = observe(events, deliveries, policy)
-    _, _, make = keri_mutation.MUTANTS[name]
-    with make():
-        mutated = observe(events, deliveries, policy)
-    assert mutated != reference
+def test_each_mutant_changes_the_graded_reading_or_is_declared_shadowed(name):
+    mutant = keri_mutation.MUTANTS[name]
+    graded, tags = observe(name)
+    with mutant.make():
+        mutated_graded, mutated_tags = observe(name)
+    if mutant.shadowed is None:
+        assert mutated_graded != graded
+    else:
+        # A shadowed mutant changes what the model does, and another check then refuses the
+        # message, so nothing an adapter reports changes.
+        assert mutated_graded == graded and mutated_tags != tags
     # The mutant is undone when it ends.
-    assert observe(events, deliveries, policy) == reference
+    assert observe(name) == (graded, tags)
+
+
+def test_a_shadowed_mutant_names_a_check_and_says_why():
+    checks = set(keri_mutation.MUTANTS) | set(keri_mutation.EXEMPT)
+    shadowed = {n for n, m in keri_mutation.MUTANTS.items() if m.shadowed}
+    assert shadowed == {"ilk", "empty-keys", "receipt-unverified"}
+    for name in shadowed:
+        check, why = keri_mutation.MUTANTS[name].shadowed
+        assert check in checks and check != name and why.endswith("."), name
 
 
 def test_every_mutant_is_keyed_by_names_the_registry_defines():
     known = set(REGISTRY["clauses"]) | set(REGISTRY["inferences"])
-    for name, (keys, what, _) in keri_mutation.MUTANTS.items():
-        assert set(keys) <= known, name
-        assert what and what[0].islower() and not what.endswith("."), name
+    for name, mutant in keri_mutation.MUTANTS.items():
+        assert set(mutant.clauses) <= known, name
+        assert mutant.what and mutant.what[0].islower() and not mutant.what.endswith("."), name
 
 
 def test_a_mutant_named_by_a_refusal_reason_is_keyed_by_the_clause_the_builder_grades_it_by():
-    for name, (keys, _, _) in keri_mutation.MUTANTS.items():
+    for name, mutant in keri_mutation.MUTANTS.items():
         if name in keri_build.VALUE_CLAUSES:
             clause, inferred = keri_build.VALUE_CLAUSES[name]
-            assert {clause, inferred} - {None} <= set(keys), name
+            assert {clause, inferred} - {None} <= set(mutant.clauses), name
         elif name in keri_build.NOT_SEEN_CLAUSES:
-            assert keri_build.NOT_SEEN_CLAUSES[name] in keys, name
+            assert keri_build.NOT_SEEN_CLAUSES[name] in mutant.clauses, name
+
+
+def test_the_field_order_mutant_is_credited_only_with_the_clause_about_order():
+    assert keri_mutation.MUTANTS["field-order"].clauses == ("fields-order",)
+
+
+# --- Every check of the model has a mutant (CR-4) --------------------------------------------
+
+MODEL_SOURCE = ast.parse((ROOT / "generators" / "spec_tables" / "keri_model.py").read_text())
+# Outcomes that refuse nothing.
+NOT_REFUSALS = {"accepted", "already-seen", "delivered", "supersedes", "supersedes-*"}
+REASON_FUNCTIONS = ("intrinsic", "_establishment_values", "_forbidden", "_not_yet")
+
+
+def _calls(name):
+    return lambda node: (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                         and node.func.id == name)
+
+
+def _strings(node):
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        yield node.value.split(":")[0]
+    elif isinstance(node, ast.JoinedStr):
+        first = node.values[0].value  # f"supersedes-{rule}", f"unparseable: {e}"
+        yield first + "*" if first.endswith("-") else first.split(":")[0]
+    elif isinstance(node, ast.IfExp):
+        yield from _strings(node.body)
+        yield from _strings(node.orelse)
+
+
+def _model_reasons() -> set[str]:
+    """Every refusal reason keri_model can give, read from its source: what the step-1, step-3
+    and step-4 functions return, the reason of every Outcome it builds, and the error of every
+    Parsed it builds."""
+    reasons = set()
+    for node in ast.walk(MODEL_SOURCE):
+        if isinstance(node, ast.FunctionDef) and node.name in REASON_FUNCTIONS:
+            for inner in ast.walk(node):
+                if isinstance(inner, (ast.Return, ast.Assign)) and inner.value is not None:
+                    reasons.update(_strings(inner.value))
+        if _calls("Outcome")(node) and len(node.args) == 3:
+            reasons.update(_strings(node.args[2]))
+        if _calls("Parsed")(node):
+            for keyword in node.keywords:
+                if keyword.arg == "error":
+                    reasons.update(_strings(keyword.value))
+    return reasons
+
+
+def _enforced_names() -> tuple[set[str], int]:
+    """The literal names keri_model passes to enforced(), and how many calls pass a computed
+    one."""
+    literal, computed = set(), 0
+    for node in ast.walk(MODEL_SOURCE):
+        if _calls("enforced")(node):
+            arg = node.args[0]
+            if isinstance(arg, ast.Constant):
+                literal.add(arg.value)
+            else:
+                computed += 1
+    return literal, computed
+
+
+@pytest.fixture(scope="module")
+def recorded():
+    """Every name the model passes to enforced() while it reads every active case and every
+    mutant's scenario, under every keep policy."""
+    names = set()
+
+    def recorder(name):
+        names.add(name)
+        return True
+
+    streams = [[bytes.fromhex(m["stream"]) for m in c["input"]["messages"]]
+               for c in keri_mutation._cases(ROOT)]
+    streams += [_streams(e, d) for e, d, _ in MINIMAL.values()]
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(keri_model, "enforced", recorder)
+        for one in streams:
+            for policy in keri_model.POLICIES:
+                keri_model.run(T, one, policy)
+    return names
+
+
+def test_every_check_the_model_names_has_a_mutant(recorded):
+    hooks = {n for n, m in keri_mutation.MUTANTS.items() if m.check}
+    literal, computed = _enforced_names()
+    assert computed == 1  # _forbidden's nontransferable-or-abandoned, which the recorder sees
+    assert literal | recorded <= hooks
+    assert hooks <= literal | recorded
+
+
+def test_every_refusal_reason_the_model_gives_has_a_mutant_or_an_exemption():
+    reasons = _model_reasons() - NOT_REFUSALS
+    assert {"out-of-order", "fields", "unparseable", "conflict"} <= reasons
+    uncovered = reasons - set(keri_mutation.MUTANTS) - set(keri_mutation.EXEMPT)
+    assert uncovered == set()
+    for name, why in keri_mutation.EXEMPT.items():
+        assert name in reasons and name not in keri_mutation.MUTANTS and why.endswith("."), name
+
+
+# --- The matrix --------------------------------------------------------------------------------
 
 
 @pytest.fixture(scope="module")
@@ -175,18 +325,21 @@ def matrix():
     return keri_mutation.run(T, ROOT)
 
 
-def test_the_matrix_has_a_row_per_mutant_with_cases_drawn_from_the_committed_ones(matrix):
-    ids = {c["id"] for c in keri_mutation._cases(ROOT)}
+def test_the_matrix_has_a_row_per_mutant_drawn_from_the_active_cases(matrix):
+    active = {c["id"] for c in keri_mutation._cases(ROOT)}
+    assert active and all(c["status"] == "active" for c in keri_mutation._cases(ROOT))
     assert set(matrix["mutants"]) == set(keri_mutation.MUTANTS)
     for name, row in matrix["mutants"].items():
-        assert set(row["cases"]) <= ids and set(row["caught_by"]) <= ids, name
-        assert row["clauses"] == list(keri_mutation.MUTANTS[name][0])
+        assert set(row["cases"]) | set(row["must"]) | set(row["other"]) <= active, name
+        assert not set(row["must"]) & set(row["other"]), name
+        assert row["clauses"] == list(keri_mutation.MUTANTS[name].clauses)
 
 
-def test_the_mutants_that_reject_on_a_drop_sentence_are_caught(matrix):
-    for name in ("said", "unverified", "establishment-only", "do-not-delegate",
-                 "supersede-refused", "trait-inception-only", "delegation", "accepts-nothing"):
-        assert matrix["mutants"][name]["caught_by"], name
+def test_safety_checks_are_caught_by_a_must_assertion(matrix):
+    for name in ("said", "unverified", "establishment-only", "delegation", "signing-threshold",
+                 "witness-threshold", "prior-next-threshold"):
+        assert matrix["mutants"][name]["must"], name
+    assert matrix["mutants"]["accepts-nothing"]["other"]  # the liveness assertions
 
 
 def test_the_committed_matrix_is_what_the_cases_give(matrix):
@@ -202,42 +355,63 @@ def test_the_matrix_lists_every_registry_clause_and_inference(matrix):
         assert (key in mutated) != (key in matrix["unmutated"]), key
 
 
-def test_the_rendered_matrix_says_what_is_uncaught():
-    row = {"clauses": ["said"], "mutant": "does x", "cases": [], "caught_by": [],
-           "unmodelled": []}
-    text = keri_mutation.render({"mutants": {"m": row}, "unmutated": []})
-    assert "| `said` | `m`: does x | none | none |" in text
+def _row(**kw):
+    return {"clauses": ["said"], "mutant": "does x", "cases": [], "must": [], "other": [],
+            "unmodelled": {}, "shadowed": None, **kw}
+
+
+def test_the_rendered_matrix_says_how_each_mutant_is_caught():
+    text = keri_mutation.render({"mutants": {"m": _row()}, "unmutated": []})
+    assert "| `said` | `m`: does x | none | none | none |" in text
     assert "- `m` (`said`): does x" in text
     assert "Every clause and inference in the registry has a mutant." in text
-    caught = {**row, "cases": ["KERI-0001"], "caught_by": ["KERI-0001"],
-              "unmodelled": ["KERI-0002"]}
-    text = keri_mutation.render({"mutants": {"m": caught}, "unmutated": ["one-kel"]})
-    assert "| KERI-0001; not modelled under the variant: KERI-0002 |" in text
-    assert "Every mutant is caught by at least one case." in text
+    assert "No mutant is caught only by SHOULD or INTEROP assertions." in text
+    assert "No mutant is shadowed." in text
+    shadowed = _row(shadowed=("unverified", "Another check refuses it."))
+    should = _row(cases=["KERI-0001"], other=["KERI-0001"], unmodelled={"KERI-0002": ["none"]})
+    must = _row(cases=["KERI-0003"], must=["KERI-0003"])
+    text = keri_mutation.render({"mutants": {"s": shadowed, "o": should, "m": must},
+                                 "unmutated": ["one-kel"]})
+    assert "| `s`: does x | none | shadowed by `unverified` |  |" in text
+    assert ("| none | KERI-0001; not modelled under the variant: KERI-0002 (none) |" in text)
+    assert "| KERI-0003 | none |" in text
+    assert "- `s` (`said`), shadowed by `unverified`: Another check refuses it." in text
+    assert "- `o` (`said`): does x" in text
+    assert "Every mutant that is not shadowed is caught by at least one case." in text
     assert "- `one-kel`" in text
+    for name, why in keri_mutation.EXEMPT.items():
+        assert f"- `{name}`: {why}" in text
 
 
 def test_a_variant_that_changes_nothing_is_caught_by_nothing(monkeypatch):
-    monkeypatch.setitem(keri_mutation.MUTANTS, "said",
-                        (("act-as-verifier",), "is the reference model", contextlib.nullcontext))
+    monkeypatch.setitem(keri_mutation.MUTANTS, "said", keri_mutation.Mutant(
+        ("act-as-verifier",), "is the reference model", contextlib.nullcontext))
     row = keri_mutation.run(T, ROOT, only={"said"})["mutants"]["said"]
-    assert row["cases"] and row["caught_by"] == []
+    assert row["cases"] and row["must"] == [] and row["other"] == []
 
 
-def test_a_case_the_variant_leads_outside_the_model_is_listed_as_not_modelled(monkeypatch):
+def test_a_policy_the_variant_leads_outside_the_model_is_not_modelled_and_the_rest_count(
+        monkeypatch):
     @contextlib.contextmanager
-    def unmodelled():
-        with pytest.MonkeyPatch.context() as mp:
-            def evaluate(self, index):
+    def strays():
+        evaluate = keri_model.Model.evaluate
+
+        def wrong(self, index):
+            if self.policy == "none":
                 raise ScenarioError("not modelled")
-            mp.setattr(keri_model.Model, "evaluate", evaluate)
+            out = evaluate(self, index)
+            return keri_model.Outcome("dropped", out.step, "x") if out.state == "seen" else out
+
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(keri_model.Model, "evaluate", wrong)
             yield
 
     monkeypatch.setitem(keri_mutation.MUTANTS, "said",
-                        (("act-as-verifier",), "strays", unmodelled))
+                        keri_mutation.Mutant(("act-as-verifier",), "strays", strays))
     row = keri_mutation.run(T, ROOT, only={"said"})["mutants"]["said"]
-    assert row["caught_by"] == []
-    assert row["unmodelled"] == sorted(c["id"] for c in keri_mutation._cases(ROOT))
+    ids = sorted(c["id"] for c in keri_mutation._cases(ROOT))
+    assert row["unmodelled"] == {cid: ["none"] for cid in ids}
+    assert row["other"]  # the liveness assertions still catch it under the other policies
 
 
 def test_a_case_the_reference_model_does_not_pass_is_refused(monkeypatch):
@@ -261,7 +435,8 @@ def test_a_mutant_that_cannot_read_a_case_is_refused(monkeypatch):
             mp.setattr(keri_model.Model, "evaluate", lambda self, index: 1 / 0)
             yield
 
-    monkeypatch.setitem(keri_mutation.MUTANTS, "said", (("act-as-verifier",), "breaks", broken))
+    monkeypatch.setitem(keri_mutation.MUTANTS, "said",
+                        keri_mutation.Mutant(("act-as-verifier",), "breaks", broken))
     with pytest.raises(ScenarioError, match="mutant said cannot read KERI-"):
         keri_mutation.run(T, ROOT, only={"said"})
 
@@ -286,17 +461,61 @@ def test_citations_are_read_from_clauses_inferences_and_interop_bases():
                                                     "liveness", "one-kel"}
 
 
-def test_only_keri_process_cases_are_run_and_their_files_are_bounded(tmp_path):
-    cases = tmp_path / "cases" / "keri"
-    cases.mkdir(parents=True)
-    (cases / "KERI-0001.json").write_text(json.dumps({"id": "KERI-0001",
-                                                      "operation": "exn.verify"}))
-    (cases / "KERI-0002.json").write_text(json.dumps({"id": "KERI-0002",
-                                                      "operation": "keri.process"}))
+# --- Reading the cases -------------------------------------------------------------------------
+
+
+def _write_cases(tmp_path, *cases):
+    folder = tmp_path / "cases" / "keri"
+    folder.mkdir(parents=True)
+    for n, case in enumerate(cases, start=1):
+        (folder / f"KERI-{n:04d}.json").write_text(json.dumps(case))
+    return folder
+
+
+def _shaped(cid, operation="keri.process", status="active"):
+    return {"id": cid, "operation": operation, "status": status}
+
+
+def test_only_active_keri_process_cases_are_run(tmp_path):
+    _write_cases(tmp_path, _shaped("KERI-0001", "exn.verify"), _shaped("KERI-0002"),
+                 _shaped("KERI-0003", status="disputed"), _shaped("KERI-0004", status="draft"))
     assert [c["id"] for c in keri_mutation._cases(tmp_path)] == ["KERI-0002"]
-    (cases / "KERI-0003.json").write_bytes(b" " * (regenerate.MAX_SCENARIO_BYTES + 1))
+
+
+def test_a_missing_case_folder_is_refused(tmp_path):
+    with pytest.raises(GeneratorError, match="kcs-keri-mutation-cases.*no folder"):
+        keri_mutation._cases(tmp_path)
+
+
+def test_a_case_set_with_no_active_keri_process_case_is_refused(tmp_path):
+    _write_cases(tmp_path, _shaped("KERI-0001", "exn.verify"),
+                 _shaped("KERI-0002", status="disputed"))
+    with pytest.raises(GeneratorError, match="kcs-keri-mutation-cases.*no active keri.process"):
+        keri_mutation._cases(tmp_path)
+
+
+@pytest.mark.parametrize("case,match", [
+    ({"operation": "keri.process", "status": "active"}, "no id"),
+    ({"id": 7, "operation": "keri.process", "status": "active"}, "no id"),
+    ({"id": "KERI-0001", "status": "active"}, "no operation"),
+    ({"id": "KERI-0001", "operation": "keri.proces", "status": "active"}, "unknown operation"),
+    ({"id": "KERI-0001", "operation": "keri.process"}, "no status"),
+    (["not", "a", "case"], "no id"),
+])
+def test_a_case_without_its_shape_is_refused(tmp_path, case, match):
+    _write_cases(tmp_path, case)
+    with pytest.raises(GeneratorError, match=f"kcs-keri-mutation-case.*{match}"):
+        keri_mutation._cases(tmp_path)
+
+
+def test_a_case_file_larger_than_the_generator_reads_is_refused(tmp_path):
+    folder = _write_cases(tmp_path, _shaped("KERI-0001"))
+    (folder / "KERI-0002.json").write_bytes(b" " * (regenerate.MAX_SCENARIO_BYTES + 1))
     with pytest.raises(ScenarioError, match="larger than"):
         keri_mutation._cases(tmp_path)
+
+
+# --- The script --------------------------------------------------------------------------------
 
 
 def test_the_script_writes_the_matrix_and_checks_it(matrix, tmp_path, monkeypatch, capsys):
@@ -311,6 +530,22 @@ def test_the_script_writes_the_matrix_and_checks_it(matrix, tmp_path, monkeypatc
     text = (tmp_path / "matrix.md").read_text(encoding="utf-8")
     assert text.startswith("<!-- Generated by scripts/keri-mutation")
     assert keri_mutation.main(["--check"]) == 0
+
+
+@pytest.mark.parametrize("make,args,code", [
+    (lambda p: p.mkdir(), ["--check"], "e.env.filesystem.kcs-keri-mutation.r"),
+    (lambda p: p.write_bytes(b"\xff\xfe"), ["--check"], "e.input.format.kcs-keri-mutation.f"),
+    (lambda p: p.mkdir(), [], "e.env.filesystem.kcs-keri-mutation.r"),
+])
+def test_a_matrix_file_that_cannot_be_read_or_written_is_a_coded_error(
+        matrix, tmp_path, monkeypatch, capsys, make, args, code):
+    monkeypatch.setattr(keri_mutation, "run", lambda t, root: matrix)
+    path = tmp_path / "matrix.md"
+    make(path)
+    monkeypatch.setattr(keri_mutation, "DOC", str(path))
+    assert keri_mutation.main(args) == 3
+    err = capsys.readouterr().err
+    assert err.startswith(f"{code}: ") and err.rstrip().endswith(".")
 
 
 @pytest.mark.parametrize("error", [ScenarioError("broken"), ValueError("not JSON"),
