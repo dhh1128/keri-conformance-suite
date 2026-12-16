@@ -5,7 +5,8 @@ The site publishes only committed results, and CI never runs an adapter (docs/pu
 for live in one committed file, results/<implementation>/<version>/<profile>.json, labelled
 maintainer-run. This module is the one tool that writes and checks them:
 
-    scripts/reproduce-results refresh [--adapter NAME ...] [--maintainer NAME] [--date YYYY-MM-DD]
+    scripts/reproduce-results refresh [--adapter NAME ...] [--stale] [--maintainer NAME]
+                                      [--date YYYY-MM-DD]
     scripts/reproduce-results check [--adapter NAME ...]
     scripts/reproduce-results readmes [--check]
     scripts/reproduce-results reproduce OUT --run URL --commit SHA [--date YYYY-MM-DD]
@@ -22,7 +23,14 @@ tree with changes outside results/ and the adapter READMEs, before the runs and 
 so the suite commit a result names is the code that produced it. It also refuses to write
 anything while a run holds a case on the maintainers' private embargo list
 (docs/sedi/sedi-test-plan.md, item 12), found as tools/embargo_guard.py finds it; a
-contributor who holds no list is told so and the refresh goes ahead. check builds and reruns them
+contributor who holds no list is told so and the refresh goes ahead. A committed result the suite
+has since made unpublishable (stale: well formed, but a layered profile's case lists, its verdict
+or its claim no longer check out) does not stop a refresh of the build that made it, which
+replaces it; one from a build the refresh does not run refuses before anything runs.
+--stale runs every build that made one, beside any --adapter named, and without --adapter runs
+only those builds, so a case change's reach need not be worked out by hand; it does not notice a
+change that moves outcomes but leaves every committed result publishable, which check finds
+(this.i, decision 3luc90ff). check builds and reruns them
 and compares each run, outcome by outcome, with the committed maintainer-run result
 (tools/outcomes.py); any difference fails, an improvement included, until a refresh records it.
 readmes renders the README tables from the committed results without running anything; with
@@ -72,6 +80,9 @@ E_README_IO = "e.env.filesystem.readme.f"
 E_README_IO_TRANSIENT = "e.env.filesystem.readme.r"
 E_REGRESSION = "e.state.conflict.result-regression.f"
 E_STALE = "e.state.conflict.result-stale.f"
+E_STALE_UNRUN = "e.state.conflict.result-stale.unrun.f"
+E_STALE_UNREPLACEABLE = "e.state.conflict.result-stale.unreplaceable.f"
+E_STALE_UNREPLACED = "e.state.conflict.result-stale.unreplaced.f"
 E_UNCOMMITTED = "e.state.missing.committed-result.f"
 E_UNSHIPPED = "e.rule.result.unshipped-adapter.f"
 
@@ -270,19 +281,68 @@ def _envelope(report: dict, provenance: dict) -> dict:
     return {"result_version": 1, "provenance": provenance, "report": report}
 
 
+def _owner(entry) -> str | None:
+    """The shipped build whose refresh replaces a committed result: the one that made it, when
+    the result is a maintainer run of an adapter this repository ships."""
+    if entry.doc["provenance"]["kind"] != "maintainer-run":
+        return None
+    return build_of(entry.doc["report"]["hello"])
+
+
+def _listing(entries) -> str:
+    shown = ", ".join(f"results/{e.path.as_posix()}" for e in entries[:5])
+    return shown + (" and more" if len(entries) > 5 else "")
+
+
+def _refreshing(names, stale: bool, stale_results) -> tuple[Instance, ...]:
+    """The instances a refresh runs: those named (every one when none is), or with --stale those
+    named plus every build that made a stale result. Refuses a stale result no run can replace,
+    and one whose build would not run, before anything is built."""
+    orphans = [s for s in stale_results if _owner(s) is None]
+    if orphans:
+        raise RunnerError(E_STALE_UNREPLACEABLE, f"{_listing(orphans)} no longer pass the "
+                                                 f"publication check ({orphans[0].problem}), and "
+                                                 "no shipped adapter build made them as a "
+                                                 "maintainer run, so no refresh can replace them. "
+                                                 "Nothing was run or written; remove or correct "
+                                                 "them in the change that moved the suite.")
+    if stale:
+        chosen = set(names) | {_owner(s) for s in stale_results}
+        instances = tuple(i for i in INSTANCES if i.name in chosen)
+    else:
+        instances = selected(names)
+    running = {i.name for i in instances}
+    skipped = [s for s in stale_results if _owner(s) not in running]
+    if skipped:
+        builds = sorted({_owner(s) for s in skipped})
+        raise RunnerError(E_STALE_UNRUN, f"{_listing(skipped)} no longer pass the publication "
+                                         f"check ({skipped[0].problem}), and this refresh does "
+                                         f"not run {', '.join(builds)}, which made them. Nothing "
+                                         "was run or written; add "
+                                         f"{' '.join(f'--adapter {b}' for b in builds)}, or pass "
+                                         "--stale to run every build that made a stale result.")
+    return instances
+
+
 def refresh(repo, names=(), *, maintainer: str, day: str, run=kcs_run,
-            build=build_adapter) -> list[str]:
+            build=build_adapter, stale: bool = False) -> list[str]:
     """Replace the committed results of the selected instances with fresh runs, and remove the
     results their new runs supersede. Returns the paths written and removed, for printing."""
     repo = Path(repo)
     commit = _clean_commit(repo)
-    _readmes(repo)  # a README the tables cannot be written into is refused before any result moves
+    stale_results: list = []
+    publishable = load_results(repo / "results", kinds=COMMITTED_KINDS, stale=stale_results)
+    instances = _refreshing(names, stale, stale_results)
+    if not instances:
+        return ["No committed result is stale, so no adapter was run."]
+    # a README the tables cannot be written into is refused before any result moves
+    _readmes(repo, publishable)
     provenance = {"kind": "maintainer-run", "maintainer": maintainer, "commit": commit,
                   "date": day}
     results = repo / "results"
     with tempfile.TemporaryDirectory() as scratch:
         work = Path(scratch)
-        runs = _run_all(repo, selected(names), work, run, build)
+        runs = _run_all(repo, instances, work, run, build)
         if _clean_commit(repo) != commit:
             raise RunnerError(E_DIRTY, f"HEAD moved from {commit} while the adapters ran, so the "
                                        "runs cannot be attributed to one commit. Nothing was "
@@ -300,6 +360,7 @@ def refresh(repo, names=(), *, maintainer: str, day: str, run=kcs_run,
             # wrap checks the report as the site build will and refuses to overwrite, so each run
             # is staged in its own directory and moved into place only once all of them passed.
             staged.append(wrap(source, provenance, work / f"{n}.out").relative_to(work / f"{n}.out"))
+        _replaced_all(stale_results, runs, {s.as_posix() for s in staged})
         written = []
         for n, relative in enumerate(staged):
             _install(work / f"{n}.out" / relative, results / relative)
@@ -382,19 +443,45 @@ def build_of(hello: dict) -> str | None:
     return None
 
 
+def _supersedes(runs) -> set[tuple]:
+    """What the runs supersede: each run's build, implementation name and profile."""
+    return {(instance.name, r["hello"]["implementation"]["name"], r["filters"]["profile"])
+            for instance, _, r in runs}
+
+
+def _superseded_by(entry, ran: set[tuple]) -> bool:
+    report = entry.doc["report"]
+    key = (build_of(report["hello"]), report["hello"]["implementation"]["name"],
+           report["filters"]["profile"])
+    return entry.doc["provenance"]["kind"] == "maintainer-run" and key in ran
+
+
+def _replaced_all(stale_results, runs, kept: set[str]) -> None:
+    """Refuse, before anything is written, a stale result that the runs neither overwrite nor
+    supersede, since the README tables could not be written while it stayed."""
+    ran = _supersedes(runs)
+    left = [s for s in stale_results
+            if s.path.as_posix() not in kept and not _superseded_by(s, ran)]
+    if left:
+        builds = ", ".join(sorted({_owner(s) for s in left}))
+        raise RunnerError(E_STALE_UNREPLACED, f"{_listing(left)} no longer pass the publication "
+                                              f"check ({left[0].problem}), and no run of {builds} "
+                                              "replaced them: the build no longer takes that "
+                                              "profile, or reports another implementation name. "
+                                              "Nothing was written; remove them in the change "
+                                              "that stopped the build making them.")
+
+
 def _remove_superseded(results: Path, runs, kept: set[str]) -> list[str]:
     """Committed maintainer-run results that a run just replaced under a new version: the same
     implementation and profile, from the same build, at another path. A result another build of
     the same adapter made is that build's, and stays."""
-    ran = {(instance.name, r["hello"]["implementation"]["name"], r["filters"]["profile"])
-           for instance, _, r in runs}
+    ran = _supersedes(runs)
     removed = []
-    for result in load_results(results, kinds=COMMITTED_KINDS):
-        report = result.doc["report"]
-        key = (build_of(report["hello"]), report["hello"]["implementation"]["name"],
-               report["filters"]["profile"])
-        if (result.doc["provenance"]["kind"] == "maintainer-run" and key in ran
-                and result.path.as_posix() not in kept):
+    stale: list = []
+    found = load_results(results, kinds=COMMITTED_KINDS, stale=stale)
+    for result in sorted([*found, *stale], key=lambda r: r.path):
+        if _superseded_by(result, ran) and result.path.as_posix() not in kept:
             (results / result.path).unlink()
             with contextlib.suppress(OSError):
                 (results / result.path).parent.rmdir()
@@ -500,9 +587,11 @@ def _readme_error(path: Path, exc: OSError, verb: str) -> RunnerError:
     return RunnerError(code, f"The README {path} could not be {verb}: {exc}.")
 
 
-def _readmes(repo: Path) -> dict[str, tuple[str, str]]:
-    """Each adapter README's current text and the text it should have."""
-    results = load_results(repo / "results", kinds=COMMITTED_KINDS)
+def _readmes(repo: Path, results=None) -> dict[str, tuple[str, str]]:
+    """Each adapter README's current text and the text it should have, from `results` or, when
+    none are given, every committed result."""
+    if results is None:
+        results = load_results(repo / "results", kinds=COMMITTED_KINDS)
     found = {}
     for readme in sorted({i.readme for i in INSTANCES}):
         try:
@@ -599,6 +688,10 @@ def _parser() -> argparse.ArgumentParser:
     for sub in (refresh_, check_):
         sub.add_argument("--adapter", action="append", choices=names, default=[],
                          help="only this adapter build (repeatable; default: every one)")
+    refresh_.add_argument("--stale", action="store_true",
+                          help="run every build that made a committed result the suite has "
+                               "since made unpublishable, beside any --adapter named; without "
+                               "--adapter, only those builds")
     refresh_.add_argument("--maintainer", help="who ran it (default: git config user.name)")
     refresh_.add_argument("--date", default=_today(), help="YYYY-MM-DD")
     readmes = commands.add_parser("readmes", help="rewrite the adapter READMEs' results tables "
@@ -648,7 +741,8 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_FAULT
     try:
         if args.command == "refresh":
-            lines = refresh(repo, args.adapter, maintainer=maintainer, day=args.date)
+            lines = refresh(repo, args.adapter, maintainer=maintainer, day=args.date,
+                            stale=args.stale)
         elif args.command == "reproduce":
             lines, found = reproduce(repo, args.out, run_url=args.run, commit=args.commit,
                                      day=args.date)
