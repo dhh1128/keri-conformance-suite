@@ -63,6 +63,12 @@ UNDECIDED = "undecided"
 INCEPTION_ONLY_TRAITS = ("EO", "DND", "DID")
 
 
+def enforced(check: str) -> bool:
+    """Whether the model makes the check named ``check``. It always does; keri_mutation patches
+    this to drop one check at a time and see which cases notice (this.i 3ereqr27)."""
+    return True
+
+
 @cache
 def verify(public: bytes, message: bytes, signature: bytes) -> bool:
     """Ed25519 verification, remembered: the three keep policies verify the same signatures."""
@@ -201,9 +207,10 @@ def intrinsic(t: Tables, p: Parsed) -> str | None:
         return p.error
     ilk = p.ilk
     fields_of = p.wire.fields
-    if "t" in p.body and ilk not in fields_of:
+    if "t" in p.body and ilk not in fields_of and enforced("ilk"):
         return "ilk"
-    if ilk not in fields_of or tuple(p.body) != fields_of[ilk]:
+    if (ilk not in fields_of or set(p.body) != set(fields_of[ilk])
+            or (tuple(p.body) != fields_of[ilk] and enforced("field-order"))):
         return "fields"
     if not _canonical_hex(p.body["s"]):
         raise ScenarioError(f"A sequence number of {p.body['s']!r}, which is not hex without "
@@ -225,7 +232,7 @@ def intrinsic(t: Tables, p: Parsed) -> str | None:
         elif p.body["k"][:1] != [p.pre]:
             raise ScenarioError("A basic prefix that is not the inception's only key is not "
                                 "modelled (K-I3).")
-    if self_addressing and p.said != p.pre:
+    if self_addressing and p.said != p.pre and enforced("d-i"):
         return "d-i"
     fields = dict(p.body)
     fields["d"] = DUMMY
@@ -233,13 +240,13 @@ def intrinsic(t: Tables, p: Parsed) -> str | None:
         fields["i"] = DUMMY
     # Recomputed with the algorithm the claimed SAID's own code names (CESR line 1194), so a value
     # computed with another algorithm, or a code no algorithm here computes, does not verify.
-    if not digests.verifies(t, p.said, sized(fields, p.wire)):
+    if not digests.verifies(t, p.said, sized(fields, p.wire)) and enforced("said"):
         return "said"
-    if ilk in INCEPTIONS and p.sn != 0:
+    if ilk in INCEPTIONS and p.sn != 0 and enforced("inception-sn"):
         return "inception-sn"
-    if ilk not in INCEPTIONS and p.sn == 0:
+    if ilk not in INCEPTIONS and p.sn == 0 and enforced("sn"):
         return "sn"
-    if p.sn > MAX_SN:
+    if p.sn > MAX_SN and enforced("sn-max"):
         return "sn-max"
     if ilk in ESTABLISHMENT:
         return _establishment_values(t, p)
@@ -271,7 +278,8 @@ def _establishment_values(t: Tables, p: Parsed) -> str | None:
     # First of the value rules: it is the one whose sentence says drop, so a weaker rule failing
     # on the same body must not hide it. Being a MUST, it is graded only on a body whose backer
     # fields the model can read; otherwise the body is refused as not modelled, as below.
-    if p.ilk in ROTATIONS and set(traits) & set(INCEPTION_ONLY_TRAITS):
+    if (p.ilk in ROTATIONS and set(traits) & set(INCEPTION_ONLY_TRAITS)
+            and enforced("trait-inception-only")):
         _check_bt_modelled(p.body["bt"])
         added = p.body["ba"]
         if not isinstance(added, list) or not all(isinstance(x, str) for x in added):
@@ -286,19 +294,21 @@ def _establishment_values(t: Tables, p: Parsed) -> str | None:
                 raise ScenarioError(f"A witness prefix of {prefix!r}, which is not a "
                                     f"44-character qualified Ed25519 key, is not modelled.")
         return "trait-inception-only"
-    if not p.body["k"]:
+    if not p.body["k"] and enforced("empty-keys"):
         return "empty-keys"
     _check_bt_modelled(p.body["bt"])
     lists = [p.body["b"]] if p.ilk in INCEPTIONS else [p.body["br"], p.body["ba"]]
-    if any(len(set(backers)) != len(backers) for backers in lists):
+    if (any(len(set(backers)) != len(backers) for backers in lists)
+            and enforced("backer-duplicate")):
         return "backer-duplicate"
     for prefix in lists[-1]:  # read by code only, not checked whole as the trait branch does ~3ebu
         code = digests.code_of(prefix)
         _check_witness_code_modelled(code)
-        if code == "D":
+        if code == "D" and enforced("witness-transferable"):
             return "witness-transferable"
     # A rotation's bt above its effective list waits at step 4 as a shortfall instead. ~5y5t
-    if p.ilk in INCEPTIONS and int(p.body["bt"], 16) > len(p.body["b"]):
+    if (p.ilk in INCEPTIONS and int(p.body["bt"], 16) > len(p.body["b"])
+            and enforced("backer-threshold")):
         return "backer-threshold"
     return None
 
@@ -425,12 +435,12 @@ class Model:
         if kel and p.said in kel.seen:
             return Outcome("seen", 6, "already-seen")
         # Step 2.
-        if not p.sigs:
+        if not p.sigs and enforced("unsigned"):
             return Outcome("dropped", 2, "unsigned")
         keys = self._keys(p, kel)
         pool = self._live(p.said)
         verified = None if keys is None else self._signers(p, keys, pool)
-        if verified is not None and not verified:
+        if verified is not None and not verified and enforced("unverified"):
             return Outcome("dropped", 2, "unverified")
         # Step 3.
         forbidden = self._forbidden(p, kel)
@@ -440,7 +450,8 @@ class Model:
         # holds, which rule A0 does not permit to supersede, is discarded (line 1823) however
         # it is signed, so it never waits as a threshold shortfall.
         if (p.ilk in ROTATIONS and kel and p.sn < len(kel.trunk)
-                and kel.trunk[p.sn].said != p.said and self._supersede_rule(p, kel) is None):
+                and kel.trunk[p.sn].said != p.said and self._supersede_rule(p, kel) is None
+                and enforced("supersede-refused")):
             return Outcome("dropped", 5, "supersede-refused")
         # Step 4.
         waiting = self._not_yet(p, kel, keys, verified, pool)
@@ -520,14 +531,18 @@ class Model:
     def _forbidden(self, p: Parsed, kel: Kel | None) -> str | None:
         if kel and kel.trunk and p.ilk not in INCEPTIONS:
             for r in kel.trunk:
-                if r.ilk in ESTABLISHMENT and not r.body["n"] and r.sn < p.sn:
-                    return "nontransferable" if r.ilk in INCEPTIONS else "abandoned"
-            if p.ilk == "ixn" and "EO" in kel.trunk[0].body["c"]:
+                ended = "nontransferable" if r.ilk in INCEPTIONS else "abandoned"
+                if (r.ilk in ESTABLISHMENT and not r.body["n"] and r.sn < p.sn
+                        and enforced(ended)):
+                    return ended
+            if (p.ilk == "ixn" and "EO" in kel.trunk[0].body["c"]
+                    and enforced("establishment-only")):
                 return "establishment-only"
         delegator = self._delegator(p, kel)
         if delegator:
             dkel = self.kels.get(delegator)
-            if dkel and dkel.trunk and "DND" in dkel.trunk[0].body["c"]:
+            if (dkel and dkel.trunk and "DND" in dkel.trunk[0].body["c"]
+                    and enforced("do-not-delegate")):
                 return "do-not-delegate"
         return None
 
@@ -544,7 +559,7 @@ class Model:
         if p.ilk not in INCEPTIONS:
             if not kel or p.sn > len(kel.trunk):
                 return "out-of-order"
-            if p.body["p"] != kel.trunk[p.sn - 1].said:
+            if p.body["p"] != kel.trunk[p.sn - 1].said and enforced("prior-digest"):
                 return "prior-digest"
         indices = {s.index for s in verified}
         if p.ilk in ROTATIONS:
@@ -552,18 +567,20 @@ class Model:
             prior_n, prior_nt = est.body["n"], est.body["nt"]
             exposed = {j for j, d in enumerate(prior_n)
                        if any(self.commits(d, k) for k in p.body["k"])}
-            if not prior_n or not satisfies(prior_nt, exposed, len(prior_n)):
+            if ((not prior_n or not satisfies(prior_nt, exposed, len(prior_n)))
+                    and enforced("pre-rotation")):
                 return "pre-rotation"
             ondexes = {s.ondex for s in verified if s.ondex is not None
                        and s.ondex < len(prior_n)
                        and self.commits(prior_n[s.ondex], keys[s.index])}
-            if not satisfies(prior_nt, ondexes, len(prior_n)):
+            if (not satisfies(prior_nt, ondexes, len(prior_n))
+                    and enforced("prior-next-threshold")):
                 return "signing-threshold"
-            if not satisfies(p.body["kt"], indices, len(keys)):
+            if not satisfies(p.body["kt"], indices, len(keys)) and enforced("rotation-threshold"):
                 return "signing-threshold"
         else:
             kt = p.body["kt"] if p.ilk in INCEPTIONS else kel.est_before(p.sn).body["kt"]
-            if not satisfies(kt, indices, len(keys)):
+            if not satisfies(kt, indices, len(keys)) and enforced("signing-threshold"):
                 return "signing-threshold"
         wits = self._wits_at(p, kel)
         if p.ilk in ROTATIONS:
@@ -574,10 +591,10 @@ class Model:
                                         "witness at their index are not modelled (G12).")
         bt = p.body["bt"] if p.ilk in ESTABLISHMENT else kel.est_before(p.sn).body["bt"]
         good = self._witness_sigs(p, wits, pool + self._receipts_for(p))
-        if len(good) < int(bt, 16):
+        if len(good) < int(bt, 16) and enforced("witness-threshold"):
             return "witness-threshold"
         delegator = self._delegator(p, kel)
-        if delegator and not self._anchored(p, delegator):
+        if delegator and not self._anchored(p, delegator) and enforced("delegation"):
             return "delegation"
         return None
 
@@ -605,11 +622,11 @@ class Model:
             # Line 1782: a validator must first verify the receipt's witness signatures, so one
             # that names its event inconsistently, or none of whose signatures verify against
             # that event, attaches nothing.
-            if held.sn != p.sn or not (
-                    any(index < len(held.wits)
-                        and verify(qb64_raw(held.wits[index]), held.raw, raw)
-                        for index, raw in p.wigs)
-                    or any(verify(qb64_raw(prefix), held.raw, raw) for prefix, raw in p.couples)):
+            verified = (held.sn == p.sn and (
+                any(index < len(held.wits) and verify(qb64_raw(held.wits[index]), held.raw, raw)
+                    for index, raw in p.wigs)
+                or any(verify(qb64_raw(prefix), held.raw, raw) for prefix, raw in p.couples)))
+            if not verified and enforced("receipt-unverified"):
                 return Outcome("dropped", 2, "receipt-unverified")
             return Outcome("seen", 6, "receipt")
         if any(q.ilk != "rct" and _names(p, q) and self.state[i] == "kept"

@@ -19,7 +19,7 @@
     "End verifiability implies that the infrastructure needed to verify MUST be under the ultimate control of the verifier.": {
       "scope": "untestable",
       "security": false,
-      "reason": "An architectural property of a deployment, with no behaviour of a validator for a case to observe."
+      "reason": "An architectural property of a deployment, with no behavior of a validator for a case to observe."
     },
     "A basic SCID is ephemeral i.e., it does not support Rotation of its keypairs in the event of key weakness or compromise and therefore MUST be abandoned once the controlling private key becomes weakened or compromised from exposure.": {
       "scope": "out-of-scope",
@@ -142,13 +142,13 @@
       {
         "scope": "untestable",
         "security": false,
-        "reason": "Says how a reader interprets a field that appears in other places, with no behaviour a case could check.",
+        "reason": "Says how a reader interprets a field that appears in other places, with no behavior a case could check.",
         "section": "AID fields"
       },
       {
         "scope": "untestable",
         "security": false,
-        "reason": "Says how a reader interprets a field that appears in other places, with no behaviour a case could check.",
+        "reason": "Says how a reader interprets a field that appears in other places, with no behavior a case could check.",
         "section": "Controller AID field"
       }
     ],
@@ -1047,12 +1047,12 @@
     "The validation process MUST provide means for the validator to protect itself from such threats.": {
       "scope": "untestable",
       "security": false,
-      "reason": "States a goal for the validation process as a whole, without a behaviour a case could check."
+      "reason": "States a goal for the validation process as a whole, without a behavior a case could check."
     },
     "Protection MUST come from some other process under the validator’s control.": {
       "scope": "untestable",
       "security": false,
-      "reason": "States a goal for the validation process as a whole, without a behaviour a case could check."
+      "reason": "States a goal for the validation process as a whole, without a behavior a case could check."
     },
     "In such a case, in order to undetectably promulgate alternate but sufficiently accountable event version agreements, a dishonest controller with dishonest witnesses MUST prevent any validator from communicating with any other observer who may have seen any alternate event version agreement.": {
       "scope": "untestable",
@@ -1082,37 +1082,37 @@
     "As such, an OOBI itself is not trusted but MUST be verified.": {
       "scope": "out-of-scope",
       "security": true,
-      "note": "Binds OOBI discovery and service behaviour, which depends on a transport the specification does not define."
+      "note": "Binds OOBI discovery and service behavior, which depends on a transport the specification does not define."
     },
     "To clarify, any information obtained from the service endpoint provided in the OOBI MUST be verified by some other mechanism.": {
       "scope": "out-of-scope",
       "security": true,
-      "note": "Binds OOBI discovery and service behaviour, which depends on a transport the specification does not define."
+      "note": "Binds OOBI discovery and service behavior, which depends on a transport the specification does not define."
     },
     "The request is unauthenticated and the response is untrusted at the transport layer; any returned material MUST be verified in-band before use, as with any other OOBI.": {
       "scope": "out-of-scope",
       "security": true,
-      "note": "Binds OOBI discovery and service behaviour, which depends on a transport the specification does not define."
+      "note": "Binds OOBI discovery and service behavior, which depends on a transport the specification does not define."
     },
     "Hosts that provision the `oobi` well-known suffix SHOULD make responses reachable over both `http` and `https`.": {
       "scope": "out-of-scope",
       "security": false,
-      "note": "Binds OOBI discovery and service behaviour, which depends on a transport the specification does not define."
+      "note": "Binds OOBI discovery and service behavior, which depends on a transport the specification does not define."
     },
     "The controller MUST also create witness hosts with endpoints.": {
       "scope": "out-of-scope",
       "security": false,
-      "note": "Binds OOBI discovery and service behaviour, which depends on a transport the specification does not define."
+      "note": "Binds OOBI discovery and service behavior, which depends on a transport the specification does not define."
     },
     "Given that these WIDs MUST be eventually designated in the [[ref: KEL]] for the CID, the controller of the CID can confirm using its KEL that the signed endpoint reply provided by a SOOBI request is indeed signed by the corresponding private keys for a WID designated in its KEL.": {
       "scope": "out-of-scope",
       "security": false,
-      "note": "Binds OOBI discovery and service behaviour, which depends on a transport the specification does not define."
+      "note": "Binds OOBI discovery and service behavior, which depends on a transport the specification does not define."
     },
     "This means that the only place that the WID MUST appear is in the KEL and not in all the config files used to bootstrap communications between the CID host and its designated WID hosts.": {
       "scope": "out-of-scope",
       "security": false,
-      "note": "Binds OOBI discovery and service behaviour, which depends on a transport the specification does not define."
+      "note": "Binds OOBI discovery and service behavior, which depends on a transport the specification does not define."
     },
     "Each Exchanger of verifiable data MUST have already verified the data before exchanging it with the Exchangee.": {
       "scope": "out-of-scope",
@@ -1127,7 +1127,7 @@
     "These buckets are a deployment convention and SHOULD NOT be treated as distinct wire forms; every entry is an OOBI in one of the forms defined above.": {
       "scope": "out-of-scope",
       "security": false,
-      "note": "Binds OOBI discovery and service behaviour, which depends on a transport the specification does not define."
+      "note": "Binds OOBI discovery and service behavior, which depends on a transport the specification does not define."
     },
     "For protection against replay attacks using stale data, only copies of the digest or signature of the data MUST be kept.": {
       "scope": "out-of-scope",

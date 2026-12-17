@@ -2,7 +2,7 @@
 
 Connects devrandom-labs/cesr, a sans-IO Rust implementation of CESR and KERI 1.x, to the conformance runner over adapter protocol version 1 ([`docs/adapter-protocol.md`](../../docs/adapter-protocol.md)). It implements `cesr.parse`, `cesr.encode` and `keri.process`.
 
-devrandom is a library of verdict functions: it judges one event against a key state it is handed, and stores nothing. Routing messages, escrow and retry, finding a delegator's anchoring event, rewinding on a superseding rotation, recording duplicity and attaching receipts are left to the caller by the library's own account (`keri-rs` `lib.rs`). This adapter is that caller for `keri.process`, and declares each of those behaviours in `composes`: `kel.recovery`, `keri.duplicity`, `keri.escrow` and `keri.routing`. Every verdict still comes from the library; "keri.process" below says exactly which function decides what, and what the adapter adds.
+devrandom is a library of verdict functions: it judges one event against a key state it is handed, and stores nothing. Routing messages, escrow and retry, finding a delegator's anchoring event, rewinding on a superseding rotation, recording duplicity and attaching receipts are left to the caller by the library's own account (`keri-rs` `lib.rs`). This adapter is that caller for `keri.process`, and declares each of those behaviors in `composes`: `kel.recovery`, `keri.duplicity`, `keri.escrow` and `keri.routing`. Every verdict still comes from the library; "keri.process" below says exactly which function decides what, and what the adapter adds.
 
 ## Pins
 
@@ -18,7 +18,7 @@ All five are the releases devrandom-labs published to crates.io on 2026-10-02, f
 
 The toolchain is Rust 1.95.0 (`rust-toolchain.toml`), the `rust-version` the workspace declares.
 
-## Licence
+## License
 
 The adapter's own source is Apache-2.0, like the rest of this repository. devrandom-labs/cesr is dual-licensed MIT or Apache-2.0.
 

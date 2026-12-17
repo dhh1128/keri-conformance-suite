@@ -574,7 +574,7 @@
     "Because ACDCs MUST have a Schema, they SHOULD leverage it to provide property graph edge types with a cleaner separation of concerns.": {
       "scope": "untestable",
       "security": false,
-      "reason": "Restates that an ACDC has a schema, covered at line 36, and advises schema authors on modelling edge types; neither half names a check."
+      "reason": "Restates that an ACDC has a schema, covered at line 36, and advises schema authors on modeling edge types; neither half names a check."
     },
     "Each labeled Edge and Edge-group type MUST be defined by the subschema designated by its label.": {
       "scope": "validator",

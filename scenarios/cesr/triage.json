@@ -325,7 +325,7 @@
     "All other codes MUST NOT support this feature and are characterized as non-overrideable codes.": {
       "scope": "validator",
       "security": true,
-      "note": "Honouring an override in a group that does not allow one decodes its content under the wrong table."
+      "note": "Honoring an override in a group that does not allow one decodes its content under the wrong table."
     },
     "The presence of a genus/version count code that appears as the first element within the framed material of any non-overrideable count code (universal or not) MUST have no special meaning as an override to the stream parser.": {
       "scope": "validator",

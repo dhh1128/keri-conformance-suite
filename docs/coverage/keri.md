@@ -36,7 +36,7 @@ The pinned text is [spec/spec-body.md at 71cb54ebb445](https://github.com/trusto
 
 > End verifiability implies that the infrastructure needed to verify MUST be under the ultimate control of the verifier.
 
-<span class="kcs-mark kcs-uncovered">○</span> [Line 103](https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md?plain=1#L103) · MUST · untestable: An architectural property of a deployment, with no behaviour of a validator for a case to observe. · not covered
+<span class="kcs-mark kcs-uncovered">○</span> [Line 103](https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md?plain=1#L103) · MUST · untestable: An architectural property of a deployment, with no behavior of a validator for a case to observe. · not covered
 
 #### Self-certifying identifier (SCID)
 
@@ -196,7 +196,7 @@ The pinned text is [spec/spec-body.md at 71cb54ebb445](https://github.com/trusto
 
 > In those cases, its meaning SHOULD be determined by the context of its appearance.
 
-<span class="kcs-mark kcs-uncovered">○</span> [Line 318](https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md?plain=1#L318) · SHOULD · untestable: Says how a reader interprets a field that appears in other places, with no behaviour a case could check. · not covered
+<span class="kcs-mark kcs-uncovered">○</span> [Line 318](https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md?plain=1#L318) · SHOULD · untestable: Says how a reader interprets a field that appears in other places, with no behavior a case could check. · not covered
 
 #### Sequence number field
 
@@ -552,7 +552,7 @@ The pinned text is [spec/spec-body.md at 71cb54ebb445](https://github.com/trusto
 
 > In those cases, its meaning SHOULD be determined by the context of its appearance.
 
-<span class="kcs-mark kcs-uncovered">○</span> [Line 967](https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md?plain=1#L967) · SHOULD · untestable: Says how a reader interprets a field that appears in other places, with no behaviour a case could check. · not covered
+<span class="kcs-mark kcs-uncovered">○</span> [Line 967](https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md?plain=1#L967) · SHOULD · untestable: Says how a reader interprets a field that appears in other places, with no behavior a case could check. · not covered
 
 #### Prior event SAID field
 
@@ -1184,11 +1184,11 @@ The pinned text is [spec/spec-body.md at 71cb54ebb445](https://github.com/trusto
 
 > The validation process MUST provide means for the validator to protect itself from such threats.
 
-<span class="kcs-mark kcs-uncovered">○</span> [Line 1872](https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md?plain=1#L1872) · MUST · untestable: States a goal for the validation process as a whole, without a behaviour a case could check. · not covered
+<span class="kcs-mark kcs-uncovered">○</span> [Line 1872](https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md?plain=1#L1872) · MUST · untestable: States a goal for the validation process as a whole, without a behavior a case could check. · not covered
 
 > Protection MUST come from some other process under the validator’s control.
 
-<span class="kcs-mark kcs-uncovered">○</span> [Line 1874](https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md?plain=1#L1874) · MUST · untestable: States a goal for the validation process as a whole, without a behaviour a case could check. · not covered
+<span class="kcs-mark kcs-uncovered">○</span> [Line 1874](https://github.com/trustoverip/kswg-keri-specification/blob/71cb54ebb445dd9d8cb33cd29a5f50894fafc569/spec/spec-body.md?plain=1#L1874) · MUST · untestable: States a goal for the validation process as a whole, without a behavior a case could check. · not covered
 
 > In such a case, in order to undetectably promulgate alternate but sufficiently accountable event version agreements, a dishonest controller with dishonest witnesses MUST prevent any validator from communicating with any other observer who may have seen any alternate event version agreement.
 
