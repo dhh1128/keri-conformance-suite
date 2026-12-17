@@ -14,7 +14,7 @@ All three come from crates.io, pinned exactly in `Cargo.toml` and resolved in `C
 
 `hello` reports `implementation` as `{"name": "keri-core", "version": "0.17.13 (cesrox 0.1.8, said 0.4.3)", "commit": "b25ba2b1… (cesrox 40840948…, said a385e690…)"}`, with all three full commits. `build.rs` reads the versions from `Cargo.lock` and looks the commits up in a table it carries; a version without a recorded commit fails the build rather than reporting a guess. Both builds run the same `build.rs`, each against its own `Cargo.lock`, so the table holds the crates of both lines.
 
-## Licence
+## License
 
 The adapter's own source is Apache-2.0, like the rest of this repository. keri-core, cesrox and said are EUPL-1.2. A built `kcs-adapter-keriox` binary statically links them, so it is a combined work that includes EUPL-1.2 code. This repository does not distribute built binaries; CI builds one, uses it, and discards it.
 

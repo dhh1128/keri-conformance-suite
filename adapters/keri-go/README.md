@@ -12,7 +12,7 @@ Connects grapeid/keri-go, a KERI implementation in Go, to the conformance runner
 
 The test-only dependencies are `github.com/santhosh-tekuri/jsonschema/v6`, which checks every kind of response against [`schema/adapter-protocol.schema.json`](../../schema/adapter-protocol.schema.json), and `github.com/dlclark/regexp2`, which runs that schema's patterns as ECMAScript requires (Go's own engine has no lookahead). Neither is linked into the adapter binary.
 
-## Licence
+## License
 
 The adapter's own source is Apache-2.0, like the rest of this repository. keri-go is Apache-2.0 (copyright 2026 Rob Andersen); its dependencies are blake3, CC0-1.0, and klauspost/cpuid, MIT. This repository does not distribute built binaries.
 
