@@ -474,3 +474,13 @@ def test_a_report_that_cannot_be_written_is_a_coded_error(monkeypatch, tmp_path,
     blocker.write_text("x", encoding="utf-8")
     assert kd.main(["--mutant", "sn", "--out", str(blocker / "run")]) == 4
     assert kd.E_OUT in capsys.readouterr().err
+
+
+def test_the_prompt_gives_each_key_its_json_type_as_the_scenarios_use_it(drafting):
+    used = kd._keys_used(kd.ROOT)
+    assert used["event"]["s"] == [used["event"]["s"][0]] and used["event"]["s"][0].startswith("integer")
+    assert used["event"]["bt"][0].startswith('string, e.g. "')
+    assert used["event"]["kt"][-1] == "list"  # a weighted threshold
+    assert used["event"]["tamper"] == ["object"]
+    prompt = drafting.prompt("said")
+    assert "`s` (integer, e.g. " in prompt and "`bt` (string, e.g. " in prompt

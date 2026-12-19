@@ -204,20 +204,35 @@ def vocabulary(root: pathlib.Path) -> list[str]:
     return sorted(tags, key=lambda tag: (int(tag.split("/")[0]), tag))
 
 
-def _keys_used(root: pathlib.Path) -> dict[str, list[str]]:
+_JSON_TYPES = {bool: "boolean", int: "integer", str: "string", list: "list", dict: "object",
+               type(None): "null"}
+
+
+def _keys_used(root: pathlib.Path) -> dict[str, dict[str, list[str]]]:
     """The keys the committed scenarios use in an event, a message, a tamper and a field
-    tamper: the vocabulary of the scenario format, as it is used."""
-    used: dict[str, set[str]] = {"event": set(), "message": set(), "tamper": set(),
-                                 "tamper.fields": set()}
+    tamper, each with the JSON types its values have there and, for a scalar, the first value
+    seen: the vocabulary of the scenario format, as it is used. A drafter that guesses a key's
+    type writes a scenario the builder cannot read; the first live runs lost a third of their
+    drafts to `"s": "1"` where the format wants an integer."""
+    used: dict[str, dict[str, dict[str, object]]] = {"event": {}, "message": {}, "tamper": {},
+                                                     "tamper.fields": {}}
+
+    def add(where, mapping):
+        for key, value in mapping.items():
+            used[where].setdefault(key, {}).setdefault(_JSON_TYPES[type(value)], value)
+
     for scenario in _scenario_files(root):
         for case in scenario["cases"]:
             for e in case["events"]:
-                used["event"].update(e)
-                used["tamper"].update(e.get("tamper", {}))
-                used["tamper.fields"].update(e.get("tamper", {}).get("fields", {}))
+                add("event", e)
+                add("tamper", e.get("tamper", {}))
+                add("tamper.fields", e.get("tamper", {}).get("fields", {}))
             for m in case["messages"]:
-                used["message"].update(m)
-    return {k: sorted(v) for k, v in used.items()}
+                add("message", m)
+    return {where: {key: [f"{name}, e.g. {json.dumps(first)}" if isinstance(first, (int, str))
+                          else name for name, first in kinds.items()]
+                    for key, kinds in sorted(keys.items())}
+            for where, keys in used.items()}
 
 
 def procedure(root: pathlib.Path) -> str:
@@ -364,8 +379,9 @@ class Drafting:
         if not sources:
             sources = ["No clause or inference of the suite's registry is keyed to this check."]
         examples = "\n\n".join(json.dumps(e, indent=1) for e in self.examples(mutant))
-        keys = "\n".join(f"- {where}: {', '.join(names)}" for where, names in
-                         self.keys_used.items())
+        keys = "\n".join(f"- {where}: " + "; ".join(f"`{k}` ({' or '.join(kinds)})"
+                                                    for k, kinds in names.items())
+                         for where, names in self.keys_used.items())
         return PROMPT.format(what=m.what, mutant=mutant, sources="\n".join(sources),
                              procedure=self.procedure, builder=keri_events.__doc__.strip(),
                              keys=keys, tags=", ".join(self.vocabulary), examples=examples)
