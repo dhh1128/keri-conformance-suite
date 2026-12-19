@@ -490,6 +490,8 @@ Prove that KERI-family implementations agree = goal:
               nid: 2pd0gsfv
               nature: >-
                 Raised in the 2026-12-16 review (Codex R10): the gate a drafted case must pass (its citing assertion catches the mutant for its clause) is stated here, but no generator or test enforces it. Deferred, with the maintainer's agreement on 2026-12-16 (Q-J728), to the drafting step itself, tick ~76jp: the gate belongs to the code that admits drafts, which does not exist yet, and docs/design.md says drafting is not built.
+              resolution: >-
+                Resolved 2026-12-18 by the drafting step (9enl9tw7, scripts/draft-keri-cases). Its third gate grades a drafted negative under the mutant for its target check with keri_mutation's own per-policy machinery and admits the draft only if an assertion citing one of that mutant's keys catches it, so the gate this node describes is now enforced in tested code rather than stated.
             The drafting step drafts a pair per uncaught mutant and admits it through three coded gates = decision:
               nid: 9enl9tw7
               why: >-
