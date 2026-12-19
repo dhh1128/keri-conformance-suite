@@ -25,8 +25,9 @@ Three gates, none of which involves the drafting model, decide what is admitted:
   what the reference model gives is refused, and one the model refuses as not modelled is
   reported as a model gap, to become a tick.
 - G2, positive pair: the positive has the negative's events by name and its delivery sequence,
-  differs from it only in the target messages' events or deliveries, and its target messages are
-  seen at their final reading.
+  differs from it in exactly one event or exactly one delivery, which may be any of them (a check
+  against held state is answered by changing the event that holds it), and its target messages
+  are seen at their final reading.
 - G3, mutation acceptance: the negative has target messages, those whose reference reading is the
   tag the target check gives (``target_tags``), and under the target mutant an assertion that
   cites one of the mutant's clauses or inferences and is on a target message, or on the key state
@@ -630,15 +631,15 @@ class Drafting:
 
     def _pair(self, negative: dict, positive: dict, pos_built: list[dict],
               targets: list[int]) -> None:
-        """G2: the positive is the negative with only its target messages' events or deliveries
-        changed, and each target message is seen in it."""
+        """G2: the positive is the negative with exactly one event or one delivery changed, any of
+        them, and each target message is seen in it. The change need not be a target message's:
+        a check against held state is answered by changing the event that holds it."""
         names = [e["name"] for e in negative["events"]]
         sent = [d["event"] for d in negative["messages"]]
         if (names != [e["name"] for e in positive["events"]]
                 or sent != [d["event"] for d in positive["messages"]]):
             raise Refused("G2", "The positive does not have the negative's events and deliveries, "
                                 "by name and in order, so it is no variant of it.")
-        aimed = {sent[i] for i in targets}
         events = [n for n, a, b in zip(names, negative["events"], positive["events"], strict=True)
                   if a != b]
         deliveries = [i for i, (a, b) in enumerate(zip(negative["messages"], positive["messages"],
@@ -646,11 +647,10 @@ class Drafting:
                       if _sans_expect(a) != _sans_expect(b)]
         if not (events or deliveries):
             raise Refused("G2", "The positive has the same events and deliveries as the negative.")
-        stray = [f"event {n}" for n in events if n not in aimed]
-        stray += [f"deliveries {i}" for i in deliveries if i not in targets]
-        if stray:
-            raise Refused("G2", f"The positive changes more than the target messages (message "
-                                f"{', '.join(map(str, targets))}): {', '.join(stray)}.")
+        changes = [f"event {n}" for n in events] + [f"delivery {i}" for i in deliveries]
+        if len(changes) > 1:
+            raise Refused("G2", f"The positive differs from the negative in more than exactly one "
+                                f"event or delivery: {', '.join(changes)}.")
         streams = [bytes.fromhex(x["stream"]) for x in pos_built[0]["input"]["messages"]]
         readings = km.run(self.t, streams, "all").outcome
         for i in targets:

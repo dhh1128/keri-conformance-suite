@@ -388,23 +388,31 @@ def test_g2_refuses_an_unrelated_accepted_scenario_as_the_positive(drafting):
     assert r.gate == "G2" and "events and deliveries" in r.reason
 
 
-def test_g2_refuses_a_positive_that_changes_more_than_the_target(drafting):
-    moved = [{**DELEGATOR[0], "next": ["d9"]}, DELEGATOR[1], DIP]
-    positive = {**FIELD_ORDER["positive"], "events": moved}
-    r = refusal(drafting, "field-order", {**FIELD_ORDER, "positive": positive})
-    assert r.gate == "G2" and "Dicp" in r.reason
-    # The same signature, spelled another way, is still a change to a delivery not aimed at.
+def test_g2_refuses_a_positive_with_two_changes(drafting):
+    # The dip is fixed, and the delegator's inception is re-sent with its signature spelled
+    # another way: a second change, to a delivery, however harmless.
     resent = [msg("Dicp", [{"key": "d0"}]), *FIELD_ORDER["positive"]["messages"][1:]]
     r = refusal(drafting, "field-order",
                 {**FIELD_ORDER, "positive": {**FIELD_ORDER["positive"], "messages": resent}})
-    assert r.gate == "G2" and "deliveries 0" in r.reason
+    assert r.gate == "G2" and "exactly one" in r.reason
+    assert "event Edip" in r.reason and "delivery 0" in r.reason
+
+
+def test_g2_admits_one_change_to_an_event_other_than_the_target(drafting):
+    """A check against held state is answered by changing the event that holds the state: here
+    the inception becomes transferable, and the interaction it refused is accepted."""
+    ended = scenario([ev("icp", "icp", keys=["a0"], next=[], nt="0"), ev("ixn1", "ixn")],
+                     [msg("icp", ["a0"]), msg("ixn1", ["a0"], ["3/nontransferable"] * 2)])
+    level, _ = drafting.admit("nontransferable", pair(ended, SIGNED))
+    assert level == "MUST"
 
 
 def test_g2_refuses_a_positive_whose_target_message_is_not_seen(drafting):
-    unsigned = [*DELIVERED, msg("Edip", [], ["2/unsigned", "2/unsigned"], source_seal="Dixn1")]
-    positive = {**FIELD_ORDER["positive"], "messages": unsigned}
+    # One change, to the target's delivery, which leaves the dip refused.
+    unsigned = [*DELIVERED, msg("Edip", [], ["1/fields", "1/fields"], source_seal="Dixn1")]
+    positive = {**FIELD_ORDER["negative"], "messages": unsigned}
     r = refusal(drafting, "field-order", {**FIELD_ORDER, "positive": positive})
-    assert r.gate == "G2" and "2/unsigned" in r.reason
+    assert r.gate == "G2" and "not seen" in r.reason and "1/fields" in r.reason
 
 
 def test_g2_refuses_a_positive_that_is_the_negative(drafting):
