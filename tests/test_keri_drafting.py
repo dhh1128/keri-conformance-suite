@@ -1,13 +1,17 @@
 """The drafting step (this.i 4c482nrj, 9enl9tw7): a cloud model drafts a scenario pair per target
-mutant, and three gates in code decide whether the pair is admitted. No test calls a model; the
-model's subprocess is replaced with a fake that answers from a table, as tests/test_spec_drift.py
-replaces git. The gates run on real scenarios through the real builder, model and mutants."""
+mutant, and three gates in code decide whether the pair is admitted. No test calls a model: the
+model's command is replaced either by a small Python process that misbehaves on purpose (to test
+the subprocess bounds) or by a fake call_model that answers from a list. The gates run on real
+scenarios through the real builder, model and mutants. Only the tests that need the pinned
+specification text skip when it is unavailable; the parser, subprocess and output tests always
+run."""
 
+import errno
 import json
 import os
 import pathlib
-import subprocess
 import sys
+import time
 
 import pytest
 
@@ -18,20 +22,22 @@ from generators.spec_tables import keri_drafting as kd
 from generators.spec_tables import keri_mutation, spec_source, tables
 from generators.spec_tables.errors import GeneratorError
 
-try:
-    CESR_TEXT = spec_source.load_spec()
-except spec_source.SpecUnavailable as e:
-    if os.environ.get("KCS_REQUIRE_SPEC") == "1":
-        raise
-    pytest.skip(f"a pinned specification text is unavailable: {e}", allow_module_level=True)
-
-T = tables.load(CESR_TEXT)
 ACCEPTED = ["6/accepted", "6/accepted"]
 
 
 @pytest.fixture(scope="module")
-def drafting():
-    return kd.Drafting(T, ROOT)
+def t():
+    try:
+        return tables.load(spec_source.load_spec())
+    except spec_source.SpecUnavailable as e:
+        if os.environ.get("KCS_REQUIRE_SPEC") == "1":
+            raise
+        pytest.skip(f"a pinned specification text is unavailable: {e}")
+
+
+@pytest.fixture(scope="module")
+def drafting(t):
+    return kd.Drafting(t, ROOT)
 
 
 def ev(name, t, aid="A", **kw):
@@ -61,6 +67,9 @@ FIELD_ORDER = {
     "positive": scenario(DELEGATOR + [DIP], DELIVERED + [msg("Edip", ["e0"], source_seal="Dixn1")]),
     "rationale": "Line 261 fixes the order of the top-level fields.",
 }
+UNSIGNED = scenario([ICP, ev("ixn1", "ixn")],
+                    [msg("icp", ["a0"]), msg("ixn1", [], ["2/unsigned", "2/unsigned"])])
+SIGNED = scenario([ICP, ev("ixn1", "ixn")], [msg("icp", ["a0"]), msg("ixn1", ["a0"])])
 
 
 def pair(negative, positive, rationale="Because the clause says so."):
@@ -167,75 +176,134 @@ def test_an_answer_that_is_not_a_pair_is_refused_as_unparseable(raw, why):
     assert why in e.value.reason
 
 
+def test_an_answer_nested_past_the_decoder_is_refused_not_a_crash():
+    deep = b'{"negative": ' + b"[" * 60000 + b"]" * 60000 + b"}"
+    with pytest.raises(kd.Refused) as e:
+        kd.parse_answer(deep)
+    assert e.value.gate == "answer" and "nest" in e.value.reason
+
+
+def test_an_answer_nested_deeper_than_a_scenario_needs_is_refused():
+    nested = 0
+    for _ in range(kd.MAX_DEPTH + 1):
+        nested = [nested]
+    with pytest.raises(kd.Refused) as e:
+        kd.parse_answer(answer(pair({"title": nested}, {})))
+    assert e.value.gate == "answer" and str(kd.MAX_DEPTH) in e.value.reason
+    assert kd.parse_answer(answer(pair({"title": [[1]]}, {}))) == pair({"title": [[1]]}, {})
+
+
 # --- Calling the model -----------------------------------------------------------------------
 
 
-class FakeModel:
-    """Stands in for subprocess.run: records each call and answers from a list."""
-
-    def __init__(self, *answers):
-        self.answers = list(answers)
-        self.calls = []
-
-    def __call__(self, argv, *, input, stdout, stderr, cwd, timeout, check):
-        assert check is False
-        self.calls.append({"argv": argv, "input": input, "cwd": cwd, "timeout": timeout,
-                           "listing": os.listdir(cwd)})
-        out = self.answers.pop(0)
-        if isinstance(out, BaseException):
-            raise out
-        code, text, err = out if isinstance(out, tuple) else (0, out, b"")
-        stdout.write(text)
-        stderr.write(err)
-        return subprocess.CompletedProcess(argv, code)
+def as_model(monkeypatch, script, name="claude"):
+    """Make ``name`` run a small Python program in place of the model's command."""
+    monkeypatch.setitem(kd.MODELS, name, [sys.executable, "-c", script])
 
 
-def fake_model(monkeypatch, *answers):
-    fake = FakeModel(*answers)
-    monkeypatch.setattr(kd.subprocess, "run", fake)
-    return fake
+def test_the_model_commands_take_no_tools_and_read_the_prompt_from_stdin():
+    claude, codex = kd.MODELS["claude"], kd.MODELS["codex"]
+    assert claude[:2] == ["claude", "-p"] and claude[claude.index("--tools") + 1] == ""
+    assert "--safe-mode" in claude
+    assert codex[:2] == ["codex", "exec"] and "--skip-git-repo-check" in codex
+    assert codex[codex.index("-s") + 1] == "read-only" and codex[-1] == "-"
 
 
-def test_claude_is_asked_with_no_tools_in_an_empty_folder(monkeypatch):
-    fake = fake_model(monkeypatch, b"answer")
-    assert kd.call_model("claude", "the prompt", 30) == b"answer"
-    call = fake.calls[0]
-    argv = call["argv"]
-    assert argv[:2] == ["claude", "-p"]
-    assert argv[argv.index("--tools") + 1] == ""
-    assert call["input"] == b"the prompt" and call["timeout"] == 30
-    assert call["listing"] == []
-    assert not pathlib.Path(call["cwd"]).resolve().is_relative_to(ROOT)
+def test_the_model_runs_in_an_empty_folder_with_a_scrubbed_environment(monkeypatch):
+    monkeypatch.setenv("KCS_TEST_SECRET", "do-not-leak")
+    monkeypatch.setenv("GH_TOKEN", "do-not-leak")
+    monkeypatch.setenv("LC_TIME", "C")
+    monkeypatch.setenv("CODEX_HOME", "/somewhere")
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", "/elsewhere")
+    script = ("import json, os, sys; print(json.dumps({'listing': os.listdir('.'), "
+              "'cwd': os.getcwd(), 'env': dict(os.environ), 'stdin': sys.stdin.read()}))")
+    as_model(monkeypatch, script, "codex")
+    seen = json.loads(kd.call_model("codex", "the prompt", 30))
+    assert seen["listing"] == [] and seen["stdin"] == "the prompt"
+    assert not pathlib.Path(seen["cwd"]).resolve().is_relative_to(ROOT)
+    env = seen["env"]
+    assert "do-not-leak" not in env.values()
+    assert env["LC_TIME"] == "C" and env["CODEX_HOME"] == "/somewhere"
+    assert "CLAUDE_CONFIG_DIR" not in env  # another model's configuration
+    assert all(k in kd.ENVIRONMENT or k.startswith("LC_") or k == "CODEX_HOME" for k in env)
 
 
-def test_codex_reads_its_prompt_from_stdin_outside_a_repository(monkeypatch):
-    fake = fake_model(monkeypatch, b"answer")
-    kd.call_model("codex", "the prompt", 30)
-    argv = fake.calls[0]["argv"]
-    assert argv[:2] == ["codex", "exec"]
-    assert "--skip-git-repo-check" in argv and argv[-1] == "-"
+def test_claude_keeps_its_own_configuration_variable(monkeypatch):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", "/elsewhere")
+    as_model(monkeypatch, "import os; print(os.environ.get('CLAUDE_CONFIG_DIR'))")
+    assert kd.call_model("claude", "p", 30).strip() == b"/elsewhere"
 
 
-def test_the_answer_read_is_bounded(monkeypatch):
-    fake_model(monkeypatch, b"x" * (kd.MAX_ANSWER + 100))
-    assert len(kd.call_model("claude", "p", 30)) == kd.MAX_ANSWER + 1
+def test_an_answer_too_long_stops_the_model_as_it_runs(monkeypatch):
+    as_model(monkeypatch, "import sys\nwhile True:\n    sys.stdout.buffer.write(b'x' * 65536)")
+    start = time.monotonic()
+    raw = kd.call_model("claude", "p", 60)
+    assert len(raw) == kd.MAX_ANSWER + 1 and time.monotonic() - start < 30
+    with pytest.raises(kd.Refused) as e:
+        kd.parse_answer(raw)
+    assert "longer than" in e.value.reason
 
 
-@pytest.mark.parametrize("failure, code, said", [
-    (FileNotFoundError("claude"), "E_MODEL", "could not be started"),
-    (subprocess.TimeoutExpired("claude", 30), "E_MODEL_TIMEOUT", "30 seconds"),
-    ((1, b"", b"x" * 2000 + b"quota exhausted"), "E_MODEL", "quota exhausted"),
-])
-def test_a_model_that_cannot_answer_is_a_retryable_coded_error(monkeypatch, failure, code, said):
-    fake_model(monkeypatch, failure)
+def test_a_model_that_stops_reading_its_prompt_is_judged_by_its_exit(monkeypatch):
+    as_model(monkeypatch, "pass")
+    assert kd.call_model("claude", "p" * (4 * 1024 * 1024), 30) == b""
+
+
+def test_a_model_that_does_not_answer_in_time_is_a_retryable_error(monkeypatch):
+    as_model(monkeypatch, "import time; time.sleep(60)")
+    start = time.monotonic()
+    with pytest.raises(GeneratorError) as e:
+        kd.call_model("claude", "p", 1)
+    assert e.value.code == kd.E_MODEL_TIMEOUT and e.value.code.endswith(".r")
+    assert "1 seconds" in str(e.value) and time.monotonic() - start < 30
+
+
+def test_a_failing_model_reports_a_bounded_tail_of_its_errors(monkeypatch):
+    as_model(monkeypatch, "import sys; sys.stderr.write('x' * 100000 + 'quota exhausted'); "
+                          "sys.exit(1)")
     with pytest.raises(GeneratorError) as e:
         kd.call_model("claude", "p", 30)
-    assert e.value.code == getattr(kd, code) and e.value.code.endswith(".r")
-    assert said in str(e.value)
-    assert len(str(e.value)) < 1000
+    assert e.value.code == kd.E_MODEL and e.value.code.endswith(".r")
+    assert "quota exhausted" in str(e.value) and len(str(e.value)) < 1000
+
+
+def test_a_model_that_is_not_installed_is_a_permanent_error(monkeypatch):
+    monkeypatch.setitem(kd.MODELS, "claude", ["/nonexistent/kcs-draft-model"])
+    with pytest.raises(GeneratorError) as e:
+        kd.call_model("claude", "p", 30)
+    assert e.value.code == kd.E_MODEL_MISSING and e.value.code.endswith(".f")
+    assert "could not be started" in str(e.value)
+
+
+def test_a_model_that_cannot_start_for_now_is_retryable(monkeypatch):
+    def busy(*args, **kwargs):
+        raise OSError(errno.EAGAIN, "Resource temporarily unavailable")
+
+    monkeypatch.setattr(kd.subprocess, "Popen", busy)
+    with pytest.raises(GeneratorError) as e:
+        kd.call_model("claude", "p", 30)
+    assert e.value.code == kd.E_MODEL and "temporarily" in str(e.value)
 
 
 # --- The gates -------------------------------------------------------------------------------
+
+
+def refusal(drafting, mutant, obj):
+    with pytest.raises(kd.Refused) as e:
+        drafting.admit(mutant, obj)
+    return e.value
+
+
+def test_every_mutant_has_the_readings_its_check_gives(drafting):
+    for name in keri_mutation.MUTANTS:
+        assert drafting.target_tags(name), name
+    # Exactly the mutants that replace a method, not drop a check, have declared readings.
+    assert set(kd.REPLACED) == {n for n, m in keri_mutation.MUTANTS.items() if m.check is None}
+    assert drafting.target_tags("field-order") == {"1/fields"}  # the check's own reason
+    assert drafting.target_tags("prior-next-threshold") == {"4/signing-threshold"}
+    assert drafting.target_tags("nontransferable") == {"3/nontransferable"}  # by its name
+    assert drafting.target_tags("receipt-unverified") == {"2/receipt-unverified"}
+    assert drafting.target_tags("conflict") == {"5/conflict"}  # a replaced method, declared
 
 
 def test_a_pair_that_passes_every_gate_is_admitted_with_its_catch_level(drafting):
@@ -258,16 +326,24 @@ def test_a_draft_cannot_set_its_own_status_or_dispute(drafting):
 def test_a_companion_gets_a_provisional_id(drafting):
     neg = {**FIELD_ORDER["negative"], "companion": {"id": "KERI-1", "key": "K", "title": "t",
                                                     "description": "d"}}
-    with pytest.raises(kd.Refused) as e:
-        drafting.admit("field-order", {**FIELD_ORDER, "negative": neg})
+    r = refusal(drafting, "field-order", {**FIELD_ORDER, "negative": neg})
     # The case needs no declinable feature, so the builder refuses the companion it names.
-    assert e.value.gate == "G1" and "names a companion" in e.value.reason
+    assert r.gate == "G1" and "names a companion" in r.reason
 
 
-def refusal(drafting, mutant, obj):
-    with pytest.raises(kd.Refused) as e:
-        drafting.admit(mutant, obj)
-    return e.value
+def test_a_negative_identical_to_a_committed_scenario_is_refused_as_copied(drafting):
+    committed = json.loads((ROOT / "scenarios" / "keri" / "tamper.json").read_text())
+    entry = next(c for c in committed["cases"] if c["id"] == "KERI-0111")
+    copy = scenario(entry["events"], entry["messages"], title="Not a copy, honestly")
+    r = refusal(drafting, "field-order", {**FIELD_ORDER, "negative": copy})
+    assert r.gate == "copied" and "KERI-0111" in r.reason
+
+
+def test_a_positive_may_be_a_committed_scenario(drafting):
+    # The field-order pair's positive is the delegated inception of KERI-0163: an accepted
+    # baseline, which the negative varies.
+    assert kd._fingerprint(FIELD_ORDER["positive"]) in drafting.committed
+    assert drafting.admit("field-order", FIELD_ORDER)[0] == "MUST"
 
 
 def test_g1_refuses_an_expectation_the_reference_model_does_not_give(drafting):
@@ -290,7 +366,8 @@ def test_g1_reports_a_scenario_the_model_does_not_model_as_a_gap(drafting):
     ({"title": "t", "description": "d", "messages": [msg("icp", ["a0"])]}, "events"),
     ({**scenario([ICP], [msg("icp", ["a0"])]), "events": [ICP] * (kd.MAX_ITEMS + 1)}, "events"),
     ({**scenario([ICP], [msg("icp", ["a0"])]), "messages": []}, "messages"),
-    ({"description": "d", "events": [ICP], "messages": [msg("icp", ["a0"])]}, "KeyError"),
+    ({"description": "d", "events": [{**ICP, "next": ["a9"]}], "messages": [msg("icp", ["a0"])]},
+     "KeyError"),
     (scenario([ICP], [msg("nothing", ["a0"])]), "No event is named"),
 ])
 def test_g1_refuses_a_scenario_that_does_not_build(drafting, bad, why):
@@ -299,33 +376,50 @@ def test_g1_refuses_a_scenario_that_does_not_build(drafting, bad, why):
     assert why in r.reason
 
 
-def test_g2_refuses_a_positive_whose_last_message_is_not_accepted(drafting):
-    unsigned = scenario([ICP, ev("ixn1", "ixn")],
-                        [msg("icp", ["a0"]), msg("ixn1", [], ["2/unsigned", "2/unsigned"])])
-    r = refusal(drafting, "field-order", {**FIELD_ORDER, "positive": unsigned})
+def test_a_negative_with_no_message_read_as_the_target_check_is_refused(drafting):
+    # The field-order pair never reaches 1/said, so it cannot test the said check.
+    r = refusal(drafting, "said", FIELD_ORDER)
+    assert r.gate == "G3" and "1/said" in r.reason
+
+
+def test_g2_refuses_an_unrelated_accepted_scenario_as_the_positive(drafting):
+    unrelated = scenario([ICP], [msg("icp", ["a0"])])
+    r = refusal(drafting, "field-order", {**FIELD_ORDER, "positive": unrelated})
+    assert r.gate == "G2" and "events and deliveries" in r.reason
+
+
+def test_g2_refuses_a_positive_that_changes_more_than_the_target(drafting):
+    moved = [{**DELEGATOR[0], "next": ["d9"]}, DELEGATOR[1], DIP]
+    positive = {**FIELD_ORDER["positive"], "events": moved}
+    r = refusal(drafting, "field-order", {**FIELD_ORDER, "positive": positive})
+    assert r.gate == "G2" and "Dicp" in r.reason
+    # The same signature, spelled another way, is still a change to a delivery not aimed at.
+    resent = [msg("Dicp", [{"key": "d0"}]), *FIELD_ORDER["positive"]["messages"][1:]]
+    r = refusal(drafting, "field-order",
+                {**FIELD_ORDER, "positive": {**FIELD_ORDER["positive"], "messages": resent}})
+    assert r.gate == "G2" and "deliveries 0" in r.reason
+
+
+def test_g2_refuses_a_positive_whose_target_message_is_not_seen(drafting):
+    unsigned = [*DELIVERED, msg("Edip", [], ["2/unsigned", "2/unsigned"], source_seal="Dixn1")]
+    positive = {**FIELD_ORDER["positive"], "messages": unsigned}
+    r = refusal(drafting, "field-order", {**FIELD_ORDER, "positive": positive})
     assert r.gate == "G2" and "2/unsigned" in r.reason
 
 
 def test_g2_refuses_a_positive_that_is_the_negative(drafting):
-    # The unsigned copy is refused and the signed one accepted, so the last message is seen.
-    same = scenario([ICP, ev("ixn1", "ixn")],
-                    [msg("icp", ["a0"]), msg("ixn1", [], ["2/unsigned", "2/unsigned"]),
-                     msg("ixn1", ["a0"])])
-    r = refusal(drafting, "unsigned", pair(same, same))
-    assert r.gate == "G2" and "same messages" in r.reason
+    r = refusal(drafting, "field-order", pair(FIELD_ORDER["negative"], FIELD_ORDER["negative"]))
+    assert r.gate == "G2" and "same" in r.reason
 
 
 def test_g3_refuses_a_negative_the_mutant_does_not_change(drafting):
-    unsigned = scenario([ICP, ev("ixn1", "ixn")],
-                        [msg("icp", ["a0"]), msg("ixn1", [], ["2/unsigned", "2/unsigned"])])
-    signed = scenario([ICP, ev("ixn1", "ixn")], [msg("icp", ["a0"]), msg("ixn1", ["a0"])])
     # Skipping the unsigned check changes nothing here: the unverified check drops it instead.
-    r = refusal(drafting, "unsigned", pair(unsigned, signed))
+    r = refusal(drafting, "unsigned", pair(UNSIGNED, SIGNED))
     assert r.gate == "G3" and "no assertion" in r.reason
 
 
 def test_g3_refuses_a_catch_only_by_assertions_citing_other_clauses(drafting):
-    rot = ev("rot1", "rot", keys=["a1"], next=["a2"], tamper={"fields": {"swap": ["kt", "k"]}})
+    rot = ev("rot1", "rot", keys=["a1"], next=["a2"], tamper={"fields": {"swap": ["nt", "n"]}})
     swapped = scenario([ICP, rot], [msg("icp", ["a0"]), msg("rot1", ["a1"],
                                                              ["1/fields", "1/fields"])])
     good = scenario([ICP, ev("rot1", "rot", keys=["a1"], next=["a2"])],
@@ -335,8 +429,31 @@ def test_g3_refuses_a_catch_only_by_assertions_citing_other_clauses(drafting):
     assert r.gate == "G3" and "rot-fields" in r.reason
 
 
+def test_g3_does_not_count_a_citing_assertion_off_the_target_message(drafting):
+    """The dip's refusal cites fields-order and changes under the mutant; with only the
+    delegator's messages as targets it is an unrelated assertion and cannot admit the pair."""
+    _, built = drafting._build("field-order", FIELD_ORDER["negative"], 1, "negative")
+    with pytest.raises(kd.Refused) as e:
+        drafting._catch("field-order", built, [0, 1])
+    assert e.value.gate == "G3" and "fields-order" in e.value.reason
+    assert drafting._catch("field-order", built, [2]) == "MUST"
+
+
+def test_g3_counts_the_key_state_a_target_message_leaves(drafting):
+    """Only the state of a target message's identifier counts: the delegate's key state does,
+    the delegator's does not."""
+    _, built = drafting._build("field-order", FIELD_ORDER["positive"], 2, "positive")
+    states = [a for a in built[0]["assertions"] if a["check"] == "key_state"]
+    assert len(states) == 2 and states[0]["aid"] != states[1]["aid"]
+    delegate = {states[1]["aid"]}
+    assert drafting._on_target(states[1], [2], delegate) is True
+    assert drafting._on_target(states[0], [2], delegate) is False
+    on_message = [a for a in built[0]["assertions"] if a.get("message") is not None]
+    assert {drafting._on_target(a, [2], delegate) for a in on_message} == {True, False}
+
+
 def test_g3_records_a_catch_only_by_should(drafting):
-    late = scenario([ev("icp", "icp", keys=["a0"], next=["a1"], s=1)],
+    late = scenario([ev("icp", "icp", keys=["a0"], next=["a1"], s=2)],
                     [msg("icp", ["a0"], ["1/inception-sn", "1/inception-sn"])])
     good = scenario([ICP], [msg("icp", ["a0"])])
     level, _ = drafting.admit("inception-sn", pair(late, good))
@@ -361,46 +478,84 @@ def test_g3_refuses_when_the_mutant_cannot_read_the_negative(drafting, monkeypat
 # --- One target, end to end ------------------------------------------------------------------
 
 
+def fake_model(monkeypatch, *answers):
+    """Stands in for call_model: answers from a list, raising any exception in it."""
+    calls = []
+
+    def call(model, prompt, timeout):
+        calls.append((model, prompt, timeout))
+        out = answers[len(calls) - 1]
+        if isinstance(out, BaseException):
+            raise out
+        return out
+
+    monkeypatch.setattr(kd, "call_model", call)
+    return calls
+
+
 def test_a_drafted_target_is_admitted_or_refused_with_the_answer_kept(drafting, monkeypatch):
-    fake_model(monkeypatch, answer(FIELD_ORDER), b"I cannot help with that.")
+    calls = fake_model(monkeypatch, answer(FIELD_ORDER), b"I cannot help with that.")
     admitted = drafting.draft("field-order", "claude", 30)
     assert admitted.admitted and admitted.level == "MUST" and admitted.raw == answer(FIELD_ORDER)
     assert admitted.drafts["rationale"] == FIELD_ORDER["rationale"]
+    assert calls[0][0] == "claude" and "field-order" in calls[0][1]
     refused = drafting.draft("field-order", "claude", 30)
     assert not refused.admitted and refused.gate == "answer" and not refused.error
     assert refused.raw == b"I cannot help with that."
 
 
 def test_a_model_error_is_recorded_against_its_target(drafting, monkeypatch):
-    fake_model(monkeypatch, FileNotFoundError("claude"))
+    fake_model(monkeypatch, GeneratorError("claude could not be started", kd.E_MODEL_MISSING))
     v = drafting.draft("field-order", "claude", 30)
-    assert v.error and v.gate == "model" and kd.E_MODEL in v.reason and v.raw is None
+    assert v.error and v.gate == "model" and v.code == kd.E_MODEL_MISSING and v.raw is None
 
 
 # --- Targets ---------------------------------------------------------------------------------
 
 
-def test_the_default_targets_are_the_uncaught_mutants_that_are_not_shadowed(monkeypatch):
+def test_the_default_targets_are_the_uncaught_mutants_that_are_not_shadowed(t, monkeypatch):
     rows = {"caught": {"must": ["KERI-1"], "other": [], "shadowed": None},
             "should": {"must": [], "other": ["KERI-2"], "shadowed": None},
             "shadowed": {"must": [], "other": [], "shadowed": ("x", "y")},
             "gap-b": {"must": [], "other": [], "shadowed": None},
             "gap-a": {"must": [], "other": [], "shadowed": None}}
     monkeypatch.setattr(kd.kmu, "run", lambda t, root: {"mutants": rows, "unmutated": []})
-    assert kd.targets(T, ROOT, None) == ["gap-b", "gap-a"]
+    assert kd.targets(t, ROOT, None) == ["gap-b", "gap-a"]
 
 
-def test_named_targets_are_checked_and_kept_in_order():
-    assert kd.targets(T, ROOT, ["sn", "d-i", "sn"]) == ["sn", "d-i"]
+def test_named_targets_are_checked_and_kept_in_order(t):
+    assert kd.targets(t, ROOT, ["sn", "d-i", "sn"]) == ["sn", "d-i"]
     with pytest.raises(GeneratorError) as e:
-        kd.targets(T, ROOT, ["sn", "no-such"])
+        kd.targets(t, ROOT, ["sn", "no-such"])
     assert e.value.code == kd.E_MUTANT and "no-such" in str(e.value)
+
+
+# --- Writing the drafts ----------------------------------------------------------------------
+
+
+def test_the_report_warns_that_codex_is_isolated_only_by_instruction():
+    v = kd.Verdict("sn", "codex", gate="answer", reason="unparseable: no")
+    assert "isolation by instruction: the codex sandbox can read files" in kd.render(
+        [v], "codex", "2026-12-18").lower()
+    assert "isolation by instruction" not in kd.render([v], "claude", "2026-12-18").lower()
+
+
+def test_no_output_is_written_through_a_symlink(tmp_path):
+    target = tmp_path / "precious.json"
+    target.write_text("keep me", encoding="utf-8")
+    out = tmp_path / "run"
+    out.mkdir()
+    (out / "report.md").symlink_to(target)
+    with pytest.raises(OSError) as e:
+        kd.write(out, [kd.Verdict("sn", "claude", raw=b"x")], "claude", "2026-12-18")
+    assert e.value.errno == errno.ELOOP
+    assert target.read_text(encoding="utf-8") == "keep me"
 
 
 # --- The script ------------------------------------------------------------------------------
 
 
-def test_the_script_writes_a_report_and_the_admitted_pairs(monkeypatch, tmp_path, capsys):
+def test_the_script_writes_a_report_and_the_admitted_pairs(t, monkeypatch, tmp_path, capsys):
     fake_model(monkeypatch, answer(FIELD_ORDER), b"no idea")
     out = tmp_path / "run"
     status = kd.main(["--mutant", "field-order", "--mutant", "said", "--out", str(out)])
@@ -416,11 +571,11 @@ def test_the_script_writes_a_report_and_the_admitted_pairs(monkeypatch, tmp_path
     assert "1 of 2" in capsys.readouterr().out
 
 
-def test_the_report_lists_model_gaps_and_errors(monkeypatch, tmp_path):
+def test_the_report_lists_model_gaps_and_errors(t, monkeypatch, tmp_path):
     padded = ev("ixn1", "ixn", tamper={"fields": {"set": {"s": "01"}}})
     gap = scenario([ICP, padded], [msg("icp", ["a0"]), msg("ixn1", ["a0"])])
     fake_model(monkeypatch, answer({**FIELD_ORDER, "negative": gap}),
-               subprocess.TimeoutExpired("codex", 5))
+               GeneratorError("codex did not answer", kd.E_MODEL_TIMEOUT))
     out = tmp_path / "run"
     status = kd.main(["--mutant", "sn", "--mutant", "d-i", "--model", "codex",
                       "--timeout", "5", "--out", str(out)])
@@ -430,7 +585,13 @@ def test_the_report_lists_model_gaps_and_errors(monkeypatch, tmp_path):
     assert kd.E_MODEL_TIMEOUT in report and "codex" in report
 
 
-def test_the_default_output_folder_is_dated_under_ignored(monkeypatch, tmp_path):
+def test_a_model_that_cannot_be_started_fails_the_run_permanently(t, monkeypatch, tmp_path):
+    fake_model(monkeypatch, GeneratorError("claude could not be started", kd.E_MODEL_MISSING))
+    assert kd.main(["--mutant", "sn", "--out", str(tmp_path / "run")]) == 3
+    assert kd.E_MODEL_MISSING in (tmp_path / "run" / "report.md").read_text(encoding="utf-8")
+
+
+def test_the_default_output_folder_is_dated_under_ignored(t, monkeypatch, tmp_path):
     fake_model(monkeypatch, b"no idea")
     monkeypatch.setattr(kd, "DRAFTS", str(tmp_path / "drafts"))
     monkeypatch.setattr(kd, "_today", lambda: "2026-12-18")
@@ -445,7 +606,7 @@ def test_the_script_never_writes_into_cases_or_scenarios(inside, capsys):
     assert not (ROOT / inside / "drafts").exists()
 
 
-def test_an_unknown_mutant_is_refused(capsys):
+def test_an_unknown_mutant_is_refused(t, capsys):
     assert kd.main(["--mutant", "no-such"]) == 3
     assert kd.E_MUTANT in capsys.readouterr().err
 
@@ -459,7 +620,7 @@ def test_an_unavailable_specification_is_retryable(monkeypatch, capsys):
     assert "could not be fetched" in capsys.readouterr().err
 
 
-def test_cases_that_cannot_be_read_are_refused(monkeypatch, capsys):
+def test_cases_that_cannot_be_read_are_refused(t, monkeypatch, capsys):
     def broken(root):
         raise ValueError("not JSON")
 
@@ -468,11 +629,30 @@ def test_cases_that_cannot_be_read_are_refused(monkeypatch, capsys):
     assert "not JSON" in capsys.readouterr().err
 
 
-def test_a_report_that_cannot_be_written_is_a_coded_error(monkeypatch, tmp_path, capsys):
+@pytest.mark.parametrize("make, code", [
+    (lambda tmp: tmp / "file" / "run", "E_OUT_BLOCKED"),  # a regular file in the way
+    (lambda tmp: tmp / "linked", "E_OUT_LINK"),  # report.md is a symlink
+])
+def test_a_report_that_cannot_be_written_is_a_permanent_coded_error(t, monkeypatch, tmp_path,
+                                                                     capsys, make, code):
     fake_model(monkeypatch, b"no idea")
-    blocker = tmp_path / "file"
-    blocker.write_text("x", encoding="utf-8")
-    assert kd.main(["--mutant", "sn", "--out", str(blocker / "run")]) == 4
+    (tmp_path / "file").write_text("x", encoding="utf-8")
+    (tmp_path / "linked").mkdir()
+    (tmp_path / "linked" / "report.md").symlink_to(tmp_path / "file")
+    assert kd.main(["--mutant", "sn", "--out", str(make(tmp_path))]) == 4
+    err = capsys.readouterr().err
+    assert getattr(kd, code) in err and getattr(kd, code).endswith(".f")
+    assert (tmp_path / "file").read_text(encoding="utf-8") == "x"
+
+
+def test_a_report_that_cannot_be_written_for_now_is_retryable(t, monkeypatch, tmp_path, capsys):
+    fake_model(monkeypatch, b"no idea")
+
+    def full(*args, **kwargs):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(kd, "write", full)
+    assert kd.main(["--mutant", "sn", "--out", str(tmp_path / "run")]) == 4
     assert kd.E_OUT in capsys.readouterr().err
 
 
