@@ -343,7 +343,7 @@ def _stop(proc) -> None:
     try:
         os.killpg(proc.pid, signal.SIGKILL)
     except ProcessLookupError:
-        pass
+        pass  # it had already exited, which is what killing it was for
 
 
 def call_model(model: str, prompt: str, timeout: int) -> bytes:
@@ -725,8 +725,9 @@ def render(verdicts: list[Verdict], model: str, day: str) -> str:
 
 
 def _write(path: pathlib.Path, data: bytes) -> None:
-    """Write a file, never through a symlink already at ``path`` (ELOOP)."""
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o644)
+    """Write a file, never through a symlink already at ``path`` (ELOOP), readable only by its
+    owner: a model's answer is unreviewed text."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb") as f:
         f.write(data)
 

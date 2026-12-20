@@ -32,7 +32,7 @@ def t():
     except spec_source.SpecUnavailable as e:
         if os.environ.get("KCS_REQUIRE_SPEC") == "1":
             raise
-        pytest.skip(f"a pinned specification text is unavailable: {e}")
+        return pytest.skip(f"a pinned specification text is unavailable: {e}")
 
 
 @pytest.fixture(scope="module")
@@ -546,6 +546,11 @@ def test_the_report_warns_that_codex_is_isolated_only_by_instruction():
     assert "isolation by instruction: the codex sandbox can read files" in kd.render(
         [v], "codex", "2026-12-18").lower()
     assert "isolation by instruction" not in kd.render([v], "claude", "2026-12-18").lower()
+
+
+def test_output_is_readable_only_by_its_owner(tmp_path):
+    kd._write(tmp_path / "answer.txt", b"unreviewed")
+    assert (tmp_path / "answer.txt").stat().st_mode & 0o777 == 0o600
 
 
 def test_no_output_is_written_through_a_symlink(tmp_path):
