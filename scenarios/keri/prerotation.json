@@ -296,6 +296,51 @@
       ]
     },
     {
+      "id": "KERI-0183",
+      "key": "KS-31c",
+      "title": "Interaction after a self-addressing inception with no next keys",
+      "description": "A self-addressing inception whose next keys are empty, which makes the identifier non-transferable (line 340) although its prefix is a digest, then an interaction of the same identifier, signed by its current key. No more key events are allowed after a non-transferable inception, and an interaction is a key event, so a validator must not accept it. A validator that blocks only rotations after a non-transferable inception would accept it; KERI-0024 and KERI-0025 test only rotations. Drafted with scripts/draft-keri-cases and adopted by hand.",
+      "events": [
+        {
+          "name": "icp",
+          "aid": "A",
+          "t": "icp",
+          "keys": [
+            "a0"
+          ],
+          "next": [],
+          "nt": "0"
+        },
+        {
+          "name": "ixn1",
+          "aid": "A",
+          "t": "ixn"
+        }
+      ],
+      "messages": [
+        {
+          "event": "icp",
+          "sigs": [
+            "a0"
+          ],
+          "expect": [
+            "6/accepted",
+            "6/accepted"
+          ]
+        },
+        {
+          "event": "ixn1",
+          "sigs": [
+            "a0"
+          ],
+          "expect": [
+            "3/nontransferable",
+            "3/nontransferable"
+          ]
+        }
+      ]
+    },
+    {
       "id": "KERI-0026",
       "key": "KS-32",
       "title": "Interaction after an abandoning rotation",
