@@ -3,8 +3,8 @@
   "provenance": {
     "kind": "maintainer-run",
     "maintainer": "Daniel Hardman",
-    "commit": "6b48deff7dba75b09f7898f7e002f55c29043f56",
-    "date": "2026-12-11"
+    "commit": "a552e1e29e181d20e2d4d173ef6a10e2ca0927b7",
+    "date": "2026-12-21"
   },
   "report": {
     "report_version": 1,
@@ -84,10 +84,10 @@
         },
         "active": {
           "MUST": {
-            "not-supported": 244
+            "not-supported": 247
           },
           "SHOULD": {
-            "not-supported": 376
+            "not-supported": 378
           }
         },
         "disputed": {
@@ -100,7 +100,7 @@
         }
       },
       "should": {
-        "not-supported": 376
+        "not-supported": 378
       },
       "should_failed": 0,
       "interop": {},
@@ -262,7 +262,8 @@
         "KERI-0139",
         "KERI-0140",
         "KERI-0141",
-        "KERI-0142"
+        "KERI-0142",
+        "KERI-0183"
       ],
       "self_agreement_passes": 0
     },
@@ -21584,6 +21585,80 @@
               "nt": "1",
               "said": "EGsbKrC_pgCW0zygqnVQla1prMWYslRLokKU9Q3v_vNf",
               "sn": 3,
+              "wits": []
+            },
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          }
+        ]
+      },
+      {
+        "id": "KERI-0183",
+        "status": "active",
+        "profile": "keri-v1.0.1",
+        "operation": "keri.process",
+        "failure": null,
+        "stderr": "",
+        "outcome": "not-supported",
+        "missing_operation": "keri.process",
+        "assertions": [
+          {
+            "id": "a1",
+            "check": "disposition",
+            "level": "SHOULD",
+            "outcome": "not-supported",
+            "expected": "seen",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          },
+          {
+            "id": "a2",
+            "check": "trunk",
+            "level": "SHOULD",
+            "outcome": "not-supported",
+            "expected": true,
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          },
+          {
+            "id": "a3",
+            "check": "disposition",
+            "level": "MUST",
+            "outcome": "not-supported",
+            "expected": "not-seen",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          },
+          {
+            "id": "a4",
+            "check": "disposition",
+            "level": "MUST",
+            "outcome": "not-supported",
+            "expected": "not-seen",
+            "actual": null,
+            "detail": null,
+            "self_agreement": false
+          },
+          {
+            "id": "a5",
+            "check": "key_state",
+            "level": "MUST",
+            "outcome": "not-supported",
+            "expected": {
+              "bt": "0",
+              "delegator": null,
+              "keys": [
+                "DAamtW_L-ZQsLVzXJNvCKum9rxLt_8E1fLZNaXY8E1h4"
+              ],
+              "kt": "1",
+              "ndigs": [],
+              "nt": "0",
+              "said": "EM_DrZfGMQeg7-JfKWmGcTXCN1-v_cxiEJzJKVVEVXh2",
+              "sn": 0,
               "wits": []
             },
             "actual": null,
