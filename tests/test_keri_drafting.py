@@ -531,6 +531,35 @@ def test_the_default_targets_are_the_uncaught_mutants_that_are_not_shadowed(t, m
     assert kd.targets(t, ROOT, None) == ["gap-b", "gap-a"]
 
 
+def test_a_mutant_whose_keys_a_disputed_case_cites_is_held_back_with_those_cases():
+    held = kd.held_back(ROOT)
+    assert held["trait-inception-only"] == ["KERI-0123", "KERI-0124", "KERI-0125", "KERI-0126"]
+    assert held["witness-transferable"] == ["KERI-0108"]
+    # Its citing cases are active; and no draft case holds a target back.
+    assert "nontransferable" not in held
+    assert all(cid.startswith("KERI-") for ids in held.values() for cid in ids)
+
+
+def test_a_held_back_target_is_reported_and_the_model_never_asked(t, monkeypatch, tmp_path):
+    asked = fake_model(monkeypatch, answer(FIELD_ORDER))
+    out = tmp_path / "run"
+    status = kd.main(["--mutant", "trait-inception-only", "--mutant", "field-order",
+                      "--out", str(out)])
+    assert status == 0
+    assert len(asked) == 1  # only for field-order
+    report = (out / "report.md").read_text(encoding="utf-8")
+    assert "1 of 1 targets admitted" in report and "1 held back" in report
+    held = report.split("## Held back")[1]
+    assert "`trait-inception-only`" in held and "KERI-0123, KERI-0124" in held
+    assert "disputed" in held
+    assert not (out / "trait-inception-only.answer.txt").exists()
+
+
+def test_a_report_with_nothing_held_back_says_so():
+    v = kd.Verdict("sn", "claude", gate="answer", reason="unparseable: no")
+    assert "No target was held back." in kd.render([v], "claude", "2026-12-21")
+
+
 def test_named_targets_are_checked_and_kept_in_order(t):
     assert kd.targets(t, ROOT, ["sn", "d-i", "sn"]) == ["sn", "d-i"]
     with pytest.raises(GeneratorError) as e:

@@ -331,6 +331,26 @@ def targets(t, root: pathlib.Path, named: list[str] | None) -> list[str]:
     return [n for n, r in rows.items() if not (r["must"] or r["other"] or r["shadowed"])]
 
 
+def held_back(root: pathlib.Path) -> dict[str, list[str]]:
+    """Each mutant whose registry keys a disputed KERI case cites, with those cases' ids: a target
+    the drafting step leaves alone (this.i: The drafting step does not draft a check whose clauses
+    a disputed case cites). A disputed case is one whose reading an implementation contradicts,
+    and the gates would admit a draft that takes the suite's side of it, which would settle the
+    dispute without anyone deciding to. A draft case holds nothing back; its expected values are
+    advisory because an implementation is still moving, not because its reading is contested."""
+    index = kmu._index(_load_json(root / kmu.REGISTRY))
+    held: dict[str, list[str]] = {}
+    for path in sorted((root / kmu.CASE_DIR).glob("*.json")):
+        case = _load_json(path)
+        if case.get("operation") != kmu.OPERATION or case.get("status") != "disputed":
+            continue
+        cited = kmu._citations(case, index)
+        for name, mutant in kmu.MUTANTS.items():
+            if cited & set(mutant.clauses):
+                held.setdefault(name, []).append(case["id"])
+    return held
+
+
 def _environment(model: str) -> dict[str, str]:
     """The session's environment, scrubbed to what the model's command needs to run."""
     own = MODEL_ENVIRONMENT[model]
@@ -700,11 +720,13 @@ def _cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
-def render(verdicts: list[Verdict], model: str, day: str) -> str:
+def render(verdicts: list[Verdict], model: str, day: str,
+           held: dict[str, list[str]] | None = None) -> str:
     admitted = [v for v in verdicts if v.admitted]
+    held = held or {}
     lines = [f"# KERI drafts, {day}", "",
              (f"Drafted by `{model}` with scripts/draft-keri-cases. {len(admitted)} of "
-              f"{len(verdicts)} targets admitted. An admitted pair passed every gate and is in "
+              f"{len(verdicts)} targets admitted, and {len(held)} held back. An admitted pair passed every gate and is in "
               f"`<mutant>.json`, ready for a maintainer to adopt by hand; each answer as the "
               f"model gave it is in `<mutant>.answer.txt`."), "",
              *([ISOLATION, ""] if model == "codex" else []),
@@ -721,6 +743,12 @@ def render(verdicts: list[Verdict], model: str, day: str) -> str:
     lines += ["", "## Model gaps", ""]
     lines += ([f"- `{v.mutant}`: {v.reason}" for v in gaps]
               or ["No draft was beyond the reference model."])
+    lines += ["", "## Held back", "",
+              ("A disputed case cites the clauses of each check below, so no draft was asked for: "
+               "an active case would take the suite's side of the dispute without anyone "
+               "deciding to. Settle the dispute first."), ""]
+    lines += ([f"- `{name}`: disputed {', '.join(ids)}" for name, ids in held.items()]
+              or ["No target was held back."])
     return "\n".join(lines) + "\n"
 
 
@@ -732,9 +760,10 @@ def _write(path: pathlib.Path, data: bytes) -> None:
         f.write(data)
 
 
-def write(out: pathlib.Path, verdicts: list[Verdict], model: str, day: str) -> None:
+def write(out: pathlib.Path, verdicts: list[Verdict], model: str, day: str,
+          held: dict[str, list[str]] | None = None) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    _write(out / "report.md", render(verdicts, model, day).encode("utf-8"))
+    _write(out / "report.md", render(verdicts, model, day, held).encode("utf-8"))
     for v in verdicts:
         if v.raw is not None:
             _write(out / f"{v.mutant}.answer.txt", v.raw)
@@ -765,6 +794,9 @@ def main(argv=None) -> int:
     try:
         t = tables.load(spec_source.load_spec())
         names = targets(t, root, args.mutant)
+        disputed = held_back(root)
+        held = {n: disputed[n] for n in names if n in disputed}
+        names = [n for n in names if n not in held]
         drafting = Drafting(t, root)
     except spec_source.SpecUnavailable as e:
         print(str(e), file=sys.stderr)
@@ -783,7 +815,7 @@ def main(argv=None) -> int:
         print(f"{name}: {'admitted (' + v.level + ')' if v.admitted else v.gate}",
               file=sys.stderr)
     try:
-        write(out, verdicts, args.model, day)
+        write(out, verdicts, args.model, day, held)
     except OSError as e:
         if e.errno == errno.ELOOP:
             code, fix = E_OUT_LINK, ("a file there is a symlink, which drafts are never "
@@ -794,8 +826,10 @@ def main(argv=None) -> int:
             code, fix = E_OUT, f"{e.strerror or type(e).__name__}; try again"
         print(f"{code}: the drafts could not be written to {out} ({fix}).", file=sys.stderr)
         return 4
-    print(f"{sum(v.admitted for v in verdicts)} of {len(verdicts)} targets admitted; "
-          f"report at {out / 'report.md'}")
+    for name, ids in held.items():
+        print(f"{name}: held back, disputed {', '.join(ids)}", file=sys.stderr)
+    print(f"{sum(v.admitted for v in verdicts)} of {len(verdicts)} targets admitted, "
+          f"{len(held)} held back; report at {out / 'report.md'}")
     errors = [v.code for v in verdicts if v.error]
     if any(code.endswith(".f") for code in errors):
         return 3
