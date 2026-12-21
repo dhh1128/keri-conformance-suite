@@ -360,7 +360,7 @@ def _row(**kw):
             "unmodelled": {}, "shadowed": None, **kw}
 
 
-def test_the_rendered_matrix_says_how_each_mutant_is_caught():
+def test_the_rendered_matrix_says_how_each_mutant_is_caught(monkeypatch):
     text = keri_mutation.render({"mutants": {"m": _row()}, "unmutated": []})
     assert "| `said` | `m`: does x | none | none | none |" in text
     assert "- `m` (`said`): does x" in text
@@ -370,17 +370,39 @@ def test_the_rendered_matrix_says_how_each_mutant_is_caught():
     shadowed = _row(shadowed=("unverified", "Another check refuses it."))
     should = _row(cases=["KERI-0001"], other=["KERI-0001"], unmodelled={"KERI-0002": ["none"]})
     must = _row(cases=["KERI-0003"], must=["KERI-0003"])
+    monkeypatch.setattr(keri_mutation, "BELOW_MUST", {"o": "The text says should."})
     text = keri_mutation.render({"mutants": {"s": shadowed, "o": should, "m": must},
                                  "unmutated": ["one-kel"]})
     assert "| `s`: does x | none | shadowed by `unverified` |  |" in text
     assert ("| none | KERI-0001; not modelled under the variant: KERI-0002 (none) |" in text)
     assert "| KERI-0003 | none |" in text
     assert "- `s` (`said`), shadowed by `unverified`: Another check refuses it." in text
-    assert "- `o` (`said`): does x" in text
+    assert "- `o` (`said`): does x. Graded below MUST because the text says should." in text
     assert "Every mutant that is not shadowed is caught by at least one case." in text
     assert "- `one-kel`" in text
     for name, why in keri_mutation.EXEMPT.items():
         assert f"- `{name}`: {why}" in text
+
+
+def test_every_variant_caught_only_below_must_says_why_and_no_other_does(matrix):
+    below = {name for name, row in matrix["mutants"].items() if row["other"] and not row["must"]}
+    assert below and below == set(keri_mutation.BELOW_MUST)
+    for name, why in keri_mutation.BELOW_MUST.items():
+        assert why.endswith(".") and why[0].isupper(), name
+
+
+@pytest.mark.parametrize("reasons, problem", [
+    ({}, "is caught only by SHOULD or INTEROP assertions, and BELOW_MUST says nothing"),
+    ({"o": "It is.", "m": "It was."}, "is caught by a MUST assertion, so BELOW_MUST"),
+    ({"o": "It is.", "n": "It was."}, "is caught by no case, so BELOW_MUST"),
+])
+def test_a_missing_or_stale_reason_is_refused(monkeypatch, reasons, problem):
+    monkeypatch.setattr(keri_mutation, "BELOW_MUST", reasons)
+    rows = {"o": _row(cases=["KERI-0001"], other=["KERI-0001"]),
+            "m": _row(cases=["KERI-0003"], must=["KERI-0003"]), "n": _row()}
+    with pytest.raises(GeneratorError) as e:
+        keri_mutation.render({"mutants": rows, "unmutated": []})
+    assert e.value.code == keri_mutation.E_REASON and problem in str(e.value)
 
 
 def test_a_variant_that_changes_nothing_is_caught_by_nothing(monkeypatch):

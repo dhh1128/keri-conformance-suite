@@ -35,6 +35,8 @@ E_CASES = "e.input.range.kcs-keri-mutation-cases.f"
 E_FILE = "e.env.filesystem.kcs-keri-mutation.r"
 # The matrix file is not UTF-8 text.
 E_TEXT = "e.input.format.kcs-keri-mutation.f"
+# A variant caught only below MUST with no reason in BELOW_MUST, or a reason for one that is not.
+E_REASON = "e.input.range.kcs-keri-mutation-below-must.f"
 
 DOC = "docs/coverage/keri-mutation.md"
 CASE_DIR = "cases/keri"
@@ -155,6 +157,25 @@ SHADOWED = {
                            ("Receipts are graded only through their event, and the witness "
                             "signatures a receipt carries are verified again when they are "
                             "counted toward the event's witness threshold.")),
+}
+
+# Why each variant that only a SHOULD or INTEROP assertion catches is graded below MUST
+# (this.i: A variant caught only below MUST names why its check is graded there). Each is a choice
+# the specification's text forces, not a missing case, and render refuses a variant caught only
+# below MUST that is not here, or one here that a MUST assertion now catches.
+_ISSUES = "`generators/SPEC-ISSUES.md`"
+BELOW_MUST = {
+    "inception-sn": (f"The sequence-number rule binds the producer of an inception, and no "
+                     f"sentence tells a validator to refuse one that breaks it ({_ISSUES}, K-I5)."),
+    "backer-duplicate": (f"The rule against a repeated backer binds the backer list's value, and "
+                         f"no sentence tells a validator to refuse a list that repeats one "
+                         f"({_ISSUES}, K-I5)."),
+    "escrow-thresholds": "The clause itself is a SHOULD: a validator SHOULD escrow a shortfall.",
+    "conflict": (f"Rule A2 and the first-seen sentence carry no keyword, and the one MUST nearby, "
+                 f"at most one valid KEL, limits how many KELs there are, not which event belongs "
+                 f"on the trunk ({_ISSUES}, K-G2)."),
+    "recovery": (f"The superseding rules A0 to B3 carry no keyword, so accepting a rotation they "
+                 f"permit is inferred as liveness ({_ISSUES}, K-G3)."),
 }
 
 # Refusals that have no mutant, and why.
@@ -406,7 +427,9 @@ INTRO = (
     "disputed and draft cases count for nothing, as in the conformance verdict. A case catches "
     "the variant when an assertion that the reference model passes fails under the variant. "
     "Only a MUST assertion moves the conformance verdict, so a variant caught only by SHOULD or "
-    "INTEROP assertions still earns a conformant verdict. A check that no case catches is a "
+    "INTEROP assertions still earns a conformant verdict; each is listed below with the reason "
+    "its check is graded there, which is a gap in the specification's keywords rather than a "
+    "missing case. A check that no case catches is a "
     "check the suite does not test, unless it is shadowed: another check refuses the same "
     "message, so nothing an adapter reports changes and no case could catch it. A case for "
     "which the variant leads into something the model refuses as not modelled, under some keep "
@@ -439,8 +462,20 @@ def render(matrix: dict) -> str:
             other += "; not modelled under the variant: " + ", ".join(
                 f"{cid} ({', '.join(policies)})" for cid, policies in row["unmodelled"].items())
         lines.append(f"| {keys} | `{name}`: {row['mutant']} | {cases} | {must} | {other} |")
-        if row["other"] and not row["must"]:
-            should.append(f"{entry}: {row['mutant']}")
+        below = row["other"] and not row["must"]
+        why = BELOW_MUST.get(name)
+        if below and why is None:
+            raise GeneratorError(f"The variant {name} is caught only by SHOULD or INTEROP "
+                                 f"assertions, and BELOW_MUST says nothing about why. Say why its "
+                                 f"check is graded below MUST, or add a case a MUST assertion "
+                                 f"catches it with.", E_REASON)
+        if why is not None and not below:
+            now = "caught by a MUST assertion" if row["must"] else "caught by no case"
+            raise GeneratorError(f"The variant {name} is {now}, so BELOW_MUST's reason for it is "
+                                 f"stale. Remove it.", E_REASON)
+        if below:
+            reason = why[0].lower() + why[1:]
+            should.append(f"{entry}: {row['mutant']}. Graded below MUST because {reason}")
         elif not (row["must"] or row["other"] or row["shadowed"]):
             gaps.append(f"{entry}: {row['mutant']}")
     lines += ["", "## Mutants caught only by SHOULD or INTEROP assertions", ""]
