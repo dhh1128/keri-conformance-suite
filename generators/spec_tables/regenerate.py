@@ -341,20 +341,27 @@ def _suite_version(root: pathlib.Path) -> str:
         "version"]
 
 
-def _generate_keri(root: pathlib.Path, files: dict[str, bytes],
-                   members: dict[str, list[str]], t: tables.Tables) -> None:
-    """Add every KERI case to ``files`` and its id to its profile in ``members``."""
-    scen_dir = root / KERI_SCENARIO_DIR
-    if not scen_dir.is_dir():
-        return
+def keri_registry(root: pathlib.Path) -> tuple[dict, dict, dict]:
+    """The KERI clause registry's clauses, inferences and conflicts, each resolved against the
+    pinned KERI text, as every KERI case is built with them."""
     spec_text = spec_source.load_spec(pin=spec_source.KERI)
-    registry = _load_json(scen_dir / CLAUSES_FILE)
+    registry = _load_json(root / KERI_SCENARIO_DIR / CLAUSES_FILE)
     try:
         clauses = resolve_clauses(registry["clauses"], spec_text, spec_source.KERI)
         conflicts = resolve_records(registry.get("conflicts", {}), spec_text, "why")
         inferences = resolve_records(registry.get("inferences", {}), spec_text, "inference")
     except BUILD_FAILURES as e:
         raise ScenarioError(f"{KERI_SCENARIO_DIR}/{CLAUSES_FILE}: {e}") from None
+    return clauses, inferences, conflicts
+
+
+def _generate_keri(root: pathlib.Path, files: dict[str, bytes],
+                   members: dict[str, list[str]], t: tables.Tables) -> None:
+    """Add every KERI case to ``files`` and its id to its profile in ``members``."""
+    scen_dir = root / KERI_SCENARIO_DIR
+    if not scen_dir.is_dir():
+        return
+    clauses, inferences, conflicts = keri_registry(root)
     allowed: set[int] = set()
     numbers: list[int] = []
     for path in sorted(scen_dir.glob("*.json")):

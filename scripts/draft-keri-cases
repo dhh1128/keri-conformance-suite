@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Draft KERI scenario pairs with a cloud model for the mutants no case catches, and admit or
+refuse each through gates in code. The logic, usage and exit statuses are in
+generators/spec_tables/keri_drafting.py, where the tests measure them."""
+
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+
+from generators.spec_tables.keri_drafting import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())
