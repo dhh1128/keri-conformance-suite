@@ -400,8 +400,11 @@ def test_g2_refuses_a_positive_with_two_changes(drafting):
 
 def test_g2_admits_one_change_to_an_event_other_than_the_target(drafting):
     """A check against held state is answered by changing the event that holds the state: here
-    the inception becomes transferable, and the interaction it refused is accepted."""
-    ended = scenario([ev("icp", "icp", keys=["a0"], next=[], nt="0"), ev("ixn1", "ixn")],
+    the inception becomes transferable, and the interaction it refused is accepted. The
+    inception has a basic prefix, unlike KERI-0183's, so the negative is no copy of a committed
+    scenario."""
+    ended = scenario([ev("icp", "icp", keys=["a0"], next=[], nt="0", prefix="nontransferable"),
+                      ev("ixn1", "ixn")],
                      [msg("icp", ["a0"]), msg("ixn1", ["a0"], ["3/nontransferable"] * 2)])
     level, _ = drafting.admit("nontransferable", pair(ended, SIGNED))
     assert level == "MUST"
