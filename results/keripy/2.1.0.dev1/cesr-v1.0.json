@@ -3,8 +3,8 @@
   "provenance": {
     "kind": "maintainer-run",
     "maintainer": "Daniel Hardman",
-    "commit": "6b48deff7dba75b09f7898f7e002f55c29043f56",
-    "date": "2026-12-11"
+    "commit": "a552e1e29e181d20e2d4d173ef6a10e2ca0927b7",
+    "date": "2026-12-21"
   },
   "report": {
     "report_version": 1,
@@ -86,7 +86,7 @@
       "profile": "cesr-v1.0",
       "cases_dir": "cases"
     },
-    "session_stderr": "",
+    "session_stderr": "/home/daniel/code/wot/keri-conformance-suite/.worktrees/adopt-drafts/adapters/keripy/.venv/lib/python3.14/site-packages/hio/help/doming.py:364: SyntaxWarning: \"\\*\" is an invalid escape sequence. Such sequences will not work in the future. Did you mean \"\\\\*\"? A raw string is also an option.\n  _update(\\*pa, \\*\\*kwa): update attributes using dict like update syntax\n/home/daniel/code/wot/keri-conformance-suite/.worktrees/adopt-drafts/adapters/keripy/.venv/lib/python3.14/site-packages/hio/help/doming.py:634: SyntaxWarning: \"\\*\" is an invalid escape sequence. Such sequences will not work in the future. Did you mean \"\\\\*\"? A raw string is also an option.\n  _update(\\*pa, \\*\\*kwa): update attributes using dict like update syntax\n",
     "verdict": "conformant",
     "aborted": null,
     "probes": {

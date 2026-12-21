@@ -129,7 +129,8 @@
     "KERI-0179",
     "KERI-0180",
     "KERI-0181",
-    "KERI-0182"
+    "KERI-0182",
+    "KERI-0183"
   ],
   "name": "keri-v1.0.1",
   "normative": true,
