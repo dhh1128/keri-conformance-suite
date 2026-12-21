@@ -2,7 +2,7 @@
 
 # KERI mutation acceptance
 
-For each check the KERI reference model (`generators/spec_tables/keri_model.py`) makes, this table names a deliberately wrong variant of the model, keyed by the clauses and inferences of `scenarios/keri/clauses.json` that the check enforces, and the cases that would fail it. The variant plays the validator for every active `keri.process` case under each of the three keep policies, and the runner grades it with the case's own assertions; disputed and draft cases count for nothing, as in the conformance verdict. A case catches the variant when an assertion that the reference model passes fails under the variant. Only a MUST assertion moves the conformance verdict, so a variant caught only by SHOULD or INTEROP assertions still earns a conformant verdict. A check that no case catches is a check the suite does not test, unless it is shadowed: another check refuses the same message, so nothing an adapter reports changes and no case could catch it. A case for which the variant leads into something the model refuses as not modelled, under some keep policy, is listed with those policies, because the model cannot say what the wrong validator does there. The exchange-message cases are graded by a different model and are not part of this table.
+For each check the KERI reference model (`generators/spec_tables/keri_model.py`) makes, this table names a deliberately wrong variant of the model, keyed by the clauses and inferences of `scenarios/keri/clauses.json` that the check enforces, and the cases that would fail it. The variant plays the validator for every active `keri.process` case under each of the three keep policies, and the runner grades it with the case's own assertions; disputed and draft cases count for nothing, as in the conformance verdict. A case catches the variant when an assertion that the reference model passes fails under the variant. Only a MUST assertion moves the conformance verdict, so a variant caught only by SHOULD or INTEROP assertions still earns a conformant verdict; each is listed below with the reason its check is graded there, which is a gap in the specification's keywords rather than a missing case. A check that no case catches is a check the suite does not test, unless it is shadowed: another check refuses the same message, so nothing an adapter reports changes and no case could catch it. A case for which the variant leads into something the model refuses as not modelled, under some keep policy, is listed with those policies, because the model cannot say what the wrong validator does there. The exchange-message cases are graded by a different model and are not part of this table.
 
 | Clause(s) | Wrong variant | Cases citing it | Caught by a MUST | Caught only by SHOULD or INTEROP |
 | --- | --- | --- | --- | --- |
@@ -43,11 +43,11 @@ For each check the KERI reference model (`generators/spec_tables/keri_model.py`)
 
 ## Mutants caught only by SHOULD or INTEROP assertions
 
-- `inception-sn` (`sn-inception`, `producer-sn-inception`): accepts an inception whose sequence number is not zero
-- `backer-duplicate` (`backer-unique`, `producer-backer-unique`): accepts a backer list that repeats an AID
-- `escrow-thresholds` (`escrow-thresholds`): drops a signature or witness threshold shortfall instead of keeping it
-- `conflict` (`one-kel`, `first-seen`): lets a later conflicting interaction replace the first-seen one
-- `recovery` (`recovery`): refuses a rotation that rule A0 lets supersede
+- `inception-sn` (`sn-inception`, `producer-sn-inception`): accepts an inception whose sequence number is not zero. Graded below MUST because the sequence-number rule binds the producer of an inception, and no sentence tells a validator to refuse one that breaks it (`generators/SPEC-ISSUES.md`, K-I5).
+- `backer-duplicate` (`backer-unique`, `producer-backer-unique`): accepts a backer list that repeats an AID. Graded below MUST because the rule against a repeated backer binds the backer list's value, and no sentence tells a validator to refuse a list that repeats one (`generators/SPEC-ISSUES.md`, K-I5).
+- `escrow-thresholds` (`escrow-thresholds`): drops a signature or witness threshold shortfall instead of keeping it. Graded below MUST because the clause itself is a SHOULD: a validator SHOULD escrow a shortfall.
+- `conflict` (`one-kel`, `first-seen`): lets a later conflicting interaction replace the first-seen one. Graded below MUST because rule A2 and the first-seen sentence carry no keyword, and the one MUST nearby, at most one valid KEL, limits how many KELs there are, not which event belongs on the trunk (`generators/SPEC-ISSUES.md`, K-G2).
+- `recovery` (`recovery`): refuses a rotation that rule A0 lets supersede. Graded below MUST because the superseding rules A0 to B3 carry no keyword, so accepting a rotation they permit is inferred as liveness (`generators/SPEC-ISSUES.md`, K-G3).
 
 ## Mutants no case catches
 

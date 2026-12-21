@@ -149,18 +149,21 @@ Against the KERI specification v1.0.1 (tag `v1.0.1`, commit `71cb54ebb445dd9d8cb
 - **Text.** Every validator sentence about acceptance states a precondition: line 1780, "MUST first verify the event's controller signatures, witness signatures (if witnessed), and delegator anchoring seal (if delegated) before it can accept that event into its copy of that event's KEL"; lines 1258-1264, "MUST ... in order for that event to be accepted as valid"; line 1612, "before the event may be accepted as valid". None says a validator must accept an event that passes.
 - **Effect.** A validator that accepts nothing violates no MUST. Every case that grades a message `seen`, or on the trunk, does so at SHOULD with `inferred_from` (the clause registry's `liveness` inference), and a conformance claim states its SHOULD results beside the verdict.
 - **The specification should state** that a validator MUST accept an event that is well formed, verifies, satisfies its thresholds and delegation, and does not conflict with its KEL's trunk. Those assertions would then be re-issued at MUST under new ids.
+- **Raised** with the working group on 2026-12-18 as trustoverip/kswg-keri-specification#335 (https://github.com/trustoverip/kswg-keri-specification/issues/335), together with the other entries on validator obligations that carry no keyword.
 
 ### K-G2. Refusing a conflicting event that is not a rotation has no keyword (lines 1799, 1810)
 
 - **Text.** Line 1810, rule A2: "An interaction event may not supersede any event." Line 1799: "an event that may not supersede, according to the rules below, another event at the same location cannot be first seen at all by that KEL." Both are lowercase. The only keyworded sentence nearby is line 178, "there MUST be at most one valid KEL for any identifier or none at all", which limits how many KELs there are, not which event belongs on the trunk.
 - **Effect.** A second interaction, a retrograde interaction signed by a rotated-out key, a second inception of a basic prefix, and a fully signed copy of an event that lost to a different version first seen are all graded not seen at SHOULD, inferred from line 1799 with rule A2 (`first-seen`), and the key state they leave is graded at the same level: KERI-0042, KERI-0044, KERI-0045, KERI-0050.
 - **The specification should state** that a validator MUST NOT accept an event at a location already held on its KEL's trunk unless a superseding rule permits it, and that first seen means first accepted (line 1788 says so without a keyword).
+- **Raised** with the working group on 2026-12-18 as trustoverip/kswg-keri-specification#335 (https://github.com/trustoverip/kswg-keri-specification/issues/335), together with the other entries on validator obligations that carry no keyword.
 
 ### K-G3. Superseding recovery has no keyword (lines 1806-1819)
 
 - **Text.** Rules A0 to B3 are lowercase ("may supersede", "may not supersede"). Only line 1823 is keyworded, and only for discarding.
 - **Effect.** Accepting a rotation that rule A0 permits, and keeping the events it displaces as seen but off the trunk, are graded SHOULD, inferred (`recovery`), in cases that require `kel.recovery`: KERI-0046, KERI-0047. A delegated rotation that rule B permits is graded the same way, inferred from rule B (`recovery-delegated`): KERI-0177 and KERI-0180.
 - **The specification should state** whether a validator MUST accept a superseding rotation that A0 or B permits, and that the superseded events MUST NOT then contribute to key state.
+- **Raised** with the working group on 2026-12-18 as trustoverip/kswg-keri-specification#335 (https://github.com/trustoverip/kswg-keri-specification/issues/335), together with the other entries on validator obligations that carry no keyword.
 
 ### K-G4. Escrow other than for threshold shortfalls has no text (lines 1266, 1286, 1612)
 
@@ -230,6 +233,7 @@ Against the KERI specification v1.0.1 (tag `v1.0.1`, commit `71cb54ebb445dd9d8cb
 - **The specification should state** that a validator MUST NOT accept an event that breaks any of these value rules. The cases would then be re-issued at MUST under new ids.
 
 ## The specification against itself
+- **Raised** with the working group on 2026-12-18 as trustoverip/kswg-keri-specification#335 (https://github.com/trustoverip/kswg-keri-specification/issues/335), together with the other entries on validator obligations that carry no keyword.
 
 ### K-I6. Which delegated rotation rule B lets a recovery supersede, and which commitment it answers to (lines 1813-1825)
 

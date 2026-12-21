@@ -515,6 +515,10 @@ Prove that KERI-family implementations agree = goal:
               nid: 6e2mnflu
               nature: >-
                 Raised as a suspicion in the 2026-12-16 review (Claude): what a mutant drops depends on where enforced(name) sits in its boolean expression, and the guard test checks only that each name has a mutant. Deferred with the maintainer's agreement on 2026-12-16 (Q-J728) as LOW: the refactor that placed each call was checked line by line and by running the old and new models side by side, and a later move would show in the per-mutant scenario test only if it changed a graded reading.
+            A variant caught only below MUST names why its check is graded there = decision:
+              nid: 46gsfm4r
+              why: >-
+                The mutation matrix separates variants a MUST assertion catches from those caught only by SHOULD or INTEROP ones, and a reader takes the second group for missing cases. The 2026-12-16 review did, and so did the description of PR #121, which called the conflict variant the sharpest gap. Each of the five is graded below MUST on purpose: the specification states the validator's obligation without a keyword (K-G2 for conflict, K-G3 for recovery), or states it only for producers (K-I5 for inception-sn and backer-duplicate), or the clause is itself a SHOULD (escrow-thresholds), and a MUST case there would read more into the text than it says. So the matrix names, beside each such variant, why its check is graded there, citing the generators/SPEC-ISSUES.md entry where there is one, and a test fails when a variant is caught only below MUST with no reason given, or has a reason but is now caught by a MUST. Rejected leaving the reasons to SPEC-ISSUES alone, since the matrix is where the misreading happens. Tradeoff: the reasons are hand-written prose beside generated output, kept honest only by that test.
         An independent semantics is cross-checked against the cases from outside the suite = decision:
           nid: 72rxtuc4
           why: >-
